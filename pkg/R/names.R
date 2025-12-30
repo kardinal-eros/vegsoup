@@ -1,18 +1,20 @@
-#	for species matrix
+## S4 generic
 if (!isGeneric("rownames")) {
   setGeneric("rownames",
-    function(x, ...) standardGeneric("rownames"),
-    useAsDefault = function(x, ...) base::rownames(x, ...)
+    function(x, do.NULL = TRUE, prefix = "row", ...) standardGeneric("rownames"),
+    useAsDefault = function(x, do.NULL = TRUE, prefix = "row", ...) {
+      base::rownames(x, do.NULL = do.NULL, prefix = prefix)
+    }
   )
 }
-	
-setMethod("rownames",
-	signature(x = "Vegsoup", do.NULL = "missing", prefix = "missing"),
-	function (x) {
-		unique(species(x)$plot)
-	}
-)
 
+## S4 method
+setMethod("rownames", "Vegsoup",
+  function(x, do.NULL = TRUE, prefix = "row", ...) {
+    unique(species(x)$plot)
+  }
+)
+	
 ".replace.rownames" <- function (x, value) {	
 	if (length(value) != nrow(x)) {
 		stop("length of values must match nrow(x)", call. = FALSE)

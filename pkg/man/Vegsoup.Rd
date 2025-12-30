@@ -232,7 +232,7 @@ x <- coenoflex(100, 50)
 plotPCO(x, thresh = 0.2)
 plot(metaMDS(as.logical(x)))
 
-# if we omit 'as-logical' and the default 'as.matrix' applies
+# default dispatch 'as.matrix'
 plot(decorana(x))
 
 # promote to ordinal scale

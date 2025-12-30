@@ -57,9 +57,9 @@ Retrieve the row or column names of the species matrix (see \code{\link[vegsoup]
 
 \S4method{dimnames}{Vegsoup}(x)
 
-\S4method{rownames}{Vegsoup}(x, do.NULL = TRUE, prefix = "row")
+\S4method{rownames}{Vegsoup}(x, do.NULL = TRUE, prefix = "row", ...)
 
-\S4method{colnames}{Vegsoup}(x, do.NULL = TRUE, prefix = "col")
+\S4method{colnames}{Vegsoup}(x, do.NULL = TRUE, prefix = "col", ...)
 
 \S4method{rownames}{Vegsoup}(x) <- value
 
@@ -90,6 +90,9 @@ Retrieve the row or column names of the species matrix (see \code{\link[vegsoup]
     not used.
   }
   \item{ prefix }{
+    not used.
+  }
+  \item{ ... }{
     not used.
   }
   \item{ value }{

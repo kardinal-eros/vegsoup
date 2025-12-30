@@ -13,6 +13,9 @@
 
 \alias{as.matrix}
 \alias{as.matrix,Vegsoup-method}
+\alias{as.matrix.Vegsoup}
+
+\alias{as.matrix.Vegsoup}
 
 \alias{as.array}
 \alias{as.array,Vegsoup-method}
@@ -40,7 +43,7 @@ The latter have a special meaning in all methods, since they carry an attribute 
 
 \S4method{as.character}{Vegsoup}(x, mode)
 
-\S4method{as.matrix}{Vegsoup}(x, typeof, ...)
+\method{as.matrix}{Vegsoup}(x, ...)
 
 \S4method{as.array}{Vegsoup}(x, typeof, ...)
 
