@@ -28,6 +28,9 @@
 \alias{spTransform}
 \alias{spTransform,Vegsoup-method}
 
+\alias{project}
+\alias{project,Vegsoup-method}
+
 \alias{SpatialPointsVegsoup}
 \alias{SpatialPointsVegsoup,Vegsoup-method}
 
@@ -37,6 +40,10 @@
 \alias{over}
 \alias{over,Vegsoup-method}
 \alias{over,Vegsoup,SpatialPolygonsDataFrame-method}
+\alias{over,Vegsoup,SpatVector-method}
+
+\alias{vect}
+\alias{vect,Vegsoup-method}
 
 \title{ Spatial Methods for \code{Vegsoup*} Objects } 
 
@@ -61,9 +68,13 @@ Spatial methods as defined in package \pkg{sp}.
 
 \S4method{spTransform}{Vegsoup}(obj, CRS)
 
+\S4method{project}{Vegsoup}(x, y, partial = FALSE, ...)
+
 \S4method{SpatialPointsVegsoup}{Vegsoup}(obj)
 
 \S4method{SpatialPolygonsVegsoup}{Vegsoup}(obj)
+
+\S4method{vect}{Vegsoup}(x, ...)
 
 \S4method{over}{Vegsoup}(x, y, returnList = FALSE, fn = NULL, ...)
 }
@@ -73,8 +84,11 @@ Spatial methods as defined in package \pkg{sp}.
 	\verb{Vegsoup} object.
   }
   \item{ y }{
-	\code{SpatialPolygonsDataFrame} object.
+	\code{SpatialPolygonsDataFrame} or \code{SpatVector} object.
+  For \code{project} target CRS as character (PROJ string / WKT as accepted by
+  \code{terra::project}).
   }
+
   \item{ value }{
 	For \code{coordinates} spatial coordinates; either a \code{"matrix"},
 	\code{"list"}, or \code{"data.frame"} with numeric data. See
@@ -91,6 +105,9 @@ Spatial methods as defined in package \pkg{sp}.
   }
   \item{ returnList, fn }{
 	See \code{\link{over}} in \pkg{sp}.
+  }
+  \item{ partial }{
+  Not used. See \code{\link[terra]{project}} in the \pkg{terra} package.
   }
 }
 
@@ -123,6 +140,13 @@ All methods operate on the spatial slots of an object:
   \code{spTransform} provides transformation between datum(s) and conversion between
   projections (also known as projection and/or re-projection).
 
+  \item \code{project} reprojects both slots (\code{sp.points},
+  \code{sp.polygons}) via \code{terra::project}. Results are converted back to \code{sp}
+  objects and stored in the slots.
+  
+  \item
+  \code{vect} returns the coordinates as SpatVector.
+
   \item
   \code{over} provides an overlay method for spatial polygons.
 }
@@ -135,7 +159,8 @@ An object depending on the input class.
 \author{ Roland Kaiser }
 
 \seealso{
-\code{\link{Spatial}},\code{\link{extract}}
+\code{\link{Spatial}},\code{\link{extract}},\code{\link[terra]{vect}},
+\code{\link[terra]{project}}, \code{\link[terra]{extract}}
 }
 
 \examples{

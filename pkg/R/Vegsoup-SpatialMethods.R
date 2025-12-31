@@ -169,6 +169,7 @@ setMethod("spTransform",
 		return(x)
 	}
 )
+
 #	get spatial points
 setGeneric("SpatialPointsVegsoup",
 	function (obj)

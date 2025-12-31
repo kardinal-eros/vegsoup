@@ -73,8 +73,9 @@ importMethodsFrom(sp, coordinates, "coordinates<-", bbox, spplot,
 	proj4string, "proj4string<-", spTransform, over)
 
 import(terra)
-importMethodsFrom(terra, extract, ncell, ext)
-
+#importFrom(terra, same.crs)
+#importMethodsFrom(terra, extract, ncell, ext, vect, same.crs, project)
+#importClassesFrom(terra, SpatVector)
 
 importClassesFrom(Matrix, sparseMatrix, dsparseMatrix)
 
@@ -207,6 +208,7 @@ exportMethods(
 	"Phi",
 	"plot",
         "private",
+        "project",
 	"proj4string",
 	"proj4string<-",
 	"quantile",
@@ -249,6 +251,7 @@ exportMethods(
 	"variable",
 	"variable<-",
 	"variables",
+        "vect",
 	"vegdist",
 	"vegdist<-",
 	"which.max",
