@@ -2,6 +2,7 @@
 
 #	bbox method
 #	warning: returns bbox only for SpatialPoints!
+
 setMethod("bbox",
 	signature(obj = "Vegsoup"),
 	function (obj) bbox(obj@sp.points)
@@ -66,7 +67,7 @@ setMethod("proj4string",
 
 	#	test success
 	test0 <- !(length(x) == 0 | length(x) == 0) # if variables could not be found
-	test1 <- !any(is.na(x), is.na(y))           # returns TRUE if test0 == TRUE
+	test1 <- !any(is.na(x), is.na(y))		   # returns TRUE if test0 == TRUE
 	test2 <- all(is.numeric(x), is.numeric(y))  # we must obtain numbers
 
 	if (test0 & test1 & test2) {
@@ -237,6 +238,85 @@ setAs(from = "Vegsoup", to = "SpatVector",
 	}
 )	
 
+#	?dispatch on Spat*
+setAs(from = "SpatVector", to = "SpatialPointsDataFrame",
+	def  = function (from) {
+    if (!inherits(from, "SpatVector")) {
+      stop("object is not a terra::SpatVector")
+    }
+
+    if (!terra::geomtype(from) %in% "points") {
+      stop("only point SpatVector objects can be converted to SpatialPointsDataFrame")
+    }
+    		
+	xy <- terra::crds(from, df = TRUE)
+	x <- as.data.frame(from)
+	crs <- terra::crs(from, proj = TRUE)
+	if (is.na(crs) || crs == "") { crs <- NA_character_	}
+	sp::SpatialPointsDataFrame(coords = xy, data = x, proj4string = sp::CRS(crs))
+  }
+)
+
+
+setAs(from = "SpatVector", to = "SpatialPolygonsDataFrame",
+	def  = function (from) {
+	if (!inherits(from, "SpatVector")) {
+		stop("object is not a terra::SpatVector")
+	}
+
+	if (!terra::geomtype(from) %in% "polygons") {
+		stop("only polygon SpatVector objects can be converted to SpatialPolygonsDataFrame")
+	}
+
+	if (terra::nrow(from) == 0L) {
+	  stop("SpatVector contains no geometries")
+	}
+
+	close.ring <- function (xy) {
+		if (nrow(xy) < 3L) {
+			stop("invalid polygon (fewer than 3 vertices)")
+		}
+		if (!isTRUE(all.equal(xy[ 1L, ], xy[ nrow(xy), ]))) {
+			xy <- rbind(xy, xy[ 1L, , drop = FALSE ])
+		}
+		xy
+	}
+
+	g <- terra::geom(from, df = TRUE)
+
+	ii <- sort(unique(g$geom))
+	r <- vector("list", length(ii))
+
+	for (i in seq_along(ii)) {
+		gii <- ii[ i ]
+		gi <- g[ g$geom == gii, , drop = FALSE] 
+
+		# simple: take only the first part as the polygon ring
+		p0 <- min(gi$part, na.rm = TRUE)
+		r0 <- gi[gi$part == p0, c("x", "y"), drop = FALSE]
+
+		xy <- close.ring(as.matrix(r0))
+		r[[ i ]] <- sp::Polygons(list(sp::Polygon(xy)), ID = as.character(gii))
+	}
+
+	crs <- terra::crs(from, proj = TRUE)
+	if (is.na(crs) || crs == "") crs <- NA_character_
+
+	r <- sp::SpatialPolygons(r, proj4string = sp::CRS(crs))
+
+	x <- as.data.frame(from)
+	i <- vapply(r@polygons, function(p) p@ID, character(1))
+
+	if (ncol(x) == 0L) {
+		x <- data.frame(row.names = i)
+	} else {
+		rownames(x) <- i
+	}
+
+	sp::SpatialPolygonsDataFrame(r, data = x, match.ID = TRUE)
+  }
+)
+
 setAs(from = "Vegsoup", to = "SpatialPointsDataFrame",
 	def = function (from) {
 		from@sp.points
@@ -247,3 +327,35 @@ setAs(from = "Vegsoup", to = "SpatialPointsDataFrame",
 points.Vegsoup <- function (x, y = NULL, ...) {
 	points(coordinates(x), ...)
 }
+setMethod("vect",
+  signature(x = "Vegsoup"),
+  function(x, ...) {
+	terra::vect(x@sp.points)
+  }
+)
+
+setMethod("project",
+  signature(x = "Vegsoup"),
+  function(x, y, partial = FALSE, ...) {
+
+	# points
+	pt <- vegsoup::vect(x@sp.points)
+	pt <- terra::project(pt, y, ...)
+	x@sp.points <- methods::as(pt, "SpatialPointsDataFrame")
+
+	# polygons
+	pg <- vegsoup::vect(x@sp.polygons)
+	pg <- terra::project(pg, y, ...)
+	x@sp.polygons <- methods::as(pg, "SpatialPolygonsDataFrame")
+
+	return(x)
+  }
+)
+
+#	allow y = terra CRS object too
+#setMethod("project",
+#  signature(x = "Vegsoup", y = "crs"),
+#  function(x, y, ...) {
+#	project(x, as.character(y), ...)
+#  }
+#)

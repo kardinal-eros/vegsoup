@@ -1,5 +1,5 @@
-#import(coenoflex) is missing from CRAN
-#importFrom("isopam", isopam) is missing from CRAN
+# import(coenoflex) is missing from CRAN
+# importFrom("isopam", isopam) is missing from CRAN
 # importFrom("multitable", data.list) is missing from CRAN
 
 #	imports from base packages
@@ -73,9 +73,9 @@ importMethodsFrom(sp, coordinates, "coordinates<-", bbox, spplot,
 	proj4string, "proj4string<-", spTransform, over)
 
 import(terra)
-#importFrom(terra, same.crs)
-#importMethodsFrom(terra, extract, ncell, ext, vect, same.crs, project)
-#importClassesFrom(terra, SpatVector)
+importFrom(terra, geom, crs, geomtype)
+importClassesFrom(terra, SpatVector)
+#importMethodsFrom(terra, extract, ncell, nrow, ext, vect, same.crs, project)
 
 importClassesFrom(Matrix, sparseMatrix, dsparseMatrix)
 
@@ -94,7 +94,7 @@ export(
 	"reshapeSpecies",
 	"SpeciesTaxonomy",
 	"Vegsoup",
-       "coenoflex",
+        "coenoflex",
 	"instantsoup",
 	"plainsoup",
 	"OptimStride",
