@@ -45,6 +45,27 @@ setMethod("proj4string",
 	function (obj) proj4string(obj@sp.points)
 )
 
+#	hidden function to turn character coordinates into signed decimal degrees
+#	negative: letter of the hemisphere with negative sign, "W" or "S"
+".decimalDegrees" <- function (x, negative) {
+	x <- as.character(x)
+	r <- suppressWarnings(as.numeric(x))
+
+	#	values that are not plain numbers, e.g. "13,45", "13.45 E" or "W 13.45"
+	i <- which(is.na(r) & !is.na(x))
+	xi <- gsub("\u2212", "-", x[i], fixed = TRUE) # typographic minus
+	#	only the first letter is decisive, there is an "s" in "East", too
+	hemisphere <- toupper(sub("^[^[:alpha:]]*([[:alpha:]]?).*$", "\\1", xi))
+	xi <- gsub("[[:alpha:][:blank:]]", "", xi)
+	minus <- grepl("^-", xi)
+	#	any other punctuation is a decimal sign
+	xi <- gsub("[[:punct:]]", ".", sub("^[+-]", "", xi))
+	xi <- suppressWarnings(as.numeric(xi))
+	r[i] <- ifelse(minus | hemisphere == negative, -xi, xi)
+
+	return(r)
+}
+
 #	hidden function to find coordinates, otherwise generate random points
 ".coordinatesSites" <- function (obj) {
 	#	objects of class Sites are ordered by plot and variable
@@ -52,33 +73,28 @@ setMethod("proj4string",
 	n <- length(p)
 	#	we may get NAs, but, if at least one instance of the variable
 	#	was found, we get a vector of length p, otherwise variable() returns NULL
-	#	we can safely proceed with the following steps in this case
 	x <- variable(obj, "longitude")
 	y <- variable(obj, "latitude")
-	
-	#	strip of N, E and any blanks
-	x <- gsub("[[:alpha:][:blank:]]", "", x)
-	y <- gsub("[[:alpha:][:blank:]]", "", y)
-		
-	#	check decimal and change mode
-	x <- as.numeric(gsub("[[:punct:]]", ".", x))
-	y <- as.numeric(gsub("[[:punct:]]", ".", y))
-	
 
-	#	test success
-	test0 <- !(length(x) == 0 | length(x) == 0) # if variables could not be found
-	test1 <- !any(is.na(x), is.na(y))		   # returns TRUE if test0 == TRUE
-	test2 <- all(is.numeric(x), is.numeric(y))  # we must obtain numbers
-
-	if (test0 & test1 & test2) {
-		r <- cbind(x,y)
+	if (!is.null(x) & !is.null(y)) {
+		r <- cbind(x = .decimalDegrees(x, "W"), y = .decimalDegrees(y, "S"))
+		test <- !is.finite(r[, 1]) | !is.finite(r[, 2])
+		if (any(test)) {
+			warning("missing or invalid coordinates for plot",
+				ifelse(sum(test) > 1, "s: ", " "),
+				paste(p[test], collapse = ", "),
+				"\nuse random pattern for all plots", call. = FALSE)
+		}
+		random <- any(test)
 	} else {
-		# message("NAs introduced, use random pattern")	# paranoid
-		#if (test2) {
-		#	message("errors occurred while checking decimal sign")
-		#}
-		r <- cbind(x = runif(n), y = runif(n))
+		if (!is.null(x) | !is.null(y)) {
+			warning("need both variables longitude and latitude, ",
+				"use random pattern for all plots", call. = FALSE)
+		}
+		random <- TRUE
 	}
+
+	if (random) r <- cbind(x = runif(n), y = runif(n))
 	dimnames(r)[[1]] <- p
 	return(r)
 }	
@@ -90,9 +106,10 @@ setMethod("coordinates",
 )
 
 #	hidden function to construct polygons around plot centers
-".polygonsSites" <- function (obj, x) {
+".polygonsSites" <- function (obj, x, longlat = TRUE) {
 	#	obj: Sites object
 	#	x: matrix, as returned by coordiantes(Y)
+	#	longlat: are coordinates decimal degrees, otherwise meters are assumed
 	
 	#	corner lengths of polygons
 	a <- variable(obj, "plsx") # variable returns NULL is column is missing
@@ -117,9 +134,16 @@ setMethod("coordinates",
 	#	corner length in decimal degrees
 	#	1 degree of latitude in meters is
 	#	assuming short distances this should be sufficently accurate
-	m <- (2 * pi * (6371) / 360) * 1000
-	a <- a/m
-	b <- b/m
+	#	1 degree of longitude decreases with the cosine of latitude
+	if (longlat) {
+		m <- (2 * pi * (6371) / 360) * 1000
+		a <- a / (m * cos(x[, 2] * pi / 180))
+		b <- b / m
+	}
+
+	#	corners are half of the side length away from the plot center
+	a <- a / 2
+	b <- b / 2
 		
 	n <- nrow(x)
 	ids <- rownames(x)

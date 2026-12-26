@@ -67,7 +67,8 @@ Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4st
 		d <- data.frame(plot = rownames(xy), row.names = rownames(xy),
 			stringsAsFactors = FALSE)
 		pt <- SpatialPointsDataFrame(xy, d, proj4string = CRS(proj4string))
-		pg <- .polygonsSites(y, xy)
+		pg <- .polygonsSites(y, xy,
+			longlat = !isTRUE(sp::is.projected(CRS(proj4string))))
 		proj4string(pg) <- CRS(proj4string)
 		
 		#	drop coordiates from object
