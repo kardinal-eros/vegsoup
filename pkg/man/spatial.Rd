@@ -28,6 +28,8 @@
 \alias{spTransform,Vegsoup-method}
 \alias{spTransform,Vegsoup,ANY-method}
 
+\alias{CRS}
+
 \alias{project}
 \alias{project,Vegsoup-method}
 
@@ -107,6 +109,7 @@ SpatialPolygonsVegsoup(obj)
 	A coordinate reference system: a character such as \code{"EPSG:4326"}, a
 	numeric EPSG code, or an object of class \code{"crs"} (see
 	\code{\link[sf]{st_crs}}) or \code{"CRS"} (see \code{\link[sp]{CRS}}).
+	Function \code{CRS} is re-exported from package \pkg{sp}.
   }
   \item{ \dots }{
 	Additional arguments, not used.
@@ -133,8 +136,7 @@ The geometry always is in the same order as sites data and species. Function
   otherwise simulated coordinates in the unit square
   (\code{runif(length(unique(obj$plot)), min = 0, max = 1)}) are returned.
   A warning is raised if coordinates are present, but incomplete or invalid.
-  Columns of the matrix are named longitude and latitude if coordinates are
-  decimal degrees, otherwise x and y (and z).
+  Columns of the matrix are named x and y (and z).
   Western longitudes and southern latitudes are either given with a minus sign
   or with the letters W and S.
 

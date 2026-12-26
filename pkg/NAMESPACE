@@ -53,9 +53,10 @@ importFrom("vegclust", vegclustdist, defuzzify, hcr)
 
 importFrom("sf", st_as_sf, st_coordinates, st_crs,
 	st_drop_geometry, st_geometry, st_intersects, st_is, st_is_empty,
-	st_is_longlat, st_point, st_set_crs, st_sf, st_sfc, st_transform)
+	st_point, st_set_crs, st_sf, st_sfc, st_transform)
 
 #	generics and classes for coercion only
+importFrom("sp", CRS)
 importClassesFrom(sp, SpatialPoints, SpatialPointsDataFrame,
 					  SpatialPolygonsDataFrame, CRS)
 importMethodsFrom(sp, coordinates, "coordinates<-", bbox,
@@ -109,6 +110,7 @@ export(
 	"is.occurence", # deprecated
 	"SpatialPolygonsVegsoup", # defunct
 	"updateVegsoup",
+	"CRS",       # from package sp, used by many scripts
 	"identical"   # also in exportMethods
 )
 

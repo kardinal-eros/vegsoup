@@ -214,7 +214,9 @@ data(barmstein)
 	
 # for demonstration rebuild objects from its components 
 X <- species(x)
-Y <- stackSites(cbind(sites(x), coordinates(x)), schema = "rownames")
+xy <- coordinates(x)
+Y <- stackSites(cbind(sites(x), longitude = xy[, "x"], latitude = xy[, "y"]),
+                schema = "rownames")
 Z <- taxonomy(x)
 
 ( x <- Vegsoup(X, Y, Z, "braun.blanquet") )

@@ -38,13 +38,20 @@
 	z <- sapply(allargs, taxonomy)
 	z <- do.call("bind", z)
 	
-	#	geometry, objects need to have the same coordinate reference system
+	#	geometry, transform to the coordinate reference system of the first object
 	pt <- lapply(allargs, .geometry)
-	test <- sapply(pt, function (x) .sameCRS(st_crs(x), st_crs(pt[[1]])))
-	if (!all(test)) {
-		stop("coordinate reference system is not the same for all objects", call. = FALSE)
+	crs <- st_crs(pt[[1]])
+	test <- sapply(pt, function (x) is.na(st_crs(x)))
+	if (any(test) && !all(test)) {
+		stop("coordinate reference system is missing for some objects, ",
+			"use proj4string(x) <- value", call. = FALSE)
 	}
-	pt <- st_sfc(unlist(lapply(pt, unclass), recursive = FALSE), crs = st_crs(pt[[1]]))
+	test <- !sapply(pt, function (x) .sameCRS(st_crs(x), crs))
+	if (any(test)) {
+		message("transform coordinates to the reference system of the first object")
+		pt[test] <- lapply(pt[test], st_transform, crs = crs)
+	}
+	pt <- st_sfc(unlist(lapply(pt, unclass), recursive = FALSE), crs = crs)
 	#	order geometry to x
 	p <- unlist(lapply(allargs, function (x) rownames(sites(x))))
 	pt <- pt[match(unique(x$plot), p)]

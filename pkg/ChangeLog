@@ -27,10 +27,10 @@ sites<- accepts objects of class sf and replaces the geometry
 SpatialPolygonsVegsoup and argument sp.polygons of function Vegsoup are defunct
 argument sp.points accepts class sf, over accepts polygons of class sf
 proj4string<- and spTransform accept EPSG codes and character
-coordinates have column names longitude and latitude if they are decimal degrees, otherwise x and y
-bind raises an error if coordinate reference systems differ
+coordinates have column names x and y, also for objects created earlier
+bind transforms coordinates to the reference system of the first object if they differ
 order of coordinates and sites can not differ any more, KML for partitions interchanged plots wf66 and wf67 of data set windsfeld
-package sp is not attached any more, use library(sp) if a script needs it
+package sp is not attached any more, use library(sp) if a script needs it, function CRS is still available
 
 --- 2026-12-26, version 0.2-12
 

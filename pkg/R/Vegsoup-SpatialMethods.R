@@ -159,11 +159,8 @@ setMethod("bbox",
 setMethod("coordinates",
 	signature(obj = "Vegsoup"),
 	function (obj) {
-		pt <- .geometry(obj)
-		r <- st_coordinates(pt)
-		#	names are recognized by Vegsoup() if they are decimal degrees
-		j <- if (isTRUE(st_is_longlat(pt))) c("longitude", "latitude") else c("x", "y")
-		dimnames(r) <- list(rownames(obj@sites), c(j, "z")[seq_len(ncol(r))])
+		r <- st_coordinates(.geometry(obj))
+		dimnames(r) <- list(rownames(obj@sites), c("x", "y", "z")[seq_len(ncol(r))])
 		return(r)
 	}
 )

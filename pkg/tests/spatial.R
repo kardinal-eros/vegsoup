@@ -48,20 +48,48 @@ x <- Vegsoup(species, st(c(13, -19), c(47, 69)), taxonomy,
 stopifnot(inherits(x@sites, "sf"), identical(class(sites(x)), "data.frame"))
 stopifnot(identical(names(x), "expo"), identical(names(sites(x)), "expo"))
 stopifnot(all.equal(coordinates(x), matrix(c(13, -19, 47, 69), 2,
-	dimnames = list(c("p1", "p2"), c("longitude", "latitude")))))
+	dimnames = list(c("p1", "p2"), c("x", "y")))))
 stopifnot(all.equal(unname(bbox(x)), cbind(c(-19, 47), c(13, 69))))
 stopifnot(sf::st_crs(x@sites) == sf::st_crs(4326))
-#	coordinates can be used to rebuild the object
-y <- Vegsoup(species, stackSites(cbind(sites(x), coordinates(x)), schema = "rownames"),
-	taxonomy, coverscale = "braun.blanquet")
-stopifnot(identical(coordinates(x), coordinates(y)))
+#	idioms used in scripts, class CRS is available without package sp
+stopifnot(!"package:sp" %in% search())
+y <- x
+y$longitude <- c(14, 15)
+y$latitude <- c(48, 49)
+coordinates(y) <- ~longitude+latitude
+stopifnot(is.na(proj4string(y)))
+proj4string(y) <- CRS("+init=epsg:4326")
+rownames(y) <- c("q1", "q2")
+stopifnot(all.equal(unname(coordinates(bind(x, y))), cbind(c(13, -19, 14, 15), c(47, 69, 48, 49))))
+z <- data.frame(coordinates(y), sites(y))
+coordinates(z) <- ~x+y
+proj4string(z) <- CRS("+init=epsg:4326")
+stopifnot(all.equal(unname(terra::crds(vect(z))), unname(coordinates(y))))
+#	Swiss grid, the origin is in Bern
+y$x <- 600000
+y$y <- 200000
+coordinates(y) <- ~x+y
+proj4string(y) <- CRS("+init=epsg:21781")
+y <- spTransform(y, CRS("+init=epsg:4326"))
+stopifnot(all.equal(unname(coordinates(y)[1, ]), c(7.4386, 46.9511), tolerance = 1e-5))
 
 #	projected coordinates
 y <- Vegsoup(species, st(c(400000, 400100), c(5200000, 5200100)), taxonomy,
 	coverscale = "braun.blanquet", proj4string = "EPSG:32633")
 stopifnot(identical(colnames(coordinates(y)), c("x", "y")))
 stopifnot(grepl("+proj=utm +zone=33", proj4string(y), fixed = TRUE))
-stopifnot(fails(bind(x, {rownames(y) <- c("q1", "q2"); y}), "reference system"))
+#	bind transforms to the reference system of the first object
+rownames(y) <- c("q1", "q2")
+z <- bind(x, y)
+stopifnot(sf::st_crs(z@sites) == sf::st_crs(x@sites))
+stopifnot(all.equal(coordinates(z), rbind(coordinates(x), coordinates(spTransform(y, "EPSG:4326")))))
+z <- bind(y, x)
+stopifnot(sf::st_crs(z@sites) == sf::st_crs(y@sites))
+stopifnot(all.equal(coordinates(z)[rownames(y), ], coordinates(y)))
+y$X <- 1:2
+y$Y <- 1:2
+coordinates(y) <- ~X+Y
+stopifnot(fails(bind(x, y), "missing for some objects"))
 
 #	coordinate reference systems as class CRS, character and deprecated syntax
 for (crs in list("EPSG:32633", 32633, sf::st_crs(32633), sp::CRS("EPSG:32633"),
