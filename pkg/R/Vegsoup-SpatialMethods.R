@@ -105,6 +105,20 @@ setMethod("coordinates",
 	.coordinatesSites
 )
 
+#	hidden function to test if coordinates are decimal degrees
+#	sp::is.projected is not reliable for EPSG codes if package sf is not installed
+".longlat" <- function (obj) {
+	crs <- comment(obj@proj4string)
+	if (is.null(crs)) crs <- obj@proj4string@projargs
+	r <- if (is.na(crs)) NA else try(terra::is.lonlat(crs), silent = TRUE)
+	if (!is.logical(r) || is.na(r)) {
+		#	unknown reference system, judge from the range of values
+		xy <- coordinates(obj)
+		r <- all(abs(xy[, 1]) <= 180) && all(abs(xy[, 2]) <= 90)
+	}
+	return(r)
+}
+
 #	hidden function to construct polygons around plot centers
 ".polygonsSites" <- function (obj, x, longlat = TRUE) {
 	#	obj: Sites object
@@ -189,6 +203,7 @@ setReplaceMethod("proj4string",
 setMethod("spTransform",
 	signature(x = "Vegsoup", "CRS"),
 	function (x, CRSobj, ...) {
+		.needs("sf") # used by package sp
 		x@sp.points <- spTransform(x@sp.points, CRSobj, ...)
 		x@sp.polygons <- spTransform(x@sp.polygons, CRSobj, ...)
 		return(x)

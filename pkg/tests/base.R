@@ -99,7 +99,7 @@ proj4string(X) <- CRS("+init=epsg:4326")
 bbox(X)
 
 
-spTransform(X, CRS("+init=epsg:3857"))
+if (requireNamespace("sf")) spTransform(X, CRS("+init=epsg:3857"))
 SpatialPointsVegsoup(X)
 SpatialPolygonsVegsoup(X)
 

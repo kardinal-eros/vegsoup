@@ -104,7 +104,7 @@ Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4st
 		rownames(xy) <- pt$plot
 		#	polygons are in order of sites
 		pg <- .polygonsSites(y, xy[ unique(y$plot), , drop = FALSE ],
-			longlat = !isTRUE(sp::is.projected(pt)))
+			longlat = .longlat(pt))
 		pg@proj4string <- pt@proj4string
 	} else {
 		pg <- .spatialPlots(sp.polygons, "SpatialPolygonsDataFrame", p, proj4string)
