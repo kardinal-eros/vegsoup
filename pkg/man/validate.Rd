@@ -30,8 +30,8 @@
   permuting the columns (species) of the community matrix (original data) and
   calculates the probability of observing as low a deviance as observed.
  
-  All methods are interfaces to corresponding functions in package
-  \pkg{optpart}.
+  All methods except \code{silhouette} use functions by David W. Roberts,
+  taken from package \pkg{optpart}.
 }
 
 \usage{
@@ -62,13 +62,14 @@
   }
 }
 \details{
-\code{Partana} (\emph{partition analysis}) evaluates the within-cluster to among-cluster similarity of partitions as a measure of cluster validity. See \code{\link[optpart:partana]{partana}} for details. \code{\link[optpart:disdiam]{disdiam}} is also a cluster validation routine.
+\code{Partana} (\emph{partition analysis}) evaluates the within-cluster to among-cluster similarity of partitions as a measure of cluster validity. \code{Disdiam} is also a cluster validation routine.
 
-As opposed to \emph{partition analysis} (\code{Partana}) \code{Tabdev} is a method to assess the quality of partitions with respect to the original data, and not its distance matrix representation. See \code{\link[optpart:tabdev]{tabdev}} for details.
+As opposed to \emph{partition analysis} (\code{Partana}) \code{Tabdev} is a method to assess the quality of partitions with respect to the original data, and not its distance matrix representation.
 
 }
 \value{
-  \code{Partana} returns an S3 object of class \code{"partana"}.
+  \code{Partana} returns an S3 object of class \code{"partana"} with \code{plot},
+  \code{summary} and \code{silhouette} methods.
 
   \code{Tabdev} returns an S3 object of class \code{"tabdev"}, a list with two
   elements \code{'spcdev'} and \code{'totdev'}.
@@ -84,16 +85,13 @@ As opposed to \emph{partition analysis} (\code{Partana}) \code{Tabdev} is a meth
 }
 \author{
   Interfaced by Roland Kaiser for package \pkg{vegsoup} using \emph{David W.
-  Roberts} \code{tabdev}, \code{partana}, \code{disdiam} and \code{silhouette}
-  algorithms in package \pkg{optpart}.
+  Roberts} \code{tabdev}, \code{partana} and \code{disdiam} algorithms, taken
+  from package \pkg{optpart}.
 }
 
 \seealso{
 \code{\link{optsil}},
 \code{\link{optindval}}
-}
-\note{
-To prevent 
 }
 \examples{
 require(vegsoup)
@@ -101,12 +99,10 @@ require(vegsoup)
 data(barmstein)
 x <- VegsoupPartition(barmstein, k = 2)
 
-## we need to use :: because optpart does not properly register S3methods
-require(optpart)
-vegsoup::silhouette(x)
-vegsoup::disdiam(x)
-vegsoup::tabdev(x)
-vegsoup::partana(x)
+silhouette(x)
+disdiam(x)
+tabdev(x)
+summary(partana(x))
 }
 \keyword{ methods }
 

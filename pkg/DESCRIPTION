@@ -1,14 +1,16 @@
 Package: vegsoup
-Version: 0.3-0
+Version: 0.3-1
 Date: 2026-12-26
 Title: Classes and Methods for Phytosociology
 Authors@R: c(person("Roland", "Kaiser", role = c("aut", "cre"),
-					 email = "kardinal.eros@gmail.com"))
+					 email = "kardinal.eros@gmail.com"),
+			  person("David W.", "Roberts", role = c("aut", "cph"),
+					 comment = "functions and Fortran code taken from package optpart"))
 Maintainer: Roland Kaiser <kardinal.eros@gmail.com>
 Depends: R (>= 4.3.2), vegan
 Imports: methods, parallel,
 	sf, sp (>= 2.1-2), terra,
-	optpart, labdsv, cluster, vegclust (>= 1.5.1),
+	labdsv, cluster, vegclust (>= 1.5.1),
 	mefa, gclus,
 	pbapply, Matrix, XML, RColorBrewer, coenocliner
 Suggests: misc3d, maps, mapdata, vegdata, Hmisc,
@@ -34,6 +36,7 @@ Collate: AAA.R
 		 Class-VegsoupOptimstride.R
 		 Class-VegsoupPartitionFidelity.R
 		 Vegsoup-Internal.R
+		 optpart.R
 		 Vegsoup-Import.R
 		 Coverscale-Methods.R
 		 bind.R

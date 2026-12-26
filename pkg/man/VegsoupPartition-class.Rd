@@ -166,7 +166,7 @@
 	  \code{signature(obj = "VegsoupPartition")}:
 	  Identifies samples (plots) that typify clusters in a partition based on
 	  dissimilarity.
-	  See \code{\link[optpart:typal]{typal}}.
+	  See \code{\link{typical}}.
 	}
 	\item{partitioningMatrix}{
 	  \code{signature(obj = "VegsoupPartition")}:

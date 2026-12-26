@@ -30,7 +30,7 @@
   (see \sQuote{Details}).
 
   Functions \code{Phi} and \code{Indval} calculates the \emph{phi} and \emph{Indval}
-  statistics according to \code{\link[optpart:phi]{phi}} in package
+  statistics according to \code{phi} in package
   \pkg{optpart}, respectively, \code{\link[labdsv:indval]{indval}} of package
   \pkg{labdsv}. Function \code{FisherTest} is a slightly faster alternative to
   \code{fidelity(obj, method = "fisher")}. \code{Phi} and \code{Indval} are

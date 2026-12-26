@@ -37,16 +37,14 @@
 	if (!inherits(dist, "dist")) {
 		stop("bestopt is only defined for objects of class dist")
 	}
-	#	Imports: optpart
-	#	require(optpart)
 	
 	best <- 0
 	ratios <- rep(0, numitr)
 	for (i in seq_len(numitr)) {
 		if (verbose) cat(".")
-		tmp <- optpart::optpart(k, dist)
+		tmp <- .optpart(k, dist)
 		while (max(tmp$clustering) != k) {
-			tmp <- optpart::optpart(k, dist)
+			tmp <- .optpart(k, dist)
 			}
 		ratios[i] <- max(tmp$ratio)
 		if (ratios[i] > best) {

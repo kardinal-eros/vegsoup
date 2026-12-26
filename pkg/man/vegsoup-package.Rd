@@ -44,8 +44,9 @@ they handle cover scales commonly applied in vegetation ecology and present
 vegetation data bases.
 
 Besides that, the package provides novel functionality, it also interfaces
-functions in other packages, most important are \pkg{vegan}, \pkg{optpart} and
-\pkg{labdsv}. These functions are extended or their arguments are simplified,
+functions in other packages, most important are \pkg{vegan} and
+\pkg{labdsv}. Functions by David W. Roberts were taken from package
+\pkg{optpart}. These functions are extended or their arguments are simplified,
 due the inherent properties of \verb{Vegsoup} objects. It was avoided to create
 new function names whenever another package already defines a suitable and
 meaningful name. Examples are \code{decostand()} and \code{vegdist()} which
@@ -598,10 +599,8 @@ Extensive suggestions were made by \dots and many others.
 
 \seealso{
 \code{\link[vegan:vegan-package]{vegan}}
-\code{optpart}
 \code{labdsv}
-% no package overview for these 2 packages
-%\code{\link[optpart:optpart-package]{optpart}}
+% no package overview for this package
 %\code{\link[labdsv:labdsv-package]{labdsv}}
 % package multitable was removed from the CRAN (2016-05-02)
 %\code{\link[multitable:multitable-package]{multitable}}

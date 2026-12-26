@@ -1,5 +1,3 @@
-#	optpart defines
-#	typal(clustering,dist,k=1)
 #	typal samples in a partition
 setGeneric("typical",
 	function (obj, k = 1, ...)
@@ -23,7 +21,7 @@ setMethod("typical",
 		else {
 			d <- as.dist(obj, ...)
 			p <- partitioning(obj)
-			res <- optpart::typal(clustering = p, dist = d, k = k)
+			res <- .typal(clustering = p, dist = d, k = k)
 			return(res)
 		}
 	}

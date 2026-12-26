@@ -55,10 +55,10 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
 }
 
 \details{
-\code{optsil} is a simple wrapper for function \code{\link[optpart:optsil]{optsil}} in package \pkg{optpart} to polish an existing clustering.
+\code{optsil} uses the procedure of the same name by David W. Roberts, taken from package \pkg{optpart}, to polish an existing clustering.
 %% Argument \code{maxitr} can be set to a lower value to speed up calculations, but should be set to a higher value.
 
-\code{optindval} interfaces function \code{\link[optpart:optindval]{optindval}} in package \pkg{optpart}. This method maximizes the Dufrene and Legendre's indicator value (Indval).
+\code{optindval} uses the procedure of the same name by David W. Roberts, taken from package \pkg{optpart}. This method maximizes the Dufrene and Legendre's indicator value (Indval).
 
 \code{remos} interfaces the REMOS1 and REMOS2 algorithms according to Lengyel et al. 2021.
 }
@@ -77,7 +77,7 @@ Rousseeuw, P. 1987 Silhouettes: A graphical aid to the interpretation and valida
 Roberts, D. 2015 Vegetation classification by two new iterative reallocation optimization algorithms. \emph{Plant Ecology, 216},741–758.
 }
 
-\author{ Roland Kaiser, implemented for vegsoup using Dave W. Robert's \code{optsil} and \code{optindval} procedures of package \pkg{optpart} and Attila Lengyel's REMOS method.
+\author{ Roland Kaiser, implemented for vegsoup using David W. Roberts' \code{optsil} and \code{optindval} procedures of package \pkg{optpart} and Attila Lengyel's REMOS method.
 }
 
 \note{

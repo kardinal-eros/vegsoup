@@ -1,5 +1,4 @@
 #	optimise partitioning using Dave Roberts OPSTIL procedure
-#	optpart defines: function (x, dist, maxitr, ...)
 if (!isGeneric("optsil")) {
 setGeneric("optsil",
 	function (x, maxitr = 100, verbose = FALSE, ...)
@@ -22,7 +21,7 @@ setMethod("optsil",
 		}
 		
 		cpu.time <- system.time( {
-			r <- optpart::optsil(
+			r <- .optsil(
 					x = partitioning(x), dist = as.dist(x), #, ...
 					maxitr = maxitr)
 			i <- r$numitr # iterations
@@ -52,7 +51,6 @@ setMethod("optsil",
 )
 
 #	optimise partitioning using Dave Roberts OPTINDVAL procedure
-#	optpart defines: function (veg, clustering, maxitr = 100, minsiz = 5, ...)
 if (!isGeneric("optindval")) {
 setGeneric("optindval",
 	function (x, maxitr = 100, minsiz = 5, verbose = FALSE, ...)
@@ -74,7 +72,7 @@ setMethod("optindval",
 		}
 		
 		cpu.time <- system.time( {
-			r <- optpart::optindval(
+			r <- .optindval(
 					as.matrix(x, ...), partitioning(x),
 					maxitr = maxitr,
 					minsiz = minsiz)

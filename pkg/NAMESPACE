@@ -1,3 +1,7 @@
+#	Fortran code taken from package optpart
+
+useDynLib(vegsoup, .registration = TRUE, .fixes = "F_")
+
 #	imports from base packages
 
 import(methods)
@@ -10,9 +14,9 @@ importFrom("utils", head, tail, str)
 
 importFrom("graphics", abline, plot, hist)
 
-importFrom("grDevices", "cm.colors", "rgb", "xy.coords")
+importFrom("grDevices", "cm.colors", "heat.colors", "rgb", "xy.coords")
 
-importFrom("graphics", "axis", "frame", "legend", "lines", "par",
+importFrom("graphics", "axis", "frame", "identify", "image", "legend", "lines", "par",
            "plot.window", "points", "rect", "rug", "text", "title")
 
 importFrom("stats", "aggregate", "cor", "cutree", "dendrapply",
@@ -40,8 +44,6 @@ importFrom("gclus", dmat.color, plotcolors, order.single)
 #	imports the package really needs
 
 importFrom("labdsv", indval)
-
-importFrom("optpart", optpart, optsil, optindval, disdiam, tabdev, partana)
 
 importFrom("vegan", coverscale, vegdist, decostand, distconnected,
 	capscale, scores, ordiplot, ordiellipse, ordispider,
@@ -276,6 +278,16 @@ S3method(points, Vegsoup)
 S3method(as.data.frame, Vegsoup)
 S3method(as.data.frame, Sites)
 S3method(print, VegsoupVerbatim)
+
+#	objects returned by partana, tabdev, disdiam and murdoch
+S3method(silhouette, partana)
+S3method(plot, partana)
+S3method(summary, partana)
+S3method(summary, tabdev)
+S3method(print, disdiam)
+S3method(print, murdoch)
+S3method(plot, murdoch)
+S3method(summary, murdoch)
 
 #S3method(as.mefa, Vegsoup)
 

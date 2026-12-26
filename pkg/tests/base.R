@@ -190,21 +190,18 @@ quantile(prt, coverscale = TRUE)[,,3] # median
 prt[1,]
 prt[,1:10]
 
-#	optpart does not register S3methods
-vegsoup::partition(prt, 1)
+partition(prt, 1)
 
-#	optpart does not register S3methods
-require(optpart)
-vegsoup::isamic(prt)
-vegsoup::typical(prt)
-vegsoup::optsil(prt)
-vegsoup::optindval(prt)
-vegsoup::partana(prt)
-vegsoup::silhouette(prt)
-vegsoup::disdiam(prt)
-vegsoup::murdoch(prt)
-vegsoup::tabdev(prt)
-vegsoup::Indval(prt)
+isamic(prt)
+typical(prt)
+optsil(prt)
+optindval(prt)
+partana(prt)
+silhouette(prt)
+disdiam(prt)
+murdoch(prt)
+tabdev(prt)
+Indval(prt)
 
 #	depreciated
 FisherTest(prt)
