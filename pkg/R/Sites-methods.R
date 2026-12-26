@@ -28,7 +28,7 @@ setMethod("sites",
 		r <- try(new("Sites",
 			data = read.csv(obj, ...)[, 1:3]), silent = TRUE)
 		
-		if (class(r) == "try-error")
+		if (inherits(r, "try-error"))
 			stop("could not read csv file, maybe try another sep argument? ",
 				"first line of file is \"", n, "\"")
 		else

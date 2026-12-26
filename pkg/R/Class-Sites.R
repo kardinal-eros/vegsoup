@@ -5,7 +5,11 @@ setClass("Sites",
 
 setMethod("initialize",
 	"Sites",
-	function(.Object, data) {
+	function(.Object, ..., data) {
+		.Object <- callNextMethod(.Object, ...)
+		#	prototype
+		if (missing(data)) return(.Object)
+		
 		#	for safety and to ensure validity
 		data <- as.data.frame(as.matrix(data), stringsAsFactors = FALSE)
 		names(data)[1:3] <- c("plot", "variable", "value")
@@ -17,15 +21,17 @@ setMethod("initialize",
 		data <- data[order(data$plot, data$variable), ]
 
 		.Object@data <- data
-	return(invisible(.Object))
+		validObject(.Object)
+		return(.Object)
 	}
 )
 
-#	currently not used
 setValidity("Sites",
 	method = function (object) {
 		schema <- c("plot", "variable", "value")
-		if (ncol(object@data) < 3) FALSE else TRUE		
-		if (identical(names(object@data)[1:3], schema)) TRUE else FALSE
+		if (!identical(names(object@data)[1:3], schema)) {
+			return("first three columns must be plot, variable and value")
+		}
+		TRUE
 	}
 )

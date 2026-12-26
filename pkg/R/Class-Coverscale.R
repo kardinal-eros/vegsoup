@@ -10,8 +10,12 @@ setClass("Coverscale",
 	codes = "codes",
 	lims = "lims"),
 	validity = function (object) {
-		if (length(object@codes) == length(object@lims)) TRUE else FALSE 
+		if (length(object@codes) == length(object@lims)) {
+			TRUE
+		} else {
+			"codes and lims must have the same length"
 		}
+	}
 )
 
 #	cover scale definitions

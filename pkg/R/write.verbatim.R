@@ -1,11 +1,7 @@
 #	complements verbatim() in Vegsoup-Import.R
 .write.verbatimVegsoup <- function (obj, file, select, absence = ".", sep = " ", pad = 1, abbreviate = TRUE, short.names = FALSE, rule, add.lines = FALSE, latex.input = FALSE, table.nr = FALSE, order = FALSE) {
 
-	if (class(obj) != "Vegsoup" & class(obj) != "VegsoupPartition") {
-		stop("verbatim is currently only implemented for class Vegsoup and VegsoupPartition?")
-	}
-	
-	if (class(obj) == "VegsoupPartition") {
+	if (inherits(obj, "VegsoupPartition")) {
 		#	obj = prt
 		obj <- obj[order(partitioning(obj)), ]
 	}
@@ -42,15 +38,15 @@
 			}
 		}
 	}
-	if (missing(rule) & class(obj) != "VegsoupPartition") {
+	if (missing(rule) & !inherits(obj, "VegsoupPartition")) {
 		rule <- FALSE
 	} else {
-		if (class(obj) == "Vegsoup") {
+		if (!inherits(obj, "VegsoupPartition")) {
 			stopifnot(length(rule) == nrow(obj))
 			rule.col <- cumsum(rle(rule)$lengths)
 			rule <- TRUE
 		}	
-		if (class(obj) == "VegsoupPartition" & missing(rule)) {
+		if (inherits(obj, "VegsoupPartition") & missing(rule)) {
 			rule.col <- cumsum(rle(partitioning(obj))$lengths)
 			rule <- TRUE
 		}	

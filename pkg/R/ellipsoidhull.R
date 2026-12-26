@@ -24,7 +24,7 @@
 } 
 #
 sapply(res, function (x) {
-	if (class(x) == "ellipsoid") {
+	if (inherits(x, "ellipsoid")) {
 		lines(predict(x), ...) # col = col)
 	} else {
 		points(x, ...) # col = col, cex = 2)

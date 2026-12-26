@@ -96,7 +96,7 @@ stackSpecies <- function (x, file, sep = ";", dec = ",", schema = c("abbr", "lay
 	#	useless as long class "Species" only supports characters
 	test <- type.convert(res$cov, as.is = TRUE)
 	
-	if (class(test) == "factor" | class(test) == "character") {
+	if (is.factor(test) | is.character(test)) {
 		convert <- TRUE
 		if (verbose) {
 			cat("\n... cover seems to be ordinal: ")
@@ -104,8 +104,8 @@ stackSpecies <- function (x, file, sep = ";", dec = ",", schema = c("abbr", "lay
 		}
 	}
 	else {
-		if (class(test) == "numeric" | class(test) == "integer") {
-			if (class(test) == "integer" & dim(table(test)) == 2) {
+		if (is.double(test) | is.integer(test)) {
+			if (is.integer(test) & dim(table(test)) == 2) {
 				convert <- TRUE
 				if (verbose) {
 					cat("\n... cover seems to be logical (presence/absence)")
@@ -113,7 +113,7 @@ stackSpecies <- function (x, file, sep = ";", dec = ",", schema = c("abbr", "lay
 				}			
 			}
 			else {
-				if (class(test) == "numeric" & dim(table(test)) > 2) {
+				if (is.double(test) & dim(table(test)) > 2) {
 					convert <- TRUE
 					if (verbose) {
 						cat("\n... cover seems to be continous: ")
@@ -121,7 +121,7 @@ stackSpecies <- function (x, file, sep = ";", dec = ",", schema = c("abbr", "lay
 					}
 				}
 				else {
-					if (class(test) == "integer" & dim(table(test)) > 2) {
+					if (is.integer(test) & dim(table(test)) > 2) {
 						convert <- TRUE
 						if (verbose) {
 							cat("\n... cover seems to be ordinal, coded with integers: ")
@@ -153,5 +153,5 @@ stackSpecies <- function (x, file, sep = ";", dec = ",", schema = c("abbr", "lay
 	
 	r <- new("Species", data = res)
 	
-	if (class(r) == "try-error") return(res) else return(r)	
+	return(r)
 }

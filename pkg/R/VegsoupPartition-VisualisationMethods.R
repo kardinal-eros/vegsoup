@@ -76,7 +76,7 @@
 			ordispider(fig, groups = grp, choices = c(x),
 				lwd = c(1/.75)* .25, col = "white")
 				
-			if (class(cents) != "try-error") {
+			if (!inherits(cents, "try-error")) {
 				labs <- sapply(cents, function (x) {
 				c(x = x$center[1], y = x$center[2])
 				})

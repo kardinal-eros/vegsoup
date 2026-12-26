@@ -20,7 +20,7 @@
 #	helper function for VegsoupPartition
 #	credits go to Dave Roberts
 .VegsoupPartitionOptpartBestopt <- function (dist, k, numitr, verbose = TRUE) {
-	if (class(dist) != "dist") {
+	if (!inherits(dist, "dist")) {
 		stop("bestopt is only defined for objects of class dist")
 	}
 	#	Imports: optpart

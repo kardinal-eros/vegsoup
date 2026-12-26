@@ -21,7 +21,7 @@ setMethod("taxonomy",
 		r <- try(new("Taxonomy",
 			data = read.csv(obj, ...)), silent = TRUE)
 		
-		if (class(r) == "try-error")
+		if (inherits(r, "try-error"))
 			stop("could not read csv file, maybe try another sep argument? ",
 				"first line of file is \"", n, "\"")
 		else

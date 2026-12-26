@@ -108,7 +108,7 @@
 
 .latexVegsoupPartitionSpecies <- function (obj, file, mode, p.max, stat.min, constancy.min, taxa.width, col.width, footer.width, footer.threshold, molticols.footer, use.letters, caption.text, quantile.select, coverscale, sep, sites.columns, newpage, template, verbose, ...) {
 	CALL <- match.call()
-	if (class(obj) != "VegsoupPartitionFidelity") {
+	if (!inherits(obj, "VegsoupPartitionFidelity")) {
 			cat("apply default indicator species statistic")
 		obj <- fidelity(obj, ...)
 	}

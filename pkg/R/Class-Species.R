@@ -5,22 +5,24 @@ setClass("Species",
 
 setValidity("Species",
 	method = function (object) {
-		if (ncol(object@data) < 4) {
-			FALSE
-		} else {
-			TRUE
+		schema <- c("plot", "abbr", "layer", "cov")
+		if (!identical(names(object@data)[1:4], schema)) {
+			return("first four columns must be plot, abbr, layer and cov")
 		}
 		if (any(is.na(object@data[, 1:4]))) {
-			FALSE
-		} else {
-			TRUE
-		}				
+			return("missing values are not allowed in columns plot, abbr, layer and cov")
+		}
+		TRUE
 	}
 )
 
 setMethod("initialize",
 	"Species",
-	function(.Object, data) {
+	function(.Object, ..., data) {
+		.Object <- callNextMethod(.Object, ...)
+		#	prototype
+		if (missing(data)) return(.Object)
+		
 		#	for safety and to get rid of factors
 		#	improve speed, efficency
 		#	as.matrix has effect if abbr is numeric
@@ -66,7 +68,8 @@ setMethod("initialize",
 		#	ensure valid data frame row names					
 		rownames(data) <- seq_len(nrow(data))
 		
-	.Object@data <- data	
-	return(invisible(.Object))	
+		.Object@data <- data
+		validObject(.Object)
+		return(.Object)
 	}
 )
