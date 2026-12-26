@@ -18,6 +18,11 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-26, version 0.3-2
+
+optindval did not optimize, the best reassignment of each iteration was lost unless it was found for the last plot, partitions differ from earlier versions
+disdiam returned the number of clusters instead of their size in column N, the mean diameter is now weighted by cluster size
+
 --- 2026-12-26, version 0.3-1
 
 removed dependency on package optpart, which was archived on CRAN

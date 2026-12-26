@@ -82,6 +82,17 @@ As opposed to \emph{partition analysis} (\code{Partana}) \code{Tabdev} is a meth
   \item{ totdev }{
 	total tabele deviance.
   }
+
+  \code{Disdiam} returns an S3 object of class \code{"disdiam"}, a list with two
+  elements \code{'diameters'} and \code{'mean'}.
+
+  \item{ diameters }{
+	\code{data.frame} giving the size (\code{"N"}) and the diameter, the maximum
+	within-cluster dissimilarity, of each cluster.
+  }
+  \item{ mean }{
+	mean diameter of clusters with more than one plot, weighted by cluster size.
+  }
 }
 \author{
   Interfaced by Roland Kaiser for package \pkg{vegsoup} using \emph{David W.

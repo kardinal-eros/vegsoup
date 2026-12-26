@@ -1,5 +1,7 @@
 ! Taken from package optpart, version 3.0-3, by David W. Roberts, GPL (>= 2)
-! Modified for vegsoup: no write to index 0 if there is no plot to move
+! Modified for vegsoup: the best move of each iteration is carried out, it was
+! lost before unless it was found for the last plot. Cluster sizes are kept in
+! array clssiz, because clcdul overwrites clstab.
 !
       subroutine optindval(veg,numplt,numspc,clusid,numcls,  &
                         relfrq,relabu,indval,indcls,clstab,  &
@@ -39,6 +41,7 @@
       integer mvefrm
       integer plttrn
       integer flag
+      integer clssiz(numcls)
  
 !********************* one ******************************
  
@@ -50,30 +53,26 @@
       sums(0) = sumind
 
       do i=1,numcls
-        clstab(i) = 0
+        clssiz(i) = 0
       end do    
 
       do i=1,numplt
-        clstab(clusid(i)) = clstab(clusid(i)) + 1
+        clssiz(clusid(i)) = clssiz(clusid(i)) + 1
       end do   
  
-      mvefrm = 0
-      moveto = 0
-      plttrn = 0
-
       do k=1,maxitr
         flag = 0
+        mvefrm = 0
+        moveto = 0
+        plttrn = 0
         do i=1,numplt
-          mvefrm = 0
-          moveto = 0
-          plttrn = 0
           do j=1,numplt
             tmpclu(j) = clusid(j)
           end do  
  
           do j=1,numcls
             if (j .eq. clusid(i)) cycle
-            if (clstab(clusid(i)) .le. minsiz) cycle
+            if (clssiz(clusid(i)) .le. minsiz) cycle
             tmpclu(i) = j
             call clcdul(veg,numplt,numspc,tmpclu,numcls,relfrq,     &
                         relabu,indval,indcls,clstab,maxcls,sumind)
@@ -88,11 +87,9 @@
         end do  
  
         if (flag .eq. 1) then
-          if (plttrn .gt. 0) then
-            clusid(plttrn) = moveto
-            clstab(moveto) = clstab(moveto) + 1
-            clstab(mvefrm) = clstab(mvefrm) - 1
-          endif
+          clusid(plttrn) = moveto
+          clssiz(moveto) = clssiz(moveto) + 1
+          clssiz(mvefrm) = clssiz(mvefrm) - 1
           sums(k) = base
           sumind = base
         else
