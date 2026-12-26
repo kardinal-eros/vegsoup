@@ -3,7 +3,9 @@
 #	Copyright (C) David W. Roberts, adapted for vegsoup
 #
 #	optpart was archived on CRAN in January 2025. The functions give the same
-#	results as those of package optpart. They are not exported and have names
+#	results as those of package optpart, except for two corrected errors:
+#	.optindval carries out the best move of each iteration (see
+#	src/optindval.f90), .disdiam returns cluster sizes. They are not exported and have names
 #	with a leading dot, because vegsoup defines S4 generics of the same names.
 #	Methods for class 'stride' and 'partition' were left out. The Fortran code
 #	is in directory src.
@@ -253,13 +255,13 @@
 	}
 	clustering <- .clustify(x)
 	cname <- levels(clustering)
-	#	as in optpart, this is the number of clusters and not their size
-	csize <- length(levels(clustering))
+	numclu <- length(cname)
+	csize <- tabulate(clustering, numclu)
 	nclustering <- as.numeric(clustering)
 	dist <- as.matrix(dist)
 
-	diam <- rep(0, csize)
-	for (i in seq_len(csize)) {
+	diam <- rep(0, numclu)
+	for (i in seq_len(numclu)) {
 		pnt <- nclustering == i
 		diam[i] <- max(dist[pnt, pnt])
 	}
