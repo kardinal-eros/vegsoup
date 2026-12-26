@@ -49,8 +49,8 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 	#	seperate abundance value from species string
 	.seperateFirst <- function (x, y) {
 		m <- regexpr(y, x) # first schema match
-		v <- str_trim(substring(x, 1, m)) # value
-		s <- str_trim(substring(x, m + 1, nchar(x))) # species
+		v <- .trim(substring(x, 1, m)) # value
+		s <- .trim(substring(x, m + 1, nchar(x))) # species
 		r <- cbind(v, s)
 		colnames(r) <- NULL
 		return(r)	
@@ -60,8 +60,8 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 		r <- matrix("", nrow = length(x), ncol = 2)
 		for (i in seq_along(x)) {
 			p <- max(gregexpr(y, x[ i ])[[ 1 ]]) # position of last schema match
-			v <- str_trim(substring(x[ i], p + 1, nchar(x[ i ]))) # value
-			s <- str_trim(substring(x[ i ], 1, p)) # species
+			v <- .trim(substring(x[ i], p + 1, nchar(x[ i ]))) # value
+			s <- .trim(substring(x[ i ], 1, p)) # species
 			r[ i, 1 ] <- v
 			r[ i, 2 ] <- s
 		}
@@ -70,7 +70,7 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 	
 	.seperate <- function (x, y) {
 		r <- strsplit(x, y)
-		r <- sapply(r, str_trim, simplify = FALSE)
+		r <- sapply(r, .trim, simplify = FALSE)
 		return(r)
 	}
 	
@@ -91,10 +91,10 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 		
 		if (multiple) { # genu spec: 10 +, 32 1 \n
 			
-			s <- str_trim(sapply(xx, "[[", 1)) # species
-			pa <- str_trim(sapply(xx, "[[", 2)) # plots (and abundances) or vice-versa 
+			s <- .trim(sapply(xx, "[[", 1)) # species
+			pa <- .trim(sapply(xx, "[[", 2)) # plots (and abundances) or vice-versa 
 			pa <- strsplit(pa, schema[ 2 ], fixed = TRUE)
-			pa <- sapply(pa, str_trim, simplify = FALSE)
+			pa <- sapply(pa, .trim, simplify = FALSE)
 			s <- rep(s, times = sapply(pa, length))
 		
 			if (is.na(abundance.first)) {
@@ -114,8 +114,8 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 		}
 		
 		if (!multiple) { # genu spec: 10, + \n
-			s <- str_trim(sapply(xx, "[[", 1)) # species
-			pa <- str_trim(sapply(xx, "[[", 2)) # plots (and abundances) or vice-versa
+			s <- .trim(sapply(xx, "[[", 1)) # species
+			pa <- .trim(sapply(xx, "[[", 2)) # plots (and abundances) or vice-versa
 			
 			if (abundance.first) {
 				pa <- sapply(pa, function (x) .seperate(x, schema[ 3 ]))
@@ -135,13 +135,13 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 		xx <- strsplit(x, schema[ 1 ], fixed = TRUE)
 		
 		# plot
-		p <- str_trim(sapply(xx, "[[", 1))	
+		p <- .trim(sapply(xx, "[[", 1))	
 		# species (and abundance)
-		sa <- str_trim(sapply(xx, "[[", 2))
+		sa <- .trim(sapply(xx, "[[", 2))
 		sa <- strsplit(sa, schema[ 2 ], fixed = TRUE)
 		sa <- sapply(sa, function (y) {
 				sapply(y, function (z) {
-					str_trim(z)
+					.trim(z)
 				}, USE.NAMES = FALSE)
 			}, USE.NAMES = FALSE)
 		# expand plot vector
@@ -171,8 +171,8 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 	if (layers) {
 		#	message("new implementation")
 		x <- strsplit(s, at)
-		s <- sapply(sapply(x, "[", 1), str_trim)
-		l <- sapply(sapply(x, "[", 2), str_trim)
+		s <- sapply(sapply(x, "[", 1), .trim)
+		l <- sapply(sapply(x, "[", 2), .trim)
 	} else {
 		l <- "0l"
 	}

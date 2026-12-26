@@ -9,8 +9,6 @@ setGeneric("compspec",
 setMethod("compspec",
 	signature(obj = "Vegsoup"),
 	function (obj, method, ...) {
-		#	Suggests:
-		require(labdsv)
 		Xd <- as.dist(obj)
 		#	ensure dissimilarities
 		if (max(Xd) > 1) Xd <- Xd / max(Xd)

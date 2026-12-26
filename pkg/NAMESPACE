@@ -27,10 +27,6 @@ importFrom("stats", "aggregate", "cor", "cutree", "dendrapply",
 importFrom("utils", "combn", "read.csv", "setTxtProgressBar", "stack",
            "txtProgressBar", "type.convert")
 
-#	used in several places
-
-importFrom("stringr", str_trim, str_pad, str_detect)
-
 #	used in a single function/method
 
 importFrom("coenocliner", "coenocline")
@@ -40,10 +36,6 @@ importFrom("RColorBrewer", brewer.pal) # also as RColorBrewer::brewer.pal
 importFrom("pbapply", pboptions, pbapply) # also as pbapply::pboptions and pbapply::pbapply
 
 importFrom("XML", xmlRoot, xmlTreeParse, xmlApply, xmlSApply, xmlValue, xmlAttrs)
-
-importFrom("geonames", GNsrtm3)
-
-importFrom("googleVis", gvisMap)
 
 importFrom("mefa", mefa, stcs)
 

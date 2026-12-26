@@ -10,7 +10,7 @@ setGeneric("quicklook",
 setMethod("quicklook",
 	signature(x = "Vegsoup"),
 	function (x) {
-		# suppressPackageStartupMessages(require(googleVis))
+		.needs("googleVis")
 		pt <- SpatialPointsVegsoup(x)
 		if (nrow(pt) > 1) {
 			df <- data.frame(LatLong = apply(coordinates(pt)[, c(2,1)], 1,
@@ -20,7 +20,7 @@ setMethod("quicklook",
 			df <- data.frame(LatLong = paste(coordinates(pt)[, c(2,1)], collapse = ":"),
 			Tip = pt$plot)
 		}
-		m <- gvisMap(df, "LatLong" , "Tip")
+		m <- googleVis::gvisMap(df, "LatLong" , "Tip")
 		plot(m)
 		return(invisible(m))
 	}

@@ -1,3 +1,16 @@
+#	internal functions to remove blanks and to fill up strings with blanks
+.trim <- function (x, side = c("both", "left", "right")) {
+	trimws(x, which = match.arg(side), whitespace = "[\\h\\v]")
+}
+
+.pad <- function (x, width, side = c("left", "right")) {
+	side <- match.arg(side)
+	fill <- strrep(" ", pmax(width - nchar(x, type = "width"), 0))
+	r <- if (side == "left") paste0(fill, x) else paste0(x, fill)
+	r[is.na(x)] <- NA
+	return(r)
+}
+
 #	internal function to melt sites data frame
 .melt <- function (obj) {
 
@@ -13,7 +26,7 @@
 	res <- res[order(res$plot), ]
 	rownames(res) <- 1:nrow(res)
 	#	width of numbers
-	res$value <- str_trim(res$value, side = "left")
+	res$value <- .trim(res$value, side = "left")
 	res	
 }
 
@@ -140,3 +153,11 @@
 #	#
 #	return(list(OriginalP=vecP, BonfP=vecPB[-1], SidakP=vecPS[-1]))
 #}
+
+#	stop if a suggested package is not installed
+.needs <- function (package) {
+	if (!requireNamespace(package, quietly = TRUE)) {
+		stop("package ", package, " is needed for this method, ",
+			"use install.packages(\"", package, "\")", call. = FALSE)
+	}
+}

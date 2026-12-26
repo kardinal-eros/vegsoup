@@ -799,6 +799,7 @@ setGeneric("Latex",
 setMethod("Latex",
 	signature(obj = "VegsoupPartition"),
 	function (obj, ...) {
+			.needs("Hmisc")
 			CALL <- match.call()
 
 			CHOICES <- c("species", "sites")

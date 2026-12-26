@@ -325,9 +325,9 @@ setMethod("relevee",
 			
 			r1 <- rbind(colnames(r1), r1)
 			dimnames(r1) <- NULL
-			r1[, 1] <- str_pad(r1[, 1], w[1] + 1, side = "right", pad = " ")
-			r1[, 2] <- str_pad(r1[, 2], w[2] + 1, side = "right")
-			r1[, 3] <- str_pad(r1[, 3], w[3], side = "right")
+			r1[, 1] <- .pad(r1[, 1], w[1] + 1, side = "right")
+			r1[, 2] <- .pad(r1[, 2], w[2] + 1, side = "right")
+			r1[, 3] <- .pad(r1[, 3], w[3], side = "right")
 			
 			r1 <- apply(r1, 1, function (x) paste(x, collapse = ""))
 			r2 <- paste(apply(r2, 1, function (x) paste (x, collapse = ": ")), collapse = ", ")

@@ -81,8 +81,8 @@
 		}
 		#	pad space to taxa (right) and layer (both sides)
 		#	this also ensures equal widths 
-		taxon <- str_pad(taxon, max(sapply(taxon, nchar)) + pad, "right")
-		layer <- str_pad(str_pad(txa$layer, nchar.layer + pad, "left"),
+		taxon <- .pad(taxon, max(sapply(taxon, nchar)) + pad, "right")
+		layer <- .pad(.pad(txa$layer, nchar.layer + pad, "left"),
 						nchar.layer + (2 * pad), "right")
 		#	recode absences
 		m <- gsub("0", absence, m, fixed = TRUE)
@@ -109,9 +109,9 @@
 		names(m) <- labels
 		
 		for (i in 1:length(labels)) {
-			width.i <- max(sapply(str_trim(y[ i, ]), nchar), na.rm = TRUE)
+			width.i <- max(sapply(.trim(y[ i, ]), nchar), na.rm = TRUE)
 			#	remove blacks!
-			tmp.i <- format(str_trim(y[i,]),
+			tmp.i <- format(.trim(y[i,]),
 				width = width.i, justify = "right")
 			m.j <- matrix(" ",
 				nrow = width.i + ifelse(add.lines, 1, 0),

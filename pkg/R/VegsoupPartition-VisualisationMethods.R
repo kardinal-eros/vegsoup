@@ -1,7 +1,5 @@
 .plotVegsoupPartition <- function (x, y, ...) {
 	#	x = prt
-#	op <- par()
-#	on.exit(par(op))
 	
 	if (!inherits(x, "VegsoupPartition")) stop
 	cat("\nLet me calculate capscale first ...")
@@ -49,7 +47,8 @@
 		nlevels(grp)
 	}
 
-	par(mfrow = c(3,3), mar = rep(0,4))
+	op <- par(mfrow = c(3,3), mar = rep(0,4))
+	on.exit(par(op))
 				scs <- scores(ord,
 					choices = unique(c(axs))[!is.na(unique(c(axs)))])
 					

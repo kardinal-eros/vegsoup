@@ -91,7 +91,8 @@ plotStride <- function (x) {
 	#	out.rug <- x@outgroups[,1]
 
 	#	open plot
-	par(mar= rep(4,4))
+	op <- par(mar = rep(4,4))
+	on.exit(par(op))
 	plot(xx, y1, xlim = c(1, max(xx)),
 		ylim = range(x$diff.stat), type = "n",
 		xlab = "Cluster", ylab = "Index", frame.plot = FALSE) # getIndex(obj)

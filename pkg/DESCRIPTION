@@ -10,9 +10,9 @@ Imports: methods, parallel,
 	terra,
 	optpart, labdsv, cluster, vegclust (>= 1.5.1),
 	mefa, gclus,
-	pbapply, Matrix, XML, stringr,
-	geonames, googleVis, ggmap, RColorBrewer, coenocliner
-Suggests: sf, misc3d, maps, mapdata, vegdata, Hmisc
+	pbapply, Matrix, XML, RColorBrewer, coenocliner
+Suggests: sf, misc3d, maps, mapdata, vegdata, Hmisc,
+	geonames, googleVis, ggmap
 Description: S4 classes for phytosociological data. The classes document
 	community samples, sites data, taxonomy and spatial representation.
 	Methods are provided for data manipulation, multivariate analysis,

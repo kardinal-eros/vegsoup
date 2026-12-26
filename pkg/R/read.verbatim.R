@@ -31,7 +31,7 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 	txt <- readLines(file.path(file))
 	
 	#	test argument colnames
-	test <- str_detect(txt, colnames)
+	test <- grepl(colnames, txt)
 
 	if (!any(test)) {
 		stop("Did not find matches for argument colnames: ", colnames, ". Maybe misspelled?")
@@ -93,7 +93,7 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 	nc <- nchar(h.txt)
 	test <- nc < median(nc)
 	
-	if (any(test)) h.txt[ test ] <- str_pad(h.txt[ test ], max(nc), side = "right")
+	if (any(test)) h.txt[ test ] <- .pad(h.txt[ test ], max(nc), side = "right")
 	
 	#	there might still remain inconsistencies in taxa block
 	test0 <- nchar(t.txt)
@@ -147,7 +147,7 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 	}
 	
 	#	split species (txa) and data blocks	(val)
-	txa <- str_trim(apply(t.m[, 1:(jj -1)], 1,
+	txa <- .trim(apply(t.m[, 1:(jj -1)], 1,
 		function (x) paste(x, collapse = "")), side = "right")
 	val <- t.m[ , jj: ncol(t.m) ]
 	
@@ -162,11 +162,11 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 			for (i in layers)
 				txa <- gsub(paste("  ", i, sep = ""), "", txa, fixed = TRUE)
 			l <- rep(names(lay), sapply(lay, length))[ order(unlist(lay)) ]
-			txa	<- str_trim(txa, side = "right")
+			txa	<- .trim(txa, side = "right")
 		} else {
 			if (length(layers) == 1) {
-				l <- str_trim(sapply(strsplit(txa, at), "[[", 2), side = "right")
-				txa	<- str_trim(sapply(strsplit(txa, at), "[[", 1), side = "right")
+				l <- .trim(sapply(strsplit(txa, at), "[[", 2), side = "right")
+				txa	<- .trim(sapply(strsplit(txa, at), "[[", 1), side = "right")
 			}
 		}
 	}
@@ -224,10 +224,10 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 	if (test < 2) {
 		if (verbose) cat("no header data found, just plot names")
 		#	duplicate entry and name it dummy
-		test <- str_detect(h.txt, colnames)
+		test <- grepl(colnames, h.txt)
 		if (test) {
 			if (nchar("dummy") < nchar(colnames)) {
-				d.txt <- gsub(colnames, str_pad("dummy", width = nchar(colnames), side = "right"), h.txt)
+				d.txt <- gsub(colnames, .pad("dummy", width = nchar(colnames), side = "right"), h.txt)
 			} else {
 				d.txt <- gsub(colnames, substring("dummy", 1, nchar(colnames)), h.txt)
 			}
@@ -242,7 +242,7 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 	#	take care about vertical mode
 	if (!vertical) { 
 		#	we use object 'jj' here and hope that fits?
-		par <- str_trim(substring(h.txt, 1, jj -1), "right")
+		par <- .trim(substring(h.txt, 1, jj -1), "right")
 		val <- substring(h.txt, jj, unique(nchar(h.txt)))
 		val <- sapply(val, function (x) strsplit(x, "[[:blank:]]"))
 		val <- t(sapply(val, function (x) x[x != ""]))
@@ -266,7 +266,7 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 		#	groome strings if needed
 		if (any(ne < median(ne))) {
 			h.txt[ne < median(ne)] <-
-				str_pad(h.txt[ne < median(ne)], width = median(ne), side = "right")
+				.pad(h.txt[ne < median(ne)], width = median(ne), side = "right")
 		}
 		
 		#	split variables (var) and data blocks (val)
@@ -278,7 +278,7 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 		h.m[] <- unlist(vals)
 		h.m <- t(h.m)
 		
-		par <- str_trim(apply(h.m[, 1:(jj -1)], 1,
+		par <- .trim(apply(h.m[, 1:(jj -1)], 1,
 			function (x) paste(x, collapse = "")), side = "right")
 		val <- h.m[, jj: ncol(h.m)]
 		
@@ -320,7 +320,7 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 			stop("duplicates in header entries: ", error, call. = FALSE)
 		}
 			
-		tmp <- str_trim(apply(y[y[, 1] == i, -1, drop = FALSE], 2, paste, collapse = ""))
+		tmp <- .trim(apply(y[y[, 1] == i, -1, drop = FALSE], 2, paste, collapse = ""))
 		
 		#	remove dots and drop leading zeros,
 		#	but not for colnames (we preserve what is in the file)
@@ -429,7 +429,7 @@ read.verbatim.append <- function (x, file, mode = c("plots", "species", "layers"
 	
 	#	plain and simple uses dummy abundance
 	if (mode == "species") {
-		rn <- str_trim(unlist(lapply(txt, "[[", 1)))
+		rn <- .trim(unlist(lapply(txt, "[[", 1)))
 		xx <- gsub("[[:blank:]]", "", unlist(lapply(txt, "[[", 2)))
 		xx <- strsplit(xx, collapse, fixed = TRUE)
 		names(xx) <- rn	
@@ -448,16 +448,16 @@ read.verbatim.append <- function (x, file, mode = c("plots", "species", "layers"
 	
 	#	more structred, uses given abundance, but no layers
 	if (mode == "plots") {
-		cn <- str_trim(unlist(lapply(txt, "[[", 1)))
-		xx <- str_trim(unlist(lapply(txt, "[[", 2)))
-		xx <- sapply(strsplit(xx, collapse, fixed = TRUE), str_trim)
+		cn <- .trim(unlist(lapply(txt, "[[", 1)))
+		xx <- .trim(unlist(lapply(txt, "[[", 2)))
+		xx <- sapply(strsplit(xx, collapse, fixed = TRUE), .trim)
 		tmp <- vector("list", length = length(xx))
 		names(tmp) <- type.convert(cn) # handle leading zeros as in read.verbatim!
 	
 		for (i in 1:length(xx)) {
 			ll <- sapply(xx[[i]], nchar)
 			tmp[[i]] <- list(
-				str_trim(substring(xx[[i]], 1, ll - 1)),
+				.trim(substring(xx[[i]], 1, ll - 1)),
 				substring(xx[[i]], ll, ll))
 		}
 		
