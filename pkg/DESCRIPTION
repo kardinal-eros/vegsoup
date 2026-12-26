@@ -18,8 +18,8 @@ Description: S4 classes for phytosociological data. The classes document
 	Methods are provided for data manipulation, multivariate analysis,
 	indicator species analysis and typesetting of LaTex tables. 
 License: GPL (>= 2)
-URL: http://vegsoup.r-forge.r-project.org/
-Repository: R-Forge
+URL: https://github.com/kardinal-eros/vegsoup
+BugReports: https://github.com/kardinal-eros/vegsoup/issues
 Encoding: UTF-8
 LazyLoad: yes
 LazyData: yes
