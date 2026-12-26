@@ -89,3 +89,9 @@ rectangles(prt)
 stopifnot(identical(op, par(c("mfrow", "mar", "xpd", "pty"))))
 stopifnot(identical(opt, options("warn")))
 invisible(dev.off())
+
+#	print method of class VegsoupVerbatim is registered
+x <- read.verbatim(system.file("extdata", "Erschbamer1992Tab4.txt",
+	package = "vegsoup"), colnames = "Aufnahme Nr.")
+stopifnot(identical(capture.output(print(x)),
+	capture.output(print(as.data.frame(x)))))

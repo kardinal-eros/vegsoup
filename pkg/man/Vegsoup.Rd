@@ -129,7 +129,7 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
   For example, if the sites data has variables exactly named longitude and
   latitude those will be used to extract coordinates from. For coordinates
   conforming to \code{proj4string = "EPSG:4326"} those have to be
-  formatted as decimal degrees! See e.g. \code{\link{char2dms}} to convert
+  formatted as decimal degrees! See e.g. \code{\link[sp:char2dms]{char2dms}} to convert
   between formats.
 
 %%\verb{Vegsoup} will discard any alphanumeric characters by calling

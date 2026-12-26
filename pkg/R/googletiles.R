@@ -1,4 +1,4 @@
-#	http://wiki.openstreetmap.org/wiki/Slippy_map_tilenames
+#	https://wiki.openstreetmap.org/wiki/Slippy_map_tilenames
 
 #	tile index from coordinates
 latlng2tile <- function(lat, lng, z){

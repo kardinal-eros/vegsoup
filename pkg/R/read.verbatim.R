@@ -373,8 +373,9 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 	return(x)
 }
 
-print.VegsoupVerbatim <- function (x) {
-	print(as.data.frame(x))
+print.VegsoupVerbatim <- function (x, ...) {
+	print(as.data.frame(x), ...)
+	return(invisible(x))
 }
 
 #	function to append to class VegsoupVerbatim

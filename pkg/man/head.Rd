@@ -55,7 +55,7 @@
 	}
 	\item{ \code{signature(obj = "VegsoupPartition")} }{
 	  If \code{n != 6L} the method prints the \emph{typal}
-	  (\code{\link{typal}}) sample for each partition, with the number of rows
+	  (\code{\link[optpart:typal]{typal}}) sample for each partition, with the number of rows
 	  equaling \code{getK(x)}. If \code{n} is left as the default the
 	  behaviour is the same as defined for class \verb{Vegsoup}.
 	}
@@ -73,7 +73,7 @@
 \author{ Roland Kaiser }
 
 \seealso{
-\code{\link{as.matrix}} and \code{\link{typal}} in package \pkg{vegsoup}
+\code{\link{as.matrix}} in package \pkg{vegsoup} and \code{\link[optpart:typal]{typal}} in package \pkg{optpart}
 
 \code{\link[utils:head]{head}} and \code{\link[utils:tail]{tail}} in package \pkg{utils}.
 }

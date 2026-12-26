@@ -65,7 +65,7 @@ A numeric vector having latitude and longitude at first, respectively, second po
 
 See the open street map wiki for all details about the tile protocols.
 
-\url{http://wiki.openstreetmap.org/wiki/Slippy_map_tilenames}
+\url{https://wiki.openstreetmap.org/wiki/Slippy_map_tilenames}
 }
 \author{
 Roland Kaiser

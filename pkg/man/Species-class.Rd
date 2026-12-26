@@ -171,7 +171,7 @@
 
   A standard procedure to abbreviate scientific names is to use four first
   letters of the generic name and four first letters of the specific epithet
-  (see \code{\link{make.cepnames}}). Depending on the number of taxa that need
+  (see \code{\link[vegan:make.cepnames]{make.cepnames}}). Depending on the number of taxa that need
   to be encoded, another block of four letters might be necessary, in order to
   reference lower taxonomic ranks, or to make non unique abbreviations unique.
 }
