@@ -19,7 +19,7 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
---- 2026-12-26, version 0.2-11
+--- 2026-12-26, version 0.2-12
 
 negative coordinates and those with W or S are no longer replaced by random points or moved to the wrong hemisphere
 raise a warning if coordinates are present but can not be used
