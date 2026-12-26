@@ -105,10 +105,24 @@ setMethod("coordinates",
 	.coordinatesSites
 )
 
+#	hidden function to test if coordinates are decimal degrees
+#	sp::is.projected is not reliable for EPSG codes if package sf is not installed
+".longlat" <- function (obj) {
+	crs <- comment(obj@proj4string)
+	if (is.null(crs)) crs <- obj@proj4string@projargs
+	r <- if (is.na(crs)) NA else try(terra::is.lonlat(crs), silent = TRUE)
+	if (!is.logical(r) || is.na(r)) {
+		#	unknown reference system, judge from the range of values
+		xy <- coordinates(obj)
+		r <- all(abs(xy[, 1]) <= 180) && all(abs(xy[, 2]) <= 90)
+	}
+	return(r)
+}
+
 #	hidden function to construct polygons around plot centers
 ".polygonsSites" <- function (obj, x, longlat = TRUE) {
 	#	obj: Sites object
-	#	x: matrix, as returned by coordiantes(Y)
+	#	x: matrix, as returned by coordinates(Y)
 	#	longlat: are coordinates decimal degrees, otherwise meters are assumed
 	
 	#	corner lengths of polygons
@@ -133,7 +147,7 @@ setMethod("coordinates",
 	
 	#	corner length in decimal degrees
 	#	1 degree of latitude in meters is
-	#	assuming short distances this should be sufficently accurate
+	#	assuming short distances this should be sufficiently accurate
 	#	1 degree of longitude decreases with the cosine of latitude
 	if (longlat) {
 		m <- (2 * pi * (6371) / 360) * 1000
@@ -148,7 +162,7 @@ setMethod("coordinates",
 	n <- nrow(x)
 	ids <- rownames(x)
 		
-	r <- sapply(1:n, function (i) {
+	r <- sapply(seq_len(n), function (i) {
 		#	corners of the polygon
 		xi <- x[rep(i, 5), ]
 		ai <- a[i]
@@ -189,6 +203,7 @@ setReplaceMethod("proj4string",
 setMethod("spTransform",
 	signature(x = "Vegsoup", "CRS"),
 	function (x, CRSobj, ...) {
+		.needs("sf") # used by package sp
 		x@sp.points <- spTransform(x@sp.points, CRSobj, ...)
 		x@sp.polygons <- spTransform(x@sp.polygons, CRSobj, ...)
 		return(x)
@@ -265,20 +280,20 @@ setAs(from = "Vegsoup", to = "SpatVector",
 #	?dispatch on Spat*
 setAs(from = "SpatVector", to = "SpatialPointsDataFrame",
 	def  = function (from) {
-    if (!inherits(from, "SpatVector")) {
-      stop("object is not a terra::SpatVector")
-    }
+		if (!inherits(from, "SpatVector")) {
+			stop("object is not a terra::SpatVector")
+		}
 
-    if (!terra::geomtype(from) %in% "points") {
-      stop("only point SpatVector objects can be converted to SpatialPointsDataFrame")
-    }
-    		
+		if (!terra::geomtype(from) %in% "points") {
+			stop("only point SpatVector objects can be converted to SpatialPointsDataFrame")
+		}
+				
 	xy <- terra::crds(from, df = TRUE)
 	x <- as.data.frame(from)
 	crs <- terra::crs(from, proj = TRUE)
 	if (is.na(crs) || crs == "") { crs <- NA_character_	}
 	sp::SpatialPointsDataFrame(coords = xy, data = x, proj4string = sp::CRS(crs))
-  }
+	}
 )
 
 
@@ -338,7 +353,7 @@ setAs(from = "SpatVector", to = "SpatialPolygonsDataFrame",
 	}
 
 	sp::SpatialPolygonsDataFrame(r, data = x, match.ID = TRUE)
-  }
+	}
 )
 
 setAs(from = "Vegsoup", to = "SpatialPointsDataFrame",
@@ -352,15 +367,15 @@ points.Vegsoup <- function (x, y = NULL, ...) {
 	points(coordinates(x), ...)
 }
 setMethod("vect",
-  signature(x = "Vegsoup"),
-  function(x, ...) {
+	signature(x = "Vegsoup"),
+	function(x, ...) {
 	terra::vect(x@sp.points)
-  }
+	}
 )
 
 setMethod("project",
-  signature(x = "Vegsoup"),
-  function(x, y, partial = FALSE, ...) {
+	signature(x = "Vegsoup"),
+	function(x, y, partial = FALSE, ...) {
 
 	# points
 	pt <- vegsoup::vect(x@sp.points)
@@ -373,7 +388,7 @@ setMethod("project",
 	x@sp.polygons <- methods::as(pg, "SpatialPolygonsDataFrame")
 
 	return(x)
-  }
+	}
 )
 
 #	allow y = terra CRS object too

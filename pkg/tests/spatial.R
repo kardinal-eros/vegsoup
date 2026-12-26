@@ -61,6 +61,15 @@ x <- Vegsoup(species, st(c(400000, 400100), c(5200000, 5200100)), taxonomy,
 	coverscale = "braun.blanquet", proj4string = "EPSG:32633")
 stopifnot(all.equal(sides(x, longlat = FALSE), matrix(10, 2, 2)))
 
+#	recognize decimal degrees, does not depend on package sf
+longlat <- function (crs, x = 13, y = 47) {
+	vegsoup:::.longlat(sp::SpatialPoints(cbind(x, y), sp::CRS(crs)))
+}
+stopifnot(longlat("EPSG:4326"), longlat("+init=epsg:4326"))
+stopifnot(longlat("+proj=longlat +datum=WGS84"))
+stopifnot(!longlat("EPSG:32633"), !longlat("+proj=utm +zone=33 +datum=WGS84"))
+stopifnot(longlat(NA_character_), !longlat(NA_character_, 400000, 5200000))
+
 #	sites<- respects the order of value and keeps all slots in line
 data(barmstein)
 check <- function (x, i) {

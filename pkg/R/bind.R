@@ -103,7 +103,7 @@ setMethod("bind",
 	a <- c(0, a[-n])
 	
 	#	new partitioning vector with names to restore order
-	p <- unlist(sapply(1:n, function (i) p[[i]] + a[i], simplify = FALSE))
+	p <- unlist(sapply(seq_len(n), function (i) p[[i]] + a[i], simplify = FALSE))
 	
 	#	revert to Vegsoup and bind, this implies reordering!
 	r <- do.call("bind", sapply(allargs, as, "Vegsoup"))

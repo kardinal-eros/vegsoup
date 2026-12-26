@@ -25,7 +25,7 @@ setGeneric("quantile",
 	res <- array(0, dim = c(dim(tmp)[ 2 ], dim(tmp)[ 1 ], length(probs)),
 		dimnames = list(names(tmp), part, probs))
 	for (i in seq(along = probs)) {
-		for (j in 1:nrow(res)) {
+		for (j in seq_len(nrow(res))) {
 			#	j = 1; i = 1
 			res[ j, , i ] <- sapply(tmp[ , j ], function (x) x[ i ])
 		}
@@ -34,7 +34,7 @@ setGeneric("quantile",
 	dimnames(res)[[3]] <- paste0("q", dimnames(res)[[3]])
 	if (coverscale & is.ordinal(x)) {
 		#	message("backconvert to coverscale: ", coverscale(x)@name)
-		for (i in 1:dim(res)[3]) {
+		for (i in seq_len(dim(res)[3])) {
 			tmp <- res[, , i]
 			if (mode(tmp) != "numeric") mode(tmp) <- "numeric"
 			vals <- as.character(cut(tmp,

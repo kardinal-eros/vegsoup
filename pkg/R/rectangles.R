@@ -19,12 +19,9 @@ setMethod("rectangles",
 	
 	#	subsetting will issue a warning
 	#	this is harmless and not of interessent at this point
-	op <- options()
-	options(warn = -1)
-	res <- t(sapply(sort(p), function(x) {
+	res <- suppressWarnings(t(sapply(sort(p), function(x) {
 		dim(obj[partitioning(obj) == x, ])
-	}))
-	options(op)
+	})))
 	
 	res <- cbind(res, p)
 	if (plot) {

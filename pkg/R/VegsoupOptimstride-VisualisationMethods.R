@@ -52,13 +52,13 @@ setMethod("plot",
 				format(ft.threshold,scientific = TRUE)), ...)
 		rug(1:k, side = 3, quiet = TRUE)
 		abline(0,1, col = "grey80", lwd = 4)
-		for (i in 1:nrow(oc2)) {
+		for (i in seq_len(nrow(oc2))) {
 			lines(1:k, oc2[ i, ], lty = lty[i], col = col[i])
 		}
 
 	}
 	legend("bottomright",
-		lty = 1:length(m),
+		lty = seq_along(m),
 		legend = vegsoup::method(x)[ m ], col = col,
 		inset = 0.04, bty = "n")
 	}

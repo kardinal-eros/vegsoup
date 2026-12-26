@@ -75,7 +75,7 @@ Roland Kaiser
 \code{\link{elevation}}
 }
 \examples{
-# a unique tile given coordiantes and zoom level 
+# a unique tile given coordinates and zoom level 
 ( xyz <- latlng2tile(47.00000, 13.00000, 14) )
 
 # paste string as it would display in the web development console

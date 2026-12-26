@@ -176,9 +176,11 @@ x <- barmstein
 proj4string(x)
 
 # transform to WGS 84 / Pseudo Mercator
-xt <- spTransform(x, CRS("EPSG:3857"))
+if (requireNamespace("sf")) {
+  xt <- spTransform(x, CRS("EPSG:3857"))
+}
 
-# plain matrix of coordiantes
+# plain matrix of coordinates
 coordinates(x)
 
 # bounding box, as defined in package 'sp'

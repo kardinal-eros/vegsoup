@@ -26,22 +26,22 @@ Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4st
 		stop("species are missing!")
 	if (missing(y))
 		stop("sites are missing!")
-	if (missing(z) & class(x) != "SpeciesTaxonomy")
+	if (missing(z) & !inherits(x, "SpeciesTaxonomy"))
 		stop("taxonomy is missing and x is not of class SpeciesTaxonomy!")
 	if (!inherits(proj4string, "character"))
 		stop("proj4string must be of class 'character'")
 	
 	#	if arguments are not of the desired class
 	#	try to promote to class
-	if (class(x) != "Species" & class(x) != "SpeciesTaxonomy")
+	if (!inherits(x, "Species") & !inherits(x, "SpeciesTaxonomy"))
 		x <- new("Species", data = x)
-	if (class(y) != "Sites")
+	if (!inherits(y, "Sites"))
 		y <- new("Sites", data = y)
-	if (!missing(z)) if (class(z) != "Taxonomy")
+	if (!missing(z)) if (!inherits(z, "Taxonomy"))
 		z <- new("Taxonomy", data = z)
-	if (missing(z) & class(x) == "SpeciesTaxonomy")
+	if (missing(z) & inherits(x, "SpeciesTaxonomy"))
 		z <- taxonomy(x)
-	if (class(z) != "Taxonomy" & class(z) != "SpeciesTaxonomy")	
+	if (!inherits(z, "Taxonomy") & !inherits(z, "SpeciesTaxonomy"))	
 		z <- new("Taxonomy", data = z)
 	
 	#	intersect x, y (and z)
@@ -68,14 +68,14 @@ Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4st
 	}
 	
 	#	intersect x and z
-	if (!identical(x, z) & class(x) != "SpeciesTaxonomy") {
+	if (!identical(x, z) & !inherits(x, "SpeciesTaxonomy")) {
 		i <- intersect(x, z)
 		z <- z[ which(z$abbr %in% i), ]
 		z <- z[ match(unique(x$abbr), z$abbr), ]
 	}
 	
 	#	all identical
-	if (class(x) == "SpeciesTaxonomy") {
+	if (inherits(x, "SpeciesTaxonomy")) {
 		z <- taxonomy(x)
 		x <- species(x)
 	}
@@ -104,7 +104,7 @@ Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4st
 		rownames(xy) <- pt$plot
 		#	polygons are in order of sites
 		pg <- .polygonsSites(y, xy[ unique(y$plot), , drop = FALSE ],
-			longlat = !isTRUE(sp::is.projected(pt)))
+			longlat = .longlat(pt))
 		pg@proj4string <- pt@proj4string
 	} else {
 		pg <- .spatialPlots(sp.polygons, "SpatialPolygonsDataFrame", p, proj4string)

@@ -9,7 +9,7 @@
 \title{ Shared Species }
 
 \description{
-  Compute a diagonal matrix showing percentages of shared species between partitons.
+  Compute a diagonal matrix showing percentages of shared species between partitions.
 }
 
 \usage{

@@ -7,7 +7,7 @@ setAs("list", "Coverscale", def = function (from) {
 			codes = as.character(from[[2]]),
 			lims = as.numeric(from[[3]]))
 	}		
-	#	continous
+	#	continuous
 	if (is.null(from[[2]]) & is.null(from[[3]])) {
 		res <- new("Coverscale",
 			name = as.character(from[[1]]),
@@ -106,46 +106,3 @@ setAs(from = "Vegsoup", to = "mefa",
 )
 
 as.mefa.Vegsoup <- function(obj) as(obj, "mefa")
-
-#	package multitable was removed from the CRAN (2016-05-02)	
-#	set S3 class
-#	setOldClass("data.list")
-
-#	from Vegsoup to data.list (package multitable)
-#".as.data.list.Vegsoup" <- function (obj) {
-#	#	Imports:
-#	#	require(multitable)
-#
-#	xx <- species(species(obj)) #! get slot data
-#	names(xx)[4] <- "abundance"
-#	scale <- coverscale(obj)
-#	
-#	#	cover transformation
-#	if (!is.null(scale@codes)) {
-#		xx$abundance <- as.numeric(as.character(
-#			factor(xx$abundance, levels = scale@codes, labels = scale@lims)))
-#		if (any(is.na(xx$abundance))) {
-#			stop("cover scale codes do not match data")
-#		}
-#	}
-#	if (is.null(scale@codes)) {
-#		xx$cov <- as.numeric(xx$cov)
-#	}
-#	
-#	yy <- data.frame(plot = rownames(obj), sites(obj))
-#		
-#	zz <- taxonomy(taxonomy(obj)) # slot data
-#
-#	#xyz <- data.frame(plot = rownames(obj), coordinates(obj))
-#		
-#	l <- list(xx[, c(1,2,4)], xx[, c(1,2,3)], yy, zz)
-#	res <- multitable::dlcast(l, fill = c(0, "", NA, NA))
-#	
-#	return(res)
-#}
-
-#setAs(from = "Vegsoup", to = "data.list",
-#	def = function (from) {
-#		.as.data.list.Vegsoup(from)
-#	}
-#)

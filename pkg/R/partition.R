@@ -54,7 +54,7 @@ setReplaceMethod("partitioning",
 	}
 )
 
-#	subset by partiton
+#	subset by partition
 if (!isGeneric("partition")) {
 setGeneric("partition",
 	function (x, value, ...)
@@ -115,7 +115,7 @@ setGeneric("partitioningCombinations",
 			nco <- choose(k, j)
 			co <- combn(k, j)
 			epn <- matrix(0, ncol = nco, nrow = k)
-			for (i in 1:ncol(co)) {
+			for (i in seq_len(ncol(co))) {
 				epn[co[, i], i] <- 1
 				names.ep <- c(names.ep, paste(x[co[,i]], collapse = collapse))
 			}
@@ -143,7 +143,7 @@ setGeneric("partitions",
 
 .partitions <- function (x) {
 	r <- as.vector(table(partitioning(x)))
-	names(r) <- 1:getK(x)
+	names(r) <- seq_len(getK(x))
 	return(r)
 }
 

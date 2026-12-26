@@ -1,8 +1,8 @@
 #	implement route option in method!
 
 ".reverseGeocode" <- function (lnglat, pm = 100, route = FALSE, ...) {
-	#	Suggests
-	#	message("geonames requires users name")
+	.needs("ggmap")
+	.needs("geonames")
 	
 	if (is.null(options()$geonamesUsername))
 		stop("set geonames user name, see ?geonames")
@@ -23,7 +23,7 @@
 	#	country
 	r1 <- r[, grep("country", names(r))]
 	
-	#	first addministrative levels should always be present
+	#	first administrative levels should always be present
 	r21 <- unlist(r[, grep("administrative_area_level_1", names(r))])
 	r22 <- paste(unlist(r[, grep("administrative_area_level_2", names(r))]), "(district)")
 	r23 <- unlist(r[, grep("administrative_area_level_3", names(r))])
@@ -48,9 +48,7 @@
 		ifelse(!is.null(r23), paste(r21, r22, r23, sep = ", "), paste(r21, r22, sep = ", ")),
 		ifelse(!is.na(r3), paste(", ", r3, sep = ""), ""),
 		collapse = ", ", sep = "")
-	options(warn = -1)
-	masl <- GNsrtm3(lat = lnglat[2], lng = lnglat[1])[[1]]
-	options(warn = 0)
+	masl <- suppressWarnings(geonames::GNsrtm3(lat = lnglat[2], lng = lnglat[1])[[1]])
 	ew <- paste(format(abs(lnglat[1]), nsmall = 6), ifelse(lnglat[1] < 0, "W", "E"), sep = "")
 	ns <- paste(format(abs(lnglat[2]), nsmall = 6), ifelse(lnglat[2] < 0, "S", "N"), sep = "")
 	pm <- paste("\u00B1", pm, "m", sep = "") # PLUS-MINUS SIGN

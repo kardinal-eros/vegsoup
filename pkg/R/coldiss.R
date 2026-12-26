@@ -26,7 +26,8 @@
 	
 	if (translate & any(names(cl) == "mode")) {
 		D.labels <- splitAbbr(obj)[D.labels, ]$taxon
-		op <- par(xpd = NA)
+		op1 <- par(xpd = NA)
+		on.exit(par(op1), add = TRUE)
 	}
 
 	D.cr <- dmat.color(1 - D,
@@ -41,7 +42,10 @@
 	
 	D.cr.order <- D.cr[D.order, D.order]
 	
-	if (!ordered.only) op <- par(mfrow = c(1,2), pty = "s")	
+	if (!ordered.only) {
+		op2 <- par(mfrow = c(1,2), pty = "s")
+		on.exit(par(op2), add = TRUE)
+	}
 
 	#	sub title
 	sub <- paste("vegdist:", vegdist(obj), "\n",
@@ -77,8 +81,6 @@
 		title(sub = sub)
 	}
 
-	if (!ordered.only) par(op)
-	if (translate & any(names(cl) == "mode")) par(op)
 }
 
 #if (!isGeneric("heatmap")) {

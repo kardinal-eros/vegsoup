@@ -4,7 +4,7 @@
 	cl <- match.call()
 	
 	res <- vector("list", length = getK(x))
-	for (i in 1:getK(x)) {
+	for (i in seq_len(getK(x))) {
 		xy <- as.matrix(coordinates(x)[partitioning(x) == i,])
 		if (nrow(xy) >= 3) {
 			res[[i]] <- cluster::ellipsoidhull(x = xy, ...)
@@ -24,7 +24,7 @@
 } 
 #
 sapply(res, function (x) {
-	if (class(x) == "ellipsoid") {
+	if (inherits(x, "ellipsoid")) {
 		lines(predict(x), ...) # col = col)
 	} else {
 		points(x, ...) # col = col, cex = 2)

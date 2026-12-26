@@ -5,23 +5,23 @@ setClass("Taxonomy",
 
 setValidity("Taxonomy",
 	method = function (object) {
-		if (ncol(object@data) < 2) {
-			FALSE
-		} else {
-			TRUE
+		if (!identical(names(object@data)[1:2], c("abbr", "taxon"))) {
+			return("first two columns must be abbr and taxon")
 		}
-		if (identical(names(object@data)[1:2],
-			c("abbr", "taxon"))) {
-			TRUE	
-		} else {
-			FALSE
-		}		
+		if (anyDuplicated(object@data$abbr)) {
+			return("abbr has to be unique")
+		}
+		TRUE
 	}
 )
 
 setMethod("initialize",
 	"Taxonomy",
-	function(.Object, data) {
+	function(.Object, ..., data) {
+		.Object <- callNextMethod(.Object, ...)
+		#	prototype
+		if (missing(data)) return(.Object)
+		
 		#	for safety and to ensure validity
 		#	as.matrix has effect if abbr is numeric
 		data <- as.data.frame(as.matrix(data), stringsAsFactors = FALSE)
@@ -30,7 +30,7 @@ setMethod("initialize",
 		#	bring columns into order		
 		if (dim(data)[2] > 2) {
  			sel.abbr.taxon <- match(c("abbr", "taxon"), names(data))
-			sel <- 1:length(names(data))
+			sel <- seq_along(data)
 			data <- data[c(sel[sel.abbr.taxon], sel[-sel.abbr.taxon])]
 		} else {
 			names(data)[1:2] <- c("abbr", "taxon")
@@ -43,7 +43,8 @@ setMethod("initialize",
 		#	ensure valid namesand promote rownames
 		row.names(data) <- data$abbr <- make.names(data$abbr)
 
-	.Object@data <- data	
-	return(invisible(.Object))	
+		.Object@data <- data
+		validObject(.Object)
+		return(.Object)
 	}
 )

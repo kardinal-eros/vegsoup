@@ -92,7 +92,7 @@ if (any(is.na(test1))) {
 	test1.pmatch <- matrix(c(test1, Y$abbr[pmatch(test1, Y$abbr)]), ncol = 2)
 	print(test1.pmatch)
 	if (pmatch) {
-		for (i in 1:nrow(test1.pmatch)) {
+		for (i in seq_len(nrow(test1.pmatch))) {
 			X$abbr[X$abbr == test1.pmatch[i,1]] <- test1.pmatch[i,2]
 		}
 		cat("replaced", test1.pmatch[,1])	

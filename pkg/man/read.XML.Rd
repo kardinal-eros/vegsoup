@@ -41,7 +41,7 @@ read.XML(file)
 file <- system.file("extdata", "turboveg.xml", package = "vegsoup")
 x <- read.XML(file)
 
-#	assign coordiantes
+#	assign coordinates
 sites(x)
 
 coordinates(x) <-  ~ e_coord + n_coord

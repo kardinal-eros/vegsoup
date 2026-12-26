@@ -57,7 +57,7 @@ setMethod("richness",
 		}, "sample" = {
 			r <- richness(species(obj), choice = "sample")  # use Species-method
 		}, "partition" = {
-			r <- sapply(1:getK(obj), function (x) {
+			r <- sapply(seq_len(getK(obj)), function (x) {
 				richness(partition(obj, x), "dataset")
 			})
 		})

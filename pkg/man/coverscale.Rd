@@ -20,9 +20,10 @@
 \alias{is.continuous,Coverscale-method}
 \alias{is.continuous,Vegsoup-method}
 
+\alias{is.occurrence}
 \alias{is.occurence}
-\alias{is.occurence,Coverscale-method}
-\alias{is.occurence,Vegsoup-method}
+\alias{is.occurrence,Coverscale-method}
+\alias{is.occurrence,Vegsoup-method}
 
 \title{ Set or Retrieve an Abundance Scale for \code{Vegsoup*} Objects }
 
@@ -47,7 +48,9 @@ Coverscale(name, codes, lims)
 
 \S4method{is.continuous}{Vegsoup}(x)
 
-\S4method{is.occurence}{Vegsoup}(x)
+\S4method{is.occurrence}{Vegsoup}(x)
+
+is.occurence(x) # deprecated, use is.occurrence
 }
 
 \arguments{
@@ -98,7 +101,7 @@ ordinal. There are methods defined for \code{Vegsoup*} object (see
 
 The replacement function can also be used to transform a continuous scale to an
 ordinal one. This functionality is restricted to situations where
-\code{is.continous(x)} evaluates to \code{TRUE} and the \code{"Coverscale"}
+\code{is.continuous(x)} evaluates to \code{TRUE} and the \code{"Coverscale"}
 object that is assigned (argument \code{value}) can be treated as ordinal
 (\code{is.ordinal(value)} evaluates to \code{TRUE}). When doing so, the cover
 values stored in the \code{Vegsoup*} object are transformed (the original data
@@ -140,7 +143,7 @@ Coverscale()
 
 # test properties of coverscale objects
 is.ordinal(Coverscale("ordinal"))
-is.occurence(Coverscale("pa"))
+is.occurrence(Coverscale("pa"))
 is.continuous(Coverscale("percentage"))
 
 # create coverscale from scratch
@@ -157,7 +160,7 @@ coverscale(x)
 # test properties of Vegsoup object
 is.ordinal(x)
 is.continuous(x)
-is.occurence(x)
+is.occurrence(x)
 
 
 # use replace method to tarnsform covervalues

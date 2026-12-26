@@ -38,7 +38,7 @@ setMethod("optsil",
 			x@k <- kk
 			#	good language
 			message(ifelse(k > kk, "decreased ", "increased "),
-				"number of partitons from ", k, " to ", kk)
+				"number of partitions from ", k, " to ", kk)
 		}
 		
 		if (verbose) {
@@ -91,7 +91,7 @@ setMethod("optindval",
 			x@k <- kk
 			#	good language
 			message(ifelse(k > kk, "decreased ", "increased "),
-				"number of partitons from ", k, " to ", kk)
+				"number of partitions from ", k, " to ", kk)
 		}
 		
 		if (verbose) {
@@ -206,7 +206,7 @@ setMethod("remos",
 			x@k <- kk
 			#	good language
 			message(ifelse(k > kk, "decreased ", "increased "),
-				"number of partitons from ", k, " to ", kk)
+				"number of partitions from ", k, " to ", kk)
 		}
 		
 		if (verbose) {

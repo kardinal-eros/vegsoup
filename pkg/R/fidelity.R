@@ -46,7 +46,7 @@
 		gmv <- as.factor(gmv)
 		means <- vector("numeric", nlevels(gmv))
 		
-		for (i in 1:nlevels(gmv)) {
+		for (i in seq_len(nlevels(gmv))) {
 			means[i] <- mean(sav[gmv == levels(gmv)[i]])
 			if (is.na(means[i])) means[i] <- 0
 		}
@@ -55,7 +55,7 @@
 			row.names(indvals) <- levels(gmv)
 			names(indvals) <- c("A.g", "B", "IndVal.g")
 			
-			for (i in 1:nlevels(gmv)) {
+			for (i in seq_len(nlevels(gmv))) {
 				indvals[i,1] <- ifelse(sum(means) > 0,
 					means[i] / sum(means), 0)
 				indvals[i,2] <- ifelse(sum(gmv == levels(gmv)[i]) > 0,
@@ -82,7 +82,7 @@
 		gmv <- as.factor(gmv)
 		sums <- vector("numeric", nlevels(gmv))
 		
-		for (i in 1:nlevels(gmv))
+		for (i in seq_len(nlevels(gmv)))
 			sums[i] <- sum(sav[gmv == levels(gmv)[i]])
 
 		# indval2 for all groups
@@ -90,7 +90,7 @@
 			indvals <- data.frame(matrix(0, nrow = nlevels(gmv), ncol = 3))
 			row.names(indvals) <- levels(gmv)
 			
-			for (i in 1:nlevels(gmv)) {
+			for (i in seq_len(nlevels(gmv))) {
 				indvals[i, 1] <- ifelse(sum(sums) > 0,
 					sums[i] / sum(sums), 0)
 				indvals[i, 2] <- ifelse(sum(gmv == levels(gmv)[i]) > 0,
@@ -118,7 +118,7 @@
 		gmv <- as.factor(gmv)
 		if (is.null(group)) {
 			r <- vector("numeric", nlevels(gmv))
-			for (i in 1:nlevels(gmv)) {
+			for (i in seq_len(nlevels(gmv))) {
 				r[i] <- cor(sav, gmv == levels(gmv)[i])
 				if (is.na(r[i])) r[i] <- 0
 			}
@@ -139,7 +139,7 @@
 		nm <- l2m <- npmg <- 0
 		C <- 1 / k
 	
-		for (i in 1:k) {
+		for (i in seq_len(k)) {
 			Np <- sum(gmv == levels(gmv)[i]) # N_p
 			np <- sum(sav * (gmv == levels(gmv)[i])) # n_p
 			n2p <- sum((sav^2) * (gmv == levels(gmv)[i]))
@@ -157,7 +157,7 @@
 		g2 <- C * (1 - C)
 		if (is.null(group)) {
 			r <- vector("numeric", nlevels(gmv))
-			for (i in 1:k) {
+			for (i in seq_len(k)) {
 				num <- npm[i] - (nm * C)
 				r[i] <- num / sqrt(s2 * g2)
 				if (num == 0) r[i] <- 0
@@ -179,7 +179,7 @@
 		asp <- sum(sav)
 		if (is.null(group)) {
 			r <- vector("numeric", nlevels(gmv))
-			for (i in 1:nlevels(gmv)) {
+			for (i in seq_len(nlevels(gmv))) {
 				ni <- sum(gmv == levels(gmv)[i])
 				aspi <- sum(sav * (gmv == levels(gmv)[i]))
 				num <- (N * aspi) - (asp * ni)
@@ -210,7 +210,7 @@
 		aspg <- 0
 		nig <- N / k
 	
-		for (i in 1:k) {
+		for (i in seq_len(k)) {
 			aspig[i] <- (N / k) * (sum(sav * (gmv == levels(gmv)[i])) / sum(gmv == levels(gmv)[i]))
 			aspg <- aspg + aspig[i]
 			if (!is.null(group)) {
@@ -220,7 +220,7 @@
 	
 		if (is.null(group)) {
 			r <- vector("numeric", nlevels(gmv))
-			for (i in 1:k) {
+			for (i in seq_len(k)) {
 				num <- (N * aspig[i]) - (aspg * nig)
 				s2 <- N * c * aspg - aspg^2
 				g2 <- N * nig - nig^2
@@ -245,7 +245,7 @@
 		asp <- sum(sav)
 		if (is.null(group)) {
 			r <- vector("numeric", nlevels(gmv))
-			for (i in 1:nlevels(gmv)) {
+			for (i in seq_len(nlevels(gmv))) {
 				ni <- sum(gmv == levels(gmv)[i])
 				aspi <- sum(sav * (gmv == levels(gmv)[i]))
 				r[i] <- aspi / sqrt(asp * c * ni)
@@ -268,13 +268,13 @@
 		k <- nlevels(gmv)
 		asp <- 0
 		
-		for (i in 1:k) {
+		for (i in seq_len(k)) {
 		asp <- asp + sum(sav * (gmv == levels(gmv)[i])) / sum(gmv == levels(gmv)[i])
 		}	 
 		
 		if (is.null(group)) {
 			r <- vector("numeric", nlevels(gmv))
-			for (i in 1:k) {
+			for (i in seq_len(k)) {
 				ni <- sum(gmv == levels(gmv)[i])
 				aspi <- sum(sav * (gmv == levels(gmv)[i]))
 				r[i] <- sqrt(((aspi / ni) * aspi) / (asp * c * ni))
@@ -299,7 +299,7 @@
 		l1 <- sqrt(sum(x1 * x1))
 		if (is.null(group)) {
 			k <- nlevels(gmv)
-			for (i in 1:k) {
+			for (i in seq_len(k)) {
 				x2 <- ifelse(gmv == levels(gmv)[i], 1, 0)
 				l2 <- sqrt(sum(x2 * x2))
 				r[i] <- (sum(x1 * x2) / (l1 * l2))
@@ -323,17 +323,17 @@
 		if (is.null(group)) {
 			n <- a <- r <- vector("numeric", nlevels(gmv))
 			
-			for (i in 1:k) {
+			for (i in seq_len(k)) {
 				n[i] <- sum(gmv == levels(gmv)[i])
 				a[i] <- sum(sav * (gmv == levels(gmv)[i]))
 				a2 <- sum((sav^2) * (gmv == levels(gmv)[i]))
 				s <- s + (a2 / n[i])
 			}
 			
-			for (i in 1:k) r[i] <- (a[i] / n[i]) / sqrt(s)
+			for (i in seq_len(k)) r[i] <- (a[i] / n[i]) / sqrt(s)
 		}
 		else {
-			for (i in 1:k) {
+			for (i in seq_len(k)) {
 				n <- sum(gmv == levels(gmv)[i])
 				a2 <- sum((sav^2) * (gmv == levels(gmv)[i]))
 				s <- s + (a2 / n)
@@ -352,7 +352,7 @@
 		row.names(r) <- levels(gmv)
 		names(r) <- c("u", "u.binB", "u.binA")
 		N <- length(sav)
-		for (i in 1:nlevels(gmv)) { # loop over partitions
+		for (i in seq_len(nlevels(gmv))) { # loop over partitions
 	
 			n  <- sum(sav)	
 			Np <- sum(gmv == levels(gmv)[i])
@@ -400,7 +400,7 @@
 		N <- length(sav)
 		r <- vector("numeric", nlevels(gmv))
 	
-		for (i in 1:nlevels(gmv)) { # loop over partitions
+		for (i in seq_len(nlevels(gmv))) { # loop over partitions
 			n <- sum(sav)
 			Np <- sum(gmv == levels(gmv)[i])
 			np <- sum(sav * (gmv == levels(gmv)[i]))
@@ -430,7 +430,7 @@
 	
 		r <- vector("numeric", nlevels(gmv))
 		N <- length(sav)
-		for (i in 1:nlevels(gmv)) { # loop over partitions
+		for (i in seq_len(nlevels(gmv))) { # loop over partitions
 			n  <- sum(sav)	
 			Np <- sum(gmv == levels(gmv)[i])
 			np <- sum(sav * (gmv == levels(gmv)[i]))
@@ -441,7 +441,7 @@
 		return(r)
 	}
 	
-	#	Fisher Test, apapted from isotab.R (package 'isopam')
+	#	Fisher Test, adapted from isotab.R (package 'isopam')
 	Fisher.s <-  function (sav, gmv, group = NULL, alternative = alternative) {
 	
 		alternative <-  match.arg(as.character(alternative), c("greater","less","two.sided"))
@@ -514,7 +514,7 @@
 		r <- vector("numeric", nlevels(gmv))
 		N <- length(sav)
 		
-		for (i in 1:nlevels(gmv)) { # loop over partitions
+		for (i in seq_len(nlevels(gmv))) { # loop over partitions
 			n  <- sum(sav)
 			Np <- sum(gmv == levels(gmv)[i])
 			np <- sum(sav * (gmv == levels(gmv)[i]))
@@ -537,7 +537,7 @@
 			r <- vector("numeric", nlevels(gmv))
 			#	avoid high values for species with low constancy
 			if (!all(cnst <= 20)) {
-				for (i in 1:nlevels(gmv)) {
+				for (i in seq_len(nlevels(gmv))) {
 						r[i] <- cnst[i] / max(cnst)
 				}
 			}
@@ -551,7 +551,7 @@
 		#	cnst[cnst > 0 & cnst < 1] <- 1
 		#	avoid high values for species with low cover
 	#		if (!max(sav) < 1) {
-				r <- vapply(1:nlevels(gmv),
+				r <- vapply(seq_len(nlevels(gmv)),
 					FUN = function (x) mean(sav[gmv == levels(gmv)[x]]) / max(sav),
 					FUN.VALUE = numeric(1))
 	#		}
@@ -718,18 +718,18 @@
 		dmlower <- matrix(0, nsps, ngps)
 		dmupper <- matrix(0, nsps, ngps)
 		
-		for (b in 1:nboot) {
+		for (b in seq_len(nboot)) {
 			if (verbose) setTxtProgressBar(pb, b)
 			bi <- sample(nsts, replace = TRUE)
 			clusterb <- cluster[bi]
-			for (i in 1:nsps) {
+			for (i in seq_len(nsps)) {
 				savb <- X[bi, i]
 				dmb[b, i, ] <- fidelity.method(savb, clusterb, method, group)
 			}
 		}
 	
-		for (i in 1:nsps) {	
-			for (k in 1:ngps) {	
+		for (i in seq_len(nsps)) {	
+			for (k in seq_len(ngps)) {	
 				sdmb <- sort(dmb[,i,k])
 				dmlower[i, k] <- sdmb[(alpha / 2.0) * nboot]
 				dmupper[i, k] <- sdmb[(1 - (alpha / 2.0)) * nboot]
@@ -812,7 +812,7 @@ if (verbose) {
 		char = '.', width = 45, style = 3)
 }
 cpu.time <- system.time({
-	for (p in 1:nperm) {
+	for (p in seq_len(nperm)) {
 		if (verbose) setTxtProgressBar(pb, p)
 		pX <- as.matrix(X[sample(1:n.sites), ])
 		if (mode == 0) {
@@ -860,7 +860,7 @@ if (verbose) {
 
 p.Sidak = vector(mode = "numeric", length = n.species)
 best = vector(mode = "numeric", length = n.species)
-for (i in 1:n.species) {
+for (i in seq_len(n.species)) {
 	best[i] = which(cdm[i, ] == min(cdm[i, ]))[1]
 	p.Sidak[i] = (1 - (1 - min(cdm[i, ])) ^ k)
 }

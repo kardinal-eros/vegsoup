@@ -1,6 +1,6 @@
 #	http://wiki.openstreetmap.org/wiki/Slippy_map_tilenames
 
-#	tile index from coordiantes
+#	tile index from coordinates
 latlng2tile <- function(lat, lng, z){
 	n <- 2 ^ z # zoom
 	lat <- lat * pi / 180
@@ -11,7 +11,7 @@ latlng2tile <- function(lat, lng, z){
 	return(c(x = x, y = y, z = z))
 } 	
 
-#	coordiantes from tile index
+#	coordinates from tile index
 tile2latlng <- function (x, y, z, offset = 0) {
 	x <- as.numeric(x) + offset
 	y <- as.numeric(y) + offset
@@ -22,7 +22,7 @@ tile2latlng <- function (x, y, z, offset = 0) {
 	return(c(latitude = lat, longitude = lng))
 }
 
-#	coordiantes from tile index as URL style string
+#	coordinates from tile index as URL style string
 str2latlng <- function (xyz, offset = 0.5, sep = ",", style = c("google", "osm")) {
 	if (missing(style)) {
 		style <- "google"

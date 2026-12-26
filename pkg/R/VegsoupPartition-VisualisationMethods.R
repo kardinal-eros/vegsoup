@@ -1,7 +1,5 @@
 .plotVegsoupPartition <- function (x, y, ...) {
 	#	x = prt
-#	op <- par()
-#	on.exit(par(op))
 	
 	if (!inherits(x, "VegsoupPartition")) stop
 	cat("\nLet me calculate capscale first ...")
@@ -49,7 +47,8 @@
 		nlevels(grp)
 	}
 
-	par(mfrow = c(3,3), mar = rep(0,4))
+	op <- par(mfrow = c(3,3), mar = rep(0,4))
+	on.exit(par(op))
 				scs <- scores(ord,
 					choices = unique(c(axs))[!is.na(unique(c(axs)))])
 					
@@ -76,7 +75,7 @@
 			ordispider(fig, groups = grp, choices = c(x),
 				lwd = c(1/.75)* .25, col = "white")
 				
-			if (class(cents) != "try-error") {
+			if (!inherits(cents, "try-error")) {
 				labs <- sapply(cents, function (x) {
 				c(x = x$center[1], y = x$center[2])
 				})
@@ -128,7 +127,7 @@ for (i in seq(along = x)) {
 res <- matrix(0, max(k), length(tmp),
 	dimnames = list(c(1:max(k)), sapply(tmp, colnames)))
 
-for(i in 1:ncol(res)) {
+for(i in seq_len(ncol(res))) {
 res[,i] <- tmp[[i]]	
 }
 
@@ -183,7 +182,7 @@ for (i in seq(along = x)) {
 res <- matrix(0, max(k), length(tmp),
 	dimnames = list(c(1:max(k)), sapply(tmp, colnames)))
 
-for(i in 1:ncol(res)) {
+for(i in seq_len(ncol(res))) {
 res[,i] <- tmp[[i]]	
 }
 

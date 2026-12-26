@@ -3,15 +3,12 @@
 setGeneric("plot", function(x, y, ...)
 	standardGeneric("plot"))
 #}	
-#if (!isGeneric("plot")) {
-setGeneric("plot", function(x, y, ...)
-	standardGeneric("plot"))
-#}	
   
 setMethod("plot",
 	signature(x = "Vegsoup", y = "missing"),
 	function (x, ...) {
 	opar <- par(mfrow = c(2,2))
+	on.exit(par(opar))
 
 	r1 <- richness(x, "sample")
 	r2 <- colSums(x)
@@ -30,8 +27,6 @@ setMethod("plot",
 	hist(r2, main = "Species occurences", xlab = "Number of occurences")		
 	plot(r3 / sum(r3), main = "Coverscale", ylab = "Fraction")
 	plot(r4 / sum(r4), main = "Layers", ylab = "Fraction")
-
-	on.exit(par(opar))
 } )
 
 #	plotting methods for hist()

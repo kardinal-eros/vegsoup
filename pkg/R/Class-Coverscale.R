@@ -10,14 +10,18 @@ setClass("Coverscale",
 	codes = "codes",
 	lims = "lims"),
 	validity = function (object) {
-		if (length(object@codes) == length(object@lims)) TRUE else FALSE 
+		if (length(object@codes) == length(object@lims)) {
+			TRUE
+		} else {
+			"codes and lims must have the same length"
 		}
+	}
 )
 
 #	cover scale definitions
 #	validity method for negative entries in class Vegsoup!
 
-#	continous scales 
+#	continuous scales 
 .pa <- .percentage <- .counts <- .frequency <- .as.is <- list(
 	name = "percentage", codes = NULL, lims = NULL)
 .counts$name <- "counts"

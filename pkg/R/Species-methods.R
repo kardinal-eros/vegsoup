@@ -51,7 +51,7 @@ setMethod("species",
 		r <- try(new("Species",
 			data = read.csv(obj, ...)), silent = TRUE)
 		
-		if (class(r) == "try-error") {
+		if (inherits(r, "try-error")) {
 			stop("could not read csv file, maybe try another sep argument? ",
 				"first line of file is \"", n, "\"")
 		} else {
@@ -287,7 +287,7 @@ setMethod("relevee",
 			message("return first plot in data set: ", rownames(obj)[i])
 		} else {
 			if (is.numeric(plot)) {
-				stopifnot(plot %in% 1:nrow(obj))
+				stopifnot(plot %in% seq_len(nrow(obj)))
 				i <- plot
 			}
 			if (inherits(plot, "character")) {
@@ -325,9 +325,9 @@ setMethod("relevee",
 			
 			r1 <- rbind(colnames(r1), r1)
 			dimnames(r1) <- NULL
-			r1[, 1] <- str_pad(r1[, 1], w[1] + 1, side = "right", pad = " ")
-			r1[, 2] <- str_pad(r1[, 2], w[2] + 1, side = "right")
-			r1[, 3] <- str_pad(r1[, 3], w[3], side = "right")
+			r1[, 1] <- .pad(r1[, 1], w[1] + 1, side = "right")
+			r1[, 2] <- .pad(r1[, 2], w[2] + 1, side = "right")
+			r1[, 3] <- .pad(r1[, 3], w[3], side = "right")
 			
 			r1 <- apply(r1, 1, function (x) paste(x, collapse = ""))
 			r2 <- paste(apply(r2, 1, function (x) paste (x, collapse = ": ")), collapse = ", ")

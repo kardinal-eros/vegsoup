@@ -48,7 +48,7 @@ decode(x, obj)
 
   \code{\link{Vegsoup}} and \code{\linkS4class{Species}} construct these
   \emph{compound taxon abbreviations} by pasting \code{make.names(x)} and
-  \code{layer} seperated with \code{"@"}. To deparse the abbreviation and
+  \code{layer} separated with \code{"@"}. To deparse the abbreviation and
   layer string \code{splitAbbr} should be used.
 }
 
