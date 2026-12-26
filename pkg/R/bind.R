@@ -32,41 +32,38 @@
 	y <- do.call("rbind", sapply(allargs, .melt, simplify = FALSE))
 	y <- as.data.frame(sites(y))
 	#	order y to x
-	y <- y[match(unique(x$plot), rownames(y)), ]
+	y <- y[match(unique(x$plot), rownames(y)), , drop = FALSE]
 
 	#	taxonomy
 	z <- sapply(allargs, taxonomy)
 	z <- do.call("bind", z)
 	
-	#	spatial points, taken from sp::rbind.SpatialPointsDataFrame because
-	#	of dispatch issue
-	pts <- sapply(allargs, SpatialPointsVegsoup, simplify = FALSE)
-	names(pts) <- NULL
-	sp <- do.call(sp::rbind.SpatialPoints, lapply(pts, function(x) as(x, "SpatialPoints")))
-	df <- do.call(rbind, lapply(pts, function(x) x@data))
-	pts <- sp::SpatialPointsDataFrame(sp, df, coords.nrs = pts[[1]]@coords.nrs)
-	#	order pts to x
-	pts <- pts[match(unique(x$plot), pts$plot), ] 
-	#	stopifnot(all.equal(unique(x$plot), pts$plot))
-	#	spatial polygons
-	pgs <- sapply(allargs, SpatialPolygonsVegsoup, simplify = FALSE)
-	names(pgs) <- NULL
-	sp <- do.call(sp::rbind.SpatialPolygons, lapply(pgs, function(x) as(x, "SpatialPolygons")))
-	df <- do.call(rbind, lapply(pgs, function(x) x@data))
-	pgs <- sp::SpatialPolygonsDataFrame(sp, df, match.ID = FALSE)
-
-	pgs <- pgs[match(unique(x$plot), pgs$plot), ]
+	#	geometry, transform to the coordinate reference system of the first object
+	pt <- lapply(allargs, .geometry)
+	crs <- st_crs(pt[[1]])
+	test <- sapply(pt, function (x) is.na(st_crs(x)))
+	if (any(test) && !all(test)) {
+		stop("coordinate reference system is missing for some objects, ",
+			"use proj4string(x) <- value", call. = FALSE)
+	}
+	test <- !sapply(pt, function (x) .sameCRS(st_crs(x), crs))
+	if (any(test)) {
+		message("transform coordinates to the reference system of the first object")
+		pt[test] <- lapply(pt[test], st_transform, crs = crs)
+	}
+	pt <- st_sfc(unlist(lapply(pt, unclass), recursive = FALSE), crs = crs)
+	#	order geometry to x
+	p <- unlist(lapply(allargs, function (x) rownames(sites(x))))
+	pt <- pt[match(unique(x$plot), p)]
 	
 	res <- new("Vegsoup",
 		species = x,
-		sites = y,
+		sites = .joinSites(y, pt),
 		taxonomy = z,
 		coverscale = scale,
 		dist = dist,
 		layers = as.character(unique(x$layer)),
-		group = rep(integer(1), nrow(y)),
-		sp.points = pts,
-		sp.polygons = pgs
+		group = rep(integer(1), nrow(y))
 		)
 	return(res)
 }

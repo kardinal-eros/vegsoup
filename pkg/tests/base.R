@@ -15,7 +15,7 @@ layers(X)
 coverscale(X)
 apriori(X)
 SpatialPointsVegsoup(X)
-SpatialPolygonsVegsoup(X)
+as.sf(X)
 
 #	matrix dimensions
 dim(X)
@@ -95,13 +95,13 @@ X$Y <- coordinates(X)[, 2]
 coordinates(X) <- ~X+Y
 proj4string(X)
 
-proj4string(X) <- CRS("+init=epsg:4326")
+proj4string(X) <- "EPSG:4326"
 bbox(X)
 
 
-if (requireNamespace("sf")) spTransform(X, CRS("+init=epsg:3857"))
+spTransform(X, "EPSG:3857")
 SpatialPointsVegsoup(X)
-SpatialPolygonsVegsoup(X)
+as.sf(X)
 
 #	as.matrix
 as.logical(X)

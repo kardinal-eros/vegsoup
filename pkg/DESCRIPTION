@@ -1,17 +1,17 @@
 Package: vegsoup
-Version: 0.2-12
+Version: 0.3-0
 Date: 2026-12-26
 Title: Classes and Methods for Phytosociology
 Authors@R: c(person("Roland", "Kaiser", role = c("aut", "cre"),
 					 email = "kardinal.eros@gmail.com"))
 Maintainer: Roland Kaiser<kardinal.eros@gmail.com>
-Depends: R (>= 4.3.2), vegan, sp (>= 2.1-2)
+Depends: R (>= 4.3.2), vegan
 Imports: methods, parallel,
-	terra,
+	sf, sp (>= 2.1-2), terra,
 	optpart, labdsv, cluster, vegclust (>= 1.5.1),
 	mefa, gclus,
 	pbapply, Matrix, XML, RColorBrewer, coenocliner
-Suggests: sf, misc3d, maps, mapdata, vegdata, Hmisc,
+Suggests: misc3d, maps, mapdata, vegdata, Hmisc,
 	geonames, googleVis, ggmap
 Description: S4 classes for phytosociological data. The classes document
 	community samples, sites data, taxonomy and spatial representation.

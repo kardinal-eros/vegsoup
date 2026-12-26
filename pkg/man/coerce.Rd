@@ -15,6 +15,7 @@
 \alias{coerce,Vegsoup,data.frame-method}
 \alias{coerce,Vegsoup,mefa-method}
 \alias{coerce,Sites,data.frame-method}
+\alias{coerce,Vegsoup,sf-method}
 \alias{coerce,Vegsoup,SpatialPoints-method}
 \alias{coerce,Vegsoup,SpatVector-method}
 \alias{coerce,Vegsoup,SpatialPointsDataFrame-method}
@@ -37,6 +38,7 @@ Coerce object a \code{'Vegsoup*'} object to other class.
 \S4method{coerce}{Vegsoup,list}(from,to,strict = TRUE)
 \S4method{coerce}{Vegsoup,data.frame}(from,to,strict = TRUE)
 \S4method{coerce}{Vegsoup,mefa}(from,to,strict = TRUE)
+\S4method{coerce}{Vegsoup,sf}(from,to,strict = TRUE)
 \S4method{coerce}{Vegsoup,SpatialPoints}(from,to,strict = TRUE)
 \S4method{coerce}{Vegsoup,SpatVector}(from,to,strict = TRUE)
 \S4method{coerce}{Vegsoup,SpatialPointsDataFrame}(from,to,strict = TRUE)
@@ -67,7 +69,8 @@ Coerce object a \code{'Vegsoup*'} object to other class.
   species matrix according to the defaults of \code{\link{as.matrix}} and the
   list coercion calls \code{as.matrix(x, typeof = "character", mode = "Q")}.
 
-  Coercion methods are also provided for spatial vector data. Objects of class
+  Coercion methods are also provided for spatial vector data, see
+  \code{\link{as.sf}} for class \code{"sf"}. Objects of class
   \code{"SpatVector"} (package \pkg{terra}) can be coerced to
   \code{"SpatialPointsDataFrame"} and \code{"SpatialPolygonsDataFrame"}
   (package \pkg{sp}). These methods are intended mainly for backward

@@ -35,11 +35,7 @@ inline <- function (x) {
 	stopifnot(identical(p, c("p2", "p1")))
 	stopifnot(identical(rownames(sites(x)), p))
 	stopifnot(identical(SpatialPointsVegsoup(x)$plot, p))
-	stopifnot(identical(SpatialPolygonsVegsoup(x)$plot, p))
-	stopifnot(sp::identicalCRS(SpatialPointsVegsoup(x), SpatialPolygonsVegsoup(x)))
-	#	centers of polygons are the points
-	stopifnot(all.equal(unname(sp::coordinates(SpatialPolygonsVegsoup(x))),
-		unname(coordinates(x))))
+	stopifnot(identical(rownames(coordinates(x)), p))
 }
 
 #	missing and empty values in sites
@@ -58,30 +54,24 @@ x <- soup(rbind(lnglat, data.frame(plot = "p1", variable = "expo", value = "N"))
 inline(x)
 stopifnot(identical(x$expo, c(NA, "N")))
 
-#	arguments sp.points and sp.polygons
+#	argument sp.points
 expo <- data.frame(plot = c("p1", "p2"), variable = "expo", value = c("N", "S"))
 pt <- sp::SpatialPointsDataFrame(cbind(x = c(10, 11), y = c(50, 51)),
 	data.frame(plot = c("p1", "p2")), proj4string = sp::CRS("EPSG:4326"))
 x <- soup(expo, sp.points = pt)
 inline(x)
 stopifnot(all.equal(unname(coordinates(x)), cbind(c(11, 10), c(51, 50))))
-y <- soup(expo, sp.points = pt, sp.polygons = SpatialPolygonsVegsoup(x))
-inline(y)
-stopifnot(all.equal(SpatialPolygonsVegsoup(x), SpatialPolygonsVegsoup(y)))
-#	points from sites, polygons from argument
-y <- soup(rbind(expo, lnglat), sp.polygons = SpatialPolygonsVegsoup(soup(lnglat)))
-inline(y)
+y <- soup(expo, sp.points = sf::st_as_sf(pt))
+stopifnot(all.equal(x, y))
+stopifnot(fails(soup(expo, sp.points = pt, sp.polygons = 1), "sp.polygons is defunct"))
 #	coordinate reference system of points is retained
 pt2 <- sp::SpatialPointsDataFrame(cbind(c(400000, 400100), c(5200000, 5200100)),
 	data.frame(plot = c("p1", "p2")), proj4string = sp::CRS("EPSG:32633"))
 x <- soup(expo, sp.points = pt2)
 inline(x)
-stopifnot(sp::identicalCRS(pt2, SpatialPointsVegsoup(x)))
-stopifnot(all.equal(sp::bbox(SpatialPolygonsVegsoup(x)[1, ])[, 1],
-	c(x = 400095, y = 5200095)))
+stopifnot(sf::st_crs(x@sites) == sf::st_crs(32633))
 stopifnot(fails(soup(expo, sp.points = pt[1, ]), "no entry for plot p2"))
-stopifnot(fails(soup(expo, sp.points = 1), "SpatialPointsDataFrame"))
-stopifnot(fails(soup(expo, sp.points = pt, sp.polygons = SpatialPolygonsVegsoup(x)), "CRS"))
+stopifnot(fails(soup(expo, sp.points = 1), "class sf"))
 
 #	coordinates<- with two and three dimensions
 x <- barmstein

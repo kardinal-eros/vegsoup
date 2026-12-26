@@ -1,4 +1,4 @@
-#	regression tests for coordinates, plot polygons and the sites<- method
+#	regression tests for coordinates, geometry and the sites<- method
 require(vegsoup)
 
 #	helper functions
@@ -35,43 +35,129 @@ stopifnot(warns(coordinates(x1)))
 stopifnot(identical(dim(suppressWarnings(coordinates(x1))), c(1L, 2L)))
 stopifnot(!warns(coordinates(x[x$variable == "expo", ])))
 
-#	side length of polygons in meters
+#	geometry of objects created by Vegsoup()
+fails <- function (x, pattern) {
+	r <- try(x, silent = TRUE)
+	inherits(r, "try-error") && grepl(pattern, r)
+}
 species <- data.frame(plot = c("p1", "p1", "p2"), abbr = c("s1", "s2", "s1"),
 	layer = "hl", cov = c("1", "2a", "+"))
 taxonomy <- data.frame(abbr = c("s1", "s2"), taxon = c("S one", "S two"))
-sides <- function (obj, longlat = TRUE) {
-	r <- sapply(SpatialPolygonsVegsoup(obj)@polygons, function (x) {
-		xy <- x@Polygons[[1]]@coords
-		m <- 2 * pi * 6371000 / 360
-		d <- apply(xy, 2, function (x) diff(range(x)))
-		if (longlat) d * c(m * cos(mean(range(xy[, 2])) * pi / 180), m) else d
-	})
-	unname(r)
-}
-x <- Vegsoup(species, st(c(13, -19), c(47, 69), plsx = c(10, 4), plsy = c(20, 5)),
-	taxonomy, coverscale = "braun.blanquet")
-stopifnot(all.equal(sides(x), cbind(c(10, 20), c(4, 5)), tolerance = 1e-4))
-stopifnot(all.equal(unname(coordinates(x)), cbind(c(13, -19), c(47, 69))))
-#	default of 10 meters
-x <- Vegsoup(species, st(c(13, 19), c(47, 69)), taxonomy,
+x <- Vegsoup(species, st(c(13, -19), c(47, 69)), taxonomy,
 	coverscale = "braun.blanquet")
-stopifnot(all.equal(sides(x), matrix(10, 2, 2), tolerance = 1e-4))
-#	projected coordinates are in meters
-x <- Vegsoup(species, st(c(400000, 400100), c(5200000, 5200100)), taxonomy,
-	coverscale = "braun.blanquet", proj4string = "EPSG:32633")
-stopifnot(all.equal(sides(x, longlat = FALSE), matrix(10, 2, 2)))
+stopifnot(inherits(x@sites, "sf"), identical(class(sites(x)), "data.frame"))
+stopifnot(identical(names(x), "expo"), identical(names(sites(x)), "expo"))
+stopifnot(all.equal(coordinates(x), matrix(c(13, -19, 47, 69), 2,
+	dimnames = list(c("p1", "p2"), c("x", "y")))))
+stopifnot(all.equal(unname(bbox(x)), cbind(c(-19, 47), c(13, 69))))
+stopifnot(sf::st_crs(x@sites) == sf::st_crs(4326))
+#	idioms used in scripts, class CRS is available without package sp
+stopifnot(!"package:sp" %in% search())
+y <- x
+y$longitude <- c(14, 15)
+y$latitude <- c(48, 49)
+coordinates(y) <- ~longitude+latitude
+stopifnot(is.na(proj4string(y)))
+proj4string(y) <- CRS("+init=epsg:4326")
+rownames(y) <- c("q1", "q2")
+stopifnot(all.equal(unname(coordinates(bind(x, y))), cbind(c(13, -19, 14, 15), c(47, 69, 48, 49))))
+z <- data.frame(coordinates(y), sites(y))
+coordinates(z) <- ~x+y
+proj4string(z) <- CRS("+init=epsg:4326")
+stopifnot(all.equal(unname(terra::crds(vect(z))), unname(coordinates(y))))
+#	Swiss grid, the origin is in Bern
+y$x <- 600000
+y$y <- 200000
+coordinates(y) <- ~x+y
+proj4string(y) <- CRS("+init=epsg:21781")
+y <- spTransform(y, CRS("+init=epsg:4326"))
+stopifnot(all.equal(unname(coordinates(y)[1, ]), c(7.4386, 46.9511), tolerance = 1e-5))
 
-#	recognize decimal degrees, does not depend on package sf
-longlat <- function (crs, x = 13, y = 47) {
-	vegsoup:::.longlat(sp::SpatialPoints(cbind(x, y), sp::CRS(crs)))
+#	projected coordinates
+y <- Vegsoup(species, st(c(400000, 400100), c(5200000, 5200100)), taxonomy,
+	coverscale = "braun.blanquet", proj4string = "EPSG:32633")
+stopifnot(identical(colnames(coordinates(y)), c("x", "y")))
+stopifnot(grepl("+proj=utm +zone=33", proj4string(y), fixed = TRUE))
+#	bind transforms to the reference system of the first object
+rownames(y) <- c("q1", "q2")
+z <- bind(x, y)
+stopifnot(sf::st_crs(z@sites) == sf::st_crs(x@sites))
+stopifnot(all.equal(coordinates(z), rbind(coordinates(x), coordinates(spTransform(y, "EPSG:4326")))))
+z <- bind(y, x)
+stopifnot(sf::st_crs(z@sites) == sf::st_crs(y@sites))
+stopifnot(all.equal(coordinates(z)[rownames(y), ], coordinates(y)))
+y$X <- 1:2
+y$Y <- 1:2
+coordinates(y) <- ~X+Y
+stopifnot(fails(bind(x, y), "missing for some objects"))
+
+#	coordinate reference systems as class CRS, character and deprecated syntax
+for (crs in list("EPSG:32633", 32633, sf::st_crs(32633), sp::CRS("EPSG:32633"),
+	"+init=epsg:32633", "+init=epsg:32633 +proj=utm +zone=33 +datum=WGS84")) {
+	z <- spTransform(x, crs)
+	stopifnot(sf::st_crs(z@sites) == sf::st_crs(32633))
+	stopifnot(all.equal(unname(coordinates(z)[1, 1]), 348000, tolerance = 1e-2))
 }
-stopifnot(longlat("EPSG:4326"), longlat("+init=epsg:4326"))
-stopifnot(longlat("+proj=longlat +datum=WGS84"))
-stopifnot(!longlat("EPSG:32633"), !longlat("+proj=utm +zone=33 +datum=WGS84"))
-stopifnot(longlat(NA_character_), !longlat(NA_character_, 400000, 5200000))
+stopifnot(all.equal(coordinates(project(z, "EPSG:4326")), coordinates(x)))
+
+#	as.sf()
+z <- as.sf(x)
+stopifnot(inherits(z, "sf"), identical(z$plot, rownames(x)), identical(z$expo, x$expo))
+stopifnot(identical(z, as(x, "sf")))
+y <- x
+sites(y) <- z
+stopifnot(identical(sites(y), sites(x)), identical(coordinates(y), coordinates(x)))
+#	assign and move
+sites(y) <- sf::st_transform(z[2:1, ], 32633)
+stopifnot(identical(rownames(y), c("p2", "p1")))
+stopifnot(all.equal(coordinates(spTransform(y, "EPSG:4326")), coordinates(x)[2:1, ]))
+stopifnot(fails(sites(y) <- sf::st_cast(z, "MULTIPOINT"), "POINT"))
+
+#	a variable named geometry is not overwritten
+y <- x
+y$geometry <- 1:2
+stopifnot(identical(names(y), c("expo", "geometry")), identical(y$geometry, 1:2))
+stopifnot(identical(coordinates(y), coordinates(x)))
+y$geometry <- NULL
+stopifnot(identical(sites(y), sites(x)))
+
+#	rename plots and variables
+rownames(y) <- c("a", "b")
+names(y) <- "exposition"
+stopifnot(identical(rownames(coordinates(y)), c("a", "b")), identical(names(y), "exposition"))
+z <- bind(y, x)
+stopifnot(all.equal(coordinates(z)[c("p2", "a"), ], coordinates(x)[2:1, ],
+	check.attributes = FALSE))
+
+#	overlay, the second polygon covers the first plot
+sq <- function (x, y, d = 1) {
+	sf::st_polygon(list(cbind(x + d * c(-1, 1, 1, -1, -1), y + d * c(-1, -1, 1, 1, -1))))
+}
+pg <- sf::st_sf(id = c("A", "B"), geometry = sf::st_sfc(sq(0, 0), sq(13, 47), crs = 4326))
+for (p in list(pg, terra::vect(pg), as(pg, "Spatial"))) {
+	stopifnot(identical(as.character(over(x, p)$id), c("B", NA)))
+}
+stopifnot(fails(over(x, sf::st_transform(pg, 32633)), "CRS mismatch"))
+
+#	terra
+stopifnot(identical(as.data.frame(vect(x))$plot, rownames(x)))
+stopifnot(all.equal(unname(terra::crds(vect(x))), unname(coordinates(x))))
+
+#	objects created before version 0.3-0, points are not in order of sites
+old <- readRDS("vegsoup-0.2-12.rds")
+data(barmstein)
+stopifnot(fails(sites(old), "updateVegsoup"), fails(coordinates(old), "updateVegsoup"))
+x <- updateVegsoup(old)
+stopifnot(validObject(x), inherits(x, "VegsoupPartition"))
+stopifnot(all.equal(coordinates(x), coordinates(barmstein)[rownames(x), ]))
+stopifnot(identical(sites(x), old@sites), identical(partitioning(x), old@part))
+stopifnot(is.null(attr(x, "sp.points")), is.null(attr(x, "sp.polygons")))
+stopifnot(identical(updateVegsoup(x), x))
+
+#	polygons are defunct
+stopifnot(fails(SpatialPolygonsVegsoup(x), "defunct"))
 
 #	sites<- respects the order of value and keeps all slots in line
-data(barmstein)
 check <- function (x, i) {
 	y <- x
 	sites(y) <- sites(x)[i, ]
@@ -79,7 +165,7 @@ check <- function (x, i) {
 	stopifnot(identical(rownames(y), p))
 	stopifnot(identical(rownames(sites(y)), p))
 	stopifnot(identical(SpatialPointsVegsoup(y)$plot, p))
-	stopifnot(identical(SpatialPolygonsVegsoup(y)$plot, p))
+	stopifnot(identical(coordinates(y), coordinates(x)[p, ]))
 	stopifnot(identical(as.matrix(y)[p, colnames(x)], as.matrix(x)[p, ]))
 	stopifnot(identical(sites(y)[p, ], sites(x)[p, ]))
 	y

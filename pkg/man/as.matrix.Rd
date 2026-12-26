@@ -205,9 +205,9 @@ barplot(t(s), ylab = "object size")
 # s0 <- object.size(as(x, "data.list"))     # least efficent, but highly generic
 s1 <- object.size(as(x, "mefa"))            # more efficent, but less generic
 s2 <- object.size(as.data.frame(x))         # efficent, but rather meaningless
-# for comparison subtract slots with sp objects
-sp.object.size <- object.size(x@sp.points) + object.size(x@sp.polygons)
-s3 <- object.size(x) - sp.object.size       # most general and most efficent
+# for comparison subtract geometry
+geometry.size <- object.size(sf::st_geometry(as.sf(x)))
+s3 <- object.size(x) - geometry.size        # most general and most efficent
 
 ( s <- data.frame(size = as.numeric(c(s1, s2, s3)),
                   row.names = c("mefa", "data.frame", "vegsoup")) )

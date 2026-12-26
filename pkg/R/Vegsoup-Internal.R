@@ -15,8 +15,8 @@
 #	internal function to melt sites data frame
 .melt <- function (obj) {
 
-	res <- data.frame(plot = rownames(slot(obj, "sites")),
-				as.matrix(slot(obj, "sites")), stringsAsFactors = FALSE)
+	res <- data.frame(plot = rownames(sites(obj)),
+				as.matrix(sites(obj)), stringsAsFactors = FALSE)
 	res <- reshape(res, direction = "long",
 		varying = names(res)[-1],
 		v.names = "value",

@@ -503,10 +503,16 @@ Methods from spatial packges.
 
  \describe{
   \item{ \code{\link{spTransform}} }{
-   map projection and datum transformation of \verb{SpatRaster} object (package \pkg{sp})
+   map projection and datum transformation of plot locations
+  }
+  \item{ \code{\link{as.sf}} }{
+   sites data with geometry as class \code{"sf"} (package \pkg{sf})
+  }
+  \item{ \code{\link{updateVegsoup}} }{
+   convert objects created before version 0.3-0
   }
   \item{ \code{\link{over}} }{
-   overlay method for spatial polygons (package \pkg{sp})
+   overlay method for spatial polygons
   }
   \item{ \code{\link{extract}} }{
    extract the values of a \verb{SpatRaster} object (package \pkg{terra})

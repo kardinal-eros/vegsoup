@@ -31,6 +31,8 @@ Note, if a list of \code{Vegsoup*} objects needs to be combined, simply call \co
 
 Binding VegsoupPartition objects will inevitably alter the partitioning and the method used to create the objects becomes meaningless.
 
+If coordinate reference systems differ, coordinates are transformed to the one of the first object. An error is raised if it is missing for some, but not all objects. See \code{\link{proj4string}} to assign it.
+
 Note also, that values for \emph{slot 'dist'} and \emph{slot 'decostand'} are set to the most frequent values obtained from the input objects (majority rule).
 }
 \value{

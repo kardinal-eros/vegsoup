@@ -1,27 +1,6 @@
-#	hidden function to check arguments sp.points and sp.polygons
-".spatialPlots" <- function (obj, class, plots, proj4string) {
-	if (!inherits(obj, class)) {
-		stop("need an object of class ", class, call. = FALSE)
-	}
-	if (is.null(obj$plot)) {
-		stop(class, " must have a column plot", call. = FALSE)
-	}
-	obj$plot <- as.character(obj$plot)
-	if (anyDuplicated(obj$plot)) {
-		stop("duplicated plots in ", class, call. = FALSE)
-	}
-	test <- setdiff(plots, obj$plot)
-	if (length(test) > 0) {
-		stop(class, " has no entry for plot",
-			ifelse(length(test) > 1, "s: ", " "),
-			paste(test, collapse = ", "), call. = FALSE)
-	}
-	#	do not transform, but assign if missing
-	if (is.na(obj@proj4string)) obj@proj4string <- CRS(proj4string)
-	return(obj)
-}
-
 Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4string = "EPSG:4326", stringsAsFactors = TRUE, verbose = FALSE) {
+	if (!missing(sp.polygons))
+		stop("argument sp.polygons is defunct, objects do not store polygons any more", call. = FALSE)
 	if (missing(x))
 		stop("species are missing!")
 	if (missing(y))
@@ -90,34 +69,12 @@ Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4st
 	#	spatial points
 	if (missing(sp.points)) {
 		xy <- coordinates(y)
-		d <- data.frame(plot = rownames(xy), row.names = rownames(xy),
-			stringsAsFactors = FALSE)
-		pt <- SpatialPointsDataFrame(xy, d, proj4string = CRS(proj4string))
-	} else {
-		pt <- .spatialPlots(sp.points, "SpatialPointsDataFrame", p, proj4string)
-	}
-	pt <- pt[ match(p, pt$plot), ]
-	
-	#	spatial polygons
-	if (missing(sp.polygons)) {
-		xy <- coordinates(pt)[, 1:2, drop = FALSE]
-		rownames(xy) <- pt$plot
-		#	polygons are in order of sites
-		pg <- .polygonsSites(y, xy[ unique(y$plot), , drop = FALSE ],
-			longlat = .longlat(pt))
-		pg@proj4string <- pt@proj4string
-	} else {
-		pg <- .spatialPlots(sp.polygons, "SpatialPolygonsDataFrame", p, proj4string)
-	}
-	pg <- pg[ match(p, pg$plot), ]
-	
-	if (!identicalCRS(pt, pg)) {
-		stop("CRS of sp.points and sp.polygons must be the same", call. = FALSE)
-	}
-	
-	#	drop coordiates from object if they are represented by sp.points
-	if (missing(sp.points)) {
+		pt <- .pointsGeometry(xy[ match(p, rownames(xy)), , drop = FALSE ],
+			proj4string)
+		#	drop coordiates if they are represented by geometry
 		y <- y[ y$variable != "longitude" & y$variable != "latitude", ]
+	} else {
+		pt <- .pointsPlots(sp.points, p, proj4string)
 	}
 	
 	#	missing values, not very rigid!
@@ -195,15 +152,13 @@ Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4st
 	
 	r <- new("Vegsoup",
 		species = x,
-		sites = y, 
+		sites = .joinSites(y, pt),
 		taxonomy = z,
 		coverscale = xs,
 		layers = as.character(unique(x$layer)),
 		decostand = new("decostand", method = NULL),
 		dist = "euclidean",
-		group = group,
-		sp.points = pt,
-		sp.polygons = pg)
+		group = group)
 		
 	return(r)
 }	

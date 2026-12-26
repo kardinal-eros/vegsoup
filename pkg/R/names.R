@@ -38,16 +38,6 @@ setMethod("rownames", "Vegsoup",
 		sel <- match(names(x@part), xy$x)
 		names(x@part) <- xy$y[sel]
 	}
-
-	#	points
-	sel <- match(x@sp.points$plot, xy$x)
-	x@sp.points$plot <- as.character(xy$y[sel])
-	row.names(x@sp.points) <- x@sp.points$plot
-
-	#	polygons
-	sel <- match(x@sp.polygons$plot, xy$x)
-	x@sp.polygons$plot <- xy$y[sel]
-	row.names(x@sp.polygons) <- as.character(xy$y[sel])
 	
 	return(x)
 }
@@ -121,7 +111,9 @@ setReplaceMethod("names",
 		if (length(names(x)) != length(value)) {
 			stop("length of value must match length names(x)", call. = FALSE)
 		}
-		x@sites@names <- value
+		r <- sites(x)
+		names(r) <- value
+		x@sites <- .joinSites(r, .geometry(x))
 		x
 	}
 )
