@@ -18,6 +18,12 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-26, version 0.3-1
+
+removed dependency on package optpart, which was archived on CRAN
+functions and Fortran code of David W. Roberts used by VegsoupPartition, optsil, optindval, partana, tabdev, disdiam, murdoch and typical are now part of vegsoup and give the same results
+building the package from source needs a Fortran compiler
+
 --- 2026-12-26, version 0.3-0
 
 slot sites is of class sf and holds the locations of plots, dropped slots sp.points and sp.polygons

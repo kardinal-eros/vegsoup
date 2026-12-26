@@ -22,3 +22,8 @@ install_github("kardinal-eros/vegsoup/pkg")
 
 library(vegsoup)
 ```
+
+The package contains Fortran code. Building it from source needs a Fortran
+compiler: on macOS the GNU Fortran compiler from
+[mac.r-project.org/tools](https://mac.r-project.org/tools/), on Windows
+[Rtools](https://cran.r-project.org/bin/windows/Rtools/).

@@ -28,7 +28,7 @@ Identifies samples (plots) that typify partitions based on dissimilarity.
   }
 }
 \details{
-Typical calculates two versions of typal species. Silhouette analysis returns \code{k} samples with the largest positive silhouette width for each partition. Partana analysis returns the \code{k} samples with the highest mean similarity to the partition. See \code{\link[optpart:typal]{typal}} in package \pkg{optpart} for further details.
+Typical calculates two versions of typal species. Silhouette analysis returns \code{k} samples with the largest positive silhouette width for each partition. Partana analysis returns the \code{k} samples with the highest mean similarity to the partition.
 }
 \value{
 Returns a \code{list} with two components
@@ -42,7 +42,7 @@ A \code{data.frame} as above.
 }
 
 \author{
-  A wrapper for function \code{typal} by David W. Roberts in package \pkg{optpart}.
+  Uses function \code{typal} by David W. Roberts, taken from package \pkg{optpart}.
 }
 
 \seealso{

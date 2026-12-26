@@ -58,7 +58,6 @@ cross-classifications. \emph{Journal of the American Statistical Association}
 \seealso{
 \code{\link{VegsoupPartition}},
 \code{\link{accuracy}} in package '\pkg{vegsoup}.
-\code{\link[optpart:confus]{confus}} in package \pkg{optpart} and
 }
 \examples{
 require(vegsoup)

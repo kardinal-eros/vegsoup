@@ -10,8 +10,8 @@
 \title{ Indicator Species Analysis by Murdoch Preference Function }
 
 \description{
-This is a wrapper for function
-\code{\link[optpart:murdoch]{murdoch}} in package \pkg{optpart}.
+Calculates the preference of species for each partition. The function was
+taken from package \pkg{optpart}.
 }
 
 \usage{
@@ -22,8 +22,11 @@ This is a wrapper for function
   \item{ x }{
 	\code{'VegsoupPartition'} object.
   }
-  \item{ minplt, type }{
-	see \code{\link[optpart:murdoch]{murdoch}}
+  \item{ minplt }{
+	integer. Minimum number of plots a species has to occur in, defaults to 1.
+  }
+  \item{ type }{
+	not used.
   }
   \item{ \dots }{
 	not used.
@@ -31,12 +34,14 @@ This is a wrapper for function
 }
 
 \value{
-  a list object of class \code{"murdoch"}
+  a list with an S3 object of class \code{"murdoch"} for each partition, and the
+  matrices \code{murdoch} and \code{pval} with species as rows and partitions as
+  columns. There are \code{plot} and \code{summary} methods for the S3 objects.
 }
 
 \author{
-  Implemented for \pkg{vegsoup} from function \code{murdoch} by \emph{David W.
-  Roberts} in package \pkg{optpart}.
+  Implemented for \pkg{vegsoup} using function \code{murdoch} by \emph{David W.
+  Roberts}, taken from package \pkg{optpart}.
 }
 
 \seealso{

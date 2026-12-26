@@ -197,7 +197,6 @@ optimclass1(x)
 boxplot(t(optimclass1(x)))
 
 # the number of faithful species for each partition and method
-# warning, method dispatch will break if package optpart is loaded
 stride(x)
 stride(x, method = "flexible") # for method flexible
 

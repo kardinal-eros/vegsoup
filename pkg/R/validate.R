@@ -9,14 +9,12 @@ setGeneric("partana",
 setMethod("partana",
 	signature(x = "VegsoupPartition"),
 	function (x, verbose = FALSE, ...) {
-		#	Imports: optpart
-		#	require(optpart)
 		
 		if (getK(x) == 1)	stop("meaningless with k = ", getK(x))
 		Xd <- as.dist(x)# , ...)
 
 		cpu.time <- system.time({
-			res <- optpart::partana(c = partitioning(x), dist = Xd)
+			res <- .partana(c = partitioning(x), dist = Xd)
 		})
 		if (verbose) {
 			cat("\n time to permute species matrix of", ncell(x), "cells",
@@ -41,7 +39,7 @@ setMethod("tabdev",
 		if (getK(x) == 1) stop("meaningless with k = ", getK(x))
 
 		cpu.time <- system.time({
-			res <- optpart::tabdev(as.matrix(x, ...),
+			res <- .tabdev(as.matrix(x, ...),
 				partitioning(x), nitr = numitr, ...)
 		})
 		if (verbose) {

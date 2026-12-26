@@ -130,7 +130,7 @@
 					par.method = c(alpha, alpha, beta, 0))				
 
 				G <- cutree(P, k)
-				P <- optpart::optpart(G, Xd)
+				P <- .optpart(G, Xd)
 					#	shoud accept: maxitr = 100, mininc = 0.001, maxdmu = 1
 					#	, ...)
 			}, kmeans = {
@@ -257,8 +257,7 @@
 	} 
 	if (out.G && polish) {
 		if (verbose) cat("\n... try to resolve using function remos")
-		#	Imports: optpart
-		G.opt <- optpart::optsil(G, Xd, k^2)$clustering
+		G.opt <- .optsil(G, Xd, k^2)$clustering
 		names(G.opt) <- rownames(obj)
 		if (any(as.vector(table(G.opt)) == 1)) {
 			message("did not succeed in reallocation")

@@ -11,7 +11,7 @@ setMethod("disdiam",
 	function (x, ...) {
 		if (getK(x) == 1)
 			stop("meaningless with k = ", getK(x))
-		r <- optpart::disdiam(partitioning(x), as.dist(x))
+		r <- .disdiam(partitioning(x), as.dist(x))
 		return(r)
 	}
 )
