@@ -203,14 +203,14 @@ setMethod("as.array",
     if (typeof == "numeric" | typeof == "character") {
       for (i in dimnames(res)$layer) {
         vals <- xx[xx$layer == i, ]
-        for (j in 1:nrow(vals)) {
+        for (j in seq_len(nrow(vals))) {
           res[vals[j, 1], vals[j, 2], i] <- vals[j, 4]
         }
       }
     }
 
-    # ensure layer order
-    return(res[, , layers(x)])
+    # ensure layer order, keep dimension if there is only one layer
+    return(res[, , layers(x), drop = FALSE])
   }
 )
 

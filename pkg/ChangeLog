@@ -25,6 +25,12 @@ negative coordinates and those with W or S are no longer replaced by random poin
 raise a warning if coordinates are present but can not be used
 polygons of plots have now the side lengths given by plsx and plsy, objects created earlier need to be rebuilt
 fixed sites<- method, sites data and species got out of order if rows of value were permuted
+Vegsoup uses arguments sp.points and sp.polygons, accepts missing values in sites and sites with nothing but coordinates
+fixed coordinates<- method for three dimensions
+subsetting species with NA raises an error
+as.array always returns three dimensions, also if there is only one layer
+stable works if the random number generator has not been used before
+reverseGeocode gives up after five attempts
 
 --- 2025-11-19, version 0.2-11
 

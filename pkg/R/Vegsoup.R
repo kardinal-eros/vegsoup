@@ -1,3 +1,26 @@
+#	hidden function to check arguments sp.points and sp.polygons
+".spatialPlots" <- function (obj, class, plots, proj4string) {
+	if (!inherits(obj, class)) {
+		stop("need an object of class ", class, call. = FALSE)
+	}
+	if (is.null(obj$plot)) {
+		stop(class, " must have a column plot", call. = FALSE)
+	}
+	obj$plot <- as.character(obj$plot)
+	if (anyDuplicated(obj$plot)) {
+		stop("duplicated plots in ", class, call. = FALSE)
+	}
+	test <- setdiff(plots, obj$plot)
+	if (length(test) > 0) {
+		stop(class, " has no entry for plot",
+			ifelse(length(test) > 1, "s: ", " "),
+			paste(test, collapse = ", "), call. = FALSE)
+	}
+	#	do not transform, but assign if missing
+	if (is.na(obj@proj4string)) obj@proj4string <- CRS(proj4string)
+	return(obj)
+}
+
 Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4string = "EPSG:4326", stringsAsFactors = TRUE, verbose = FALSE) {
 	if (missing(x))
 		stop("species are missing!")
@@ -61,35 +84,59 @@ Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4st
 	stopifnot(identical(x, y))
 	stopifnot(identical(x, z))	
 	
-	#	spatial
-	if (missing(sp.points) & missing(sp.polygons))	{
+	#	plots in order of species
+	p <- unique(x$plot)
+	
+	#	spatial points
+	if (missing(sp.points)) {
 		xy <- coordinates(y)
 		d <- data.frame(plot = rownames(xy), row.names = rownames(xy),
 			stringsAsFactors = FALSE)
 		pt <- SpatialPointsDataFrame(xy, d, proj4string = CRS(proj4string))
-		pg <- .polygonsSites(y, xy,
-			longlat = !isTRUE(sp::is.projected(CRS(proj4string))))
-		proj4string(pg) <- CRS(proj4string)
-		
-		#	drop coordiates from object
+	} else {
+		pt <- .spatialPlots(sp.points, "SpatialPointsDataFrame", p, proj4string)
+	}
+	pt <- pt[ match(p, pt$plot), ]
+	
+	#	spatial polygons
+	if (missing(sp.polygons)) {
+		xy <- coordinates(pt)[, 1:2, drop = FALSE]
+		rownames(xy) <- pt$plot
+		#	polygons are in order of sites
+		pg <- .polygonsSites(y, xy[ unique(y$plot), , drop = FALSE ],
+			longlat = !isTRUE(sp::is.projected(pt)))
+		pg@proj4string <- pt@proj4string
+	} else {
+		pg <- .spatialPlots(sp.polygons, "SpatialPolygonsDataFrame", p, proj4string)
+	}
+	pg <- pg[ match(p, pg$plot), ]
+	
+	if (!identicalCRS(pt, pg)) {
+		stop("CRS of sp.points and sp.polygons must be the same", call. = FALSE)
+	}
+	
+	#	drop coordiates from object if they are represented by sp.points
+	if (missing(sp.points)) {
 		y <- y[ y$variable != "longitude" & y$variable != "latitude", ]
 	}
 	
 	#	missing values, not very rigid!
-	if (any(y$value == ""))	y$value[ y$value == "" ] <- NA
+	y$value[ which(y$value == "") ] <- NA
 	
-	#	coerce to data.frame ...
-	y <- as.data.frame(y)
-	#	... and order to x
-	y <- y[ match(unique(x$plot), rownames(y)), , drop = FALSE ]
-	pt <- pt[ match(rownames(y), pt$plot), ]
-	pg <- pg[ match(rownames(y), pg$plot), ]
+	#	coerce to data.frame and order to x, there might be plots without
+	#	any variables other than coordinates
+	if (length(y$plot) > 0) {
+		y <- as.data.frame(y)
+		y <- y[ match(p, rownames(y)), , drop = FALSE ]
+		rownames(y) <- p
+	} else {
+		y <- data.frame(row.names = p)
+	}
 	
 	#	coverscale: the coverscale	
 	if (missing(coverscale)) {
 		if (verbose) {
-			("\nno cover scale provided")
-			xs <- Coverscale("braun.blanquet")
+			message("no cover scale provided")
 		}
 		if (is.character(x$cov)) {
 			if (verbose) {
