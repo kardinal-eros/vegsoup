@@ -7,7 +7,6 @@ document how layers must be ordered
 test if order of layers is really consistent over all methods
 summary methods lost indentation due to cleaning code
 implement method for class VegesoupPartion, to retrieve the partitioning method
-we must rebuild polygons for coordinates<- method
 decostand method for fidelity, needs to recalculate fidelity if not presence absence
 more rigorous test for identical methods
 generalize slot partition to contain class dendrogram, fuzzy memberships and maybe more?
@@ -18,6 +17,20 @@ add layers(obj) <- value logical-method, if FALSE collapse all layers
 rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
+
+--- 2026-12-26, version 0.3-0
+
+slot sites is of class sf and holds the locations of plots, dropped slots sp.points and sp.polygons
+objects created earlier need to be converted with updateVegsoup, data sets are converted
+sites returns a data.frame as before, new method as.sf returns sites data with geometry
+sites<- accepts objects of class sf and replaces the geometry
+SpatialPolygonsVegsoup and argument sp.polygons of function Vegsoup are defunct
+argument sp.points accepts class sf, over accepts polygons of class sf
+proj4string<- and spTransform accept EPSG codes and character
+coordinates have column names longitude and latitude if they are decimal degrees, otherwise x and y
+bind raises an error if coordinate reference systems differ
+order of coordinates and sites can not differ any more, KML for partitions interchanged plots wf66 and wf67 of data set windsfeld
+package sp is not attached any more, use library(sp) if a script needs it
 
 --- 2026-12-26, version 0.2-12
 

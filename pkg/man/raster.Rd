@@ -11,7 +11,7 @@
 
 \description{
   Extract the values of the cells of a \code{"SpatRaster"} object for the
-  locations (\code{SpatialPoints}) of a \verb{Vegsoup} object; that is perform
+  locations of a \verb{Vegsoup} object; that is perform
   a spatial query.
 }
 

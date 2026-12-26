@@ -77,12 +77,11 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
     A-priori grouping, if any and can be missing.
   }
   \item{ proj4string }{
-    Projection attributes for slots \emph{'sp.points'} and \emph{'sp.polygons'}.
-    If missing set to \code{CRS("+init=epsg4326")}
-    (see \code{\link{proj4string}} for details).
+    Coordinate reference system of coordinates as character, defaults to
+    \code{"EPSG:4326"} (see \code{\link{proj4string}} for details).
   }
   \item{ sp.points }{
-    Object of class \code{\link{SpatialPointsDataFrame}}. If missing, it is tried
+    Points of class \code{"sf"} or \code{SpatialPointsDataFrame}. If missing, it is tried
     to obtain coordinates from argument \code{'y'}, the sites data. If
     coordinate information can not be successfully extracted, a random point
     pattern in the unit square is  generated. The object needs a column
@@ -90,12 +89,7 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
     reference system is retained, \code{proj4string} only applies if there is none.
   }
   \item{ sp.polygons }{
-    Object of class \code{\link{SpatialPolygonsDataFrame}}. If missing
-    a random polygon pattern is generated based on \code{'sp.points'} equal to
-    the number of plots (samples). Variables \code{plsx} and \code{plsy} in the
-    sites data give the side lengths of plots in meters (east-west and
-    north-south, respectively), 10 m are used if any of these is missing.
-    The same requirements as for \code{sp.points} apply.
+    Defunct, objects do not store polygons any more.
   }
   \item{ stringsAsFactors }{
     Convert character strings in \code{y} to factors.
@@ -134,7 +128,7 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
   \code{Vegsoup*} object, but rather tries to guess some of it's contents.
   For example, if the sites data has variables exactly named longitude and
   latitude those will be used to extract coordinates from. For coordinates
-  conforming to \code{proj4string = "+init=epsg:4326"} those have to be
+  conforming to \code{proj4string = "EPSG:4326"} those have to be
   formatted as decimal degrees! See e.g. \code{\link{char2dms}} to convert
   between formats.
 
@@ -190,11 +184,11 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
   All missing values that might result when casting \code{y} will be replaced
   by \code{NA}!
 
-  If sp.points and/or sp.polygons arguments are supplied,
-  the objects must have a column named plot.
+  If argument sp.points is supplied,
+  the object must have a column named plot.
 
   When suppling argument \code{proj4string} ensure that
- \code{CRS(proj4string)} works.
+ \code{\link[sf]{st_crs}(proj4string)} works.
 }
 
 \value{

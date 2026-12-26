@@ -1,40 +1,192 @@
 ### spatial methods
 
-#	bbox method
-#	warning: returns bbox only for SpatialPoints!
+#	slot sites is of class sf, the geometry are the locations of plots
 
+#	hidden function to get a coordinate reference system as defined in package sf
+#	x: character, EPSG code or object of class crs (sf) or CRS (sp)
+".crs" <- function (x) {
+	if (inherits(x, "CRS")) {
+		#	class CRS keeps the WKT string in a comment, old objects do not have one
+		x <- if (is.null(comment(x))) x@projargs else comment(x)
+	}
+	if (is.character(x) && !is.na(x)) {
+		#	deprecated syntax, there might be additional elements in old objects
+		pattern <- "^.*\\+init=epsg:([0-9]+).*$"
+		if (grepl(pattern, x, ignore.case = TRUE)) {
+			x <- sub(pattern, "EPSG:\\1", x, ignore.case = TRUE)
+		}
+	}
+	r <- st_crs(x)
+	#	prefer the definition of the EPSG code to compare objects
+	if (!is.na(r) && !is.na(r$epsg)) r <- st_crs(r$epsg)
+	return(r)
+}
+
+#	hidden function to test if coordinate reference systems are the same
+".sameCRS" <- function (x, y) {
+	if (is.na(x) || is.na(y)) return(is.na(x) && is.na(y))
+	x == y || identical(x$proj4string, y$proj4string)
+}
+
+#	hidden function to set the coordinate reference system without transformation
+".setCRS" <- function (x, value) {
+	st_set_crs(st_set_crs(x, NA), .crs(value))
+}
+
+#	hidden function to create points from a matrix of coordinates
+".pointsGeometry" <- function (x, crs) {
+	x <- as.matrix(x)
+	dimnames(x) <- NULL
+	st_sfc(lapply(seq_len(nrow(x)), function (i) st_point(x[i, ])), crs = .crs(crs))
+}
+
+#	hidden function to join sites data and geometry
+".joinSites" <- function (x, geometry) {
+	#	x: data.frame with plots as row names
+	#	geometry: simple feature geometry list-column in order of x
+	stopifnot(nrow(x) == length(geometry))
+	#	do not overwrite variables
+	j <- make.unique(c(names(x), "geometry"))[ncol(x) + 1]
+	p <- rownames(x)
+	x[[j]] <- geometry
+	x <- st_sf(x, sf_column_name = j)
+	rownames(x) <- p
+	return(x)
+}
+
+#	hidden function to get the geometry of an object
+".geometry" <- function (obj) {
+	if (!inherits(obj@sites, "sf")) {
+		stop("object was created with vegsoup before version 0.3-0, ",
+			"use updateVegsoup() to convert it", call. = FALSE)
+	}
+	st_geometry(obj@sites)
+}
+
+#	hidden function to check geometry supplied by the user
+".checkPoints" <- function (x) {
+	if (!all(st_is(x, "POINT")) || any(st_is_empty(x))) {
+		stop("need geometry type POINT for all plots", call. = FALSE)
+	}
+	invisible(TRUE)
+}
+
+#	hidden function to check argument sp.points, returns geometry in order of plots
+".pointsPlots" <- function (obj, plots, crs) {
+	if (inherits(obj, "SpatialPointsDataFrame")) {
+		obj <- .joinSites(obj@data, .pointsGeometry(obj@coords, obj@proj4string))
+	}
+	if (!inherits(obj, "sf")) {
+		stop("need an object of class sf or SpatialPointsDataFrame", call. = FALSE)
+	}
+	if (is.null(obj$plot)) {
+		stop("sp.points must have a column plot", call. = FALSE)
+	}
+	p <- as.character(obj$plot)
+	if (anyDuplicated(p)) {
+		stop("duplicated plots in sp.points", call. = FALSE)
+	}
+	test <- setdiff(plots, p)
+	if (length(test) > 0) {
+		stop("sp.points has no entry for plot",
+			ifelse(length(test) > 1, "s: ", " "),
+			paste(test, collapse = ", "), call. = FALSE)
+	}
+	r <- st_geometry(obj)[ match(plots, p) ]
+	.checkPoints(r)
+	#	do not transform, but assign if missing
+	.setCRS(r, if (is.na(st_crs(r))) crs else st_crs(r))
+}
+
+#	get sites data with geometry
+setGeneric("as.sf",
+	function (x, ...)
+		standardGeneric("as.sf")
+)
+
+setMethod("as.sf",
+	signature(x = "Vegsoup"),
+	function (x, ...) {
+		geometry <- .geometry(x)
+		r <- sites(x)
+		#	row names get lost in many file formats
+		r <- cbind(plot = rownames(r), r[, names(r) != "plot", drop = FALSE],
+			stringsAsFactors = FALSE)
+		.joinSites(r, geometry)
+	}
+)
+
+setAs(from = "Vegsoup", to = "sf",
+	def = function (from) as.sf(from)
+)
+
+#	convert objects created before version 0.3-0
+updateVegsoup <- function (x) {
+	if (!inherits(x, "Vegsoup")) {
+		stop("need an object of class Vegsoup*", call. = FALSE)
+	}
+	if (inherits(x@sites, "sf")) return(x)
+
+	#	slots that are not part of the class definition any more
+	pt <- attr(x, "sp.points")
+	if (is.null(pt)) stop("object has no slot sp.points", call. = FALSE)
+	#	order of points and sites might not be the same
+	i <- match(rownames(x@sites), as.character(pt@data$plot))
+	if (any(is.na(i))) {
+		stop("plots of slots sites and sp.points do not match", call. = FALSE)
+	}
+	r <- .joinSites(x@sites,
+		.pointsGeometry(pt@coords[i, , drop = FALSE], pt@proj4string))
+	attr(x, "sp.points") <- NULL
+	attr(x, "sp.polygons") <- NULL
+	x@sites <- r
+	validObject(x)
+	return(x)
+}
+
+#	bbox method
 setMethod("bbox",
 	signature(obj = "Vegsoup"),
-	function (obj) bbox(obj@sp.points)
+	function (obj) {
+		xy <- coordinates(obj)
+		r <- t(apply(xy, 2, range))
+		dimnames(r) <- list(colnames(xy), c("min", "max"))
+		return(r)
+	}
 )
 
 #	coordinates method for class Vegsoup*
 setMethod("coordinates",
 	signature(obj = "Vegsoup"),
-	function (obj) coordinates(obj@sp.points)
+	function (obj) {
+		pt <- .geometry(obj)
+		r <- st_coordinates(pt)
+		#	names are recognized by Vegsoup() if they are decimal degrees
+		j <- if (isTRUE(st_is_longlat(pt))) c("longitude", "latitude") else c("x", "y")
+		dimnames(r) <- list(rownames(obj@sites), c(j, "z")[seq_len(ncol(r))])
+		return(r)
+	}
 )
 
-#	taken from SpatialPointsDataFrame-methods in package sp
 setReplaceMethod("coordinates",
 	signature(object = "Vegsoup", value = "ANY"),
 	function (object, value) {
 		#	only formula method
 		if (!inherits(value, "formula")) {
-			stop("only formula method is implemented (e.g. coordinates(x) <- ~X+Y", call. = FALSE)
-		}	
-		xy <- model.frame(value, sites(object))
-		if (dim(xy)[2] == 2) {
-			jj <- as.character(as.list(value)[[2]])[2:3]
-			j <- match(jj, names(object))
-		} else if (dim(xy)[2] == 3) { 
-			jj <- c(as.character(as.list((as.list(value)[[2]])[2])[[1]])[2:3],
-				as.character(as.list(value)[[2]])[3])
-			j <- match(jj, names(object))
+			stop("only formula method is implemented (e.g. coordinates(x) <- ~X+Y)", call. = FALSE)
 		}
-		object@sp.points <- SpatialPointsDataFrame(
-			coords = xy, data = slot(slot(object, "sp.points"), "data"),
-			match.ID = FALSE)
-		sites(object) <- sites(object)[, -j, drop = FALSE]
+		x <- sites(object)
+		j <- all.vars(value)
+		if (!length(j) %in% 2:3 || !all(j %in% names(x))) {
+			stop("formula must give two or three variables of sites(object)", call. = FALSE)
+		}
+		xy <- as.matrix(x[, j])
+		if (!is.numeric(xy) || any(is.na(xy))) {
+			stop("coordinates must be numeric without missing values", call. = FALSE)
+		}
+		#	the coordinate reference system is unknown
+		object@sites <- .joinSites(x[, !names(x) %in% j, drop = FALSE],
+			.pointsGeometry(xy, NA_character_))
 		return(object)
 	}
 )
@@ -42,7 +194,7 @@ setReplaceMethod("coordinates",
 #	proj4string method
 setMethod("proj4string",
 	signature(obj = "Vegsoup"),
-	function (obj) proj4string(obj@sp.points)
+	function (obj) st_crs(.geometry(obj))$proj4string
 )
 
 #	hidden function to turn character coordinates into signed decimal degrees
@@ -105,112 +257,25 @@ setMethod("coordinates",
 	.coordinatesSites
 )
 
-#	hidden function to test if coordinates are decimal degrees
-#	sp::is.projected is not reliable for EPSG codes if package sf is not installed
-".longlat" <- function (obj) {
-	crs <- comment(obj@proj4string)
-	if (is.null(crs)) crs <- obj@proj4string@projargs
-	r <- if (is.na(crs)) NA else try(terra::is.lonlat(crs), silent = TRUE)
-	if (!is.logical(r) || is.na(r)) {
-		#	unknown reference system, judge from the range of values
-		xy <- coordinates(obj)
-		r <- all(abs(xy[, 1]) <= 180) && all(abs(xy[, 2]) <= 90)
-	}
-	return(r)
-}
-
-#	hidden function to construct polygons around plot centers
-".polygonsSites" <- function (obj, x, longlat = TRUE) {
-	#	obj: Sites object
-	#	x: matrix, as returned by coordinates(Y)
-	#	longlat: are coordinates decimal degrees, otherwise meters are assumed
-	
-	#	corner lengths of polygons
-	a <- variable(obj, "plsx") # variable returns NULL is column is missing
-	b <- variable(obj, "plsy")
-		
-	#	test if we got the variables and if they can be converted to numeric
-	#	otherwise, apply default of 10 m
-	ab <- rep(10, nrow(x))
-	if ( is.null(a) | is.null(b) )       a <- b <- ab
-	if ( any(is.na(a)) | any(is.na(b)) ) a <- b <- ab
-	if ( any(a == "") | any(b == "") )   a <- b <- ab
-	#if (length(a) == 0 | length(a) == 0) a <- b <- ab
-	
-	#	nasty decimals
-	a <- gsub(",", ".", a)
-	b <- gsub(",", ".", b)
-	
-	#	now we ensure numeric
-	a <- as.numeric(a)
-	b <- as.numeric(b)
-	
-	#	corner length in decimal degrees
-	#	1 degree of latitude in meters is
-	#	assuming short distances this should be sufficiently accurate
-	#	1 degree of longitude decreases with the cosine of latitude
-	if (longlat) {
-		m <- (2 * pi * (6371) / 360) * 1000
-		a <- a / (m * cos(x[, 2] * pi / 180))
-		b <- b / m
-	}
-
-	#	corners are half of the side length away from the plot center
-	a <- a / 2
-	b <- b / 2
-		
-	n <- nrow(x)
-	ids <- rownames(x)
-		
-	r <- sapply(seq_len(n), function (i) {
-		#	corners of the polygon
-		xi <- x[rep(i, 5), ]
-		ai <- a[i]
-		bi <- b[i]
-		#	signs for a and b, clock wise
-		sa <- c(-1,+1,+1,-1,-1)
-		sb <- c(+1,+1,-1,-1,+1)
-		#	
-		xi[] <- xi + c((ai * sa), (bi * sb))
-		
-		sp::Polygons(list(sp::Polygon(xi)), ids[i])
-	} )
-	
-	d <- data.frame(plot = ids, row.names = ids, stringsAsFactors = FALSE)
-	r <- sp::SpatialPolygonsDataFrame(sp::SpatialPolygons(r), data = d)
-	return(r)
-}
-
-
-#setReplaceMethod("proj4string",
-#	signature(obj = "Vegsoup", value = "character"),
-#	function (obj, value) {
-#		value <- CRS(value)
-#		proj4string(obj@sp.points) <- value
-#		obj
-#	}
-#)
-
+#	class CRS (sp) or anything else accepted by sf::st_crs
 setReplaceMethod("proj4string",
-	signature(obj = "Vegsoup", value = "CRS"),
+	signature(obj = "Vegsoup", value = "ANY"),
 	function (obj, value) {
-		proj4string(obj@sp.points) <- value
-		proj4string(obj@sp.polygons) <- value
-		obj
+		obj@sites <- .joinSites(sites(obj), .setCRS(.geometry(obj), value))
+		return(obj)
 	}
 )
 
 setMethod("spTransform",
-	signature(x = "Vegsoup", "CRS"),
+	signature(x = "Vegsoup", CRSobj = "ANY"),
 	function (x, CRSobj, ...) {
-		.needs("sf") # used by package sp
-		x@sp.points <- spTransform(x@sp.points, CRSobj, ...)
-		x@sp.polygons <- spTransform(x@sp.polygons, CRSobj, ...)
+		pt <- st_transform(.geometry(x), .crs(CRSobj), ...)
+		x@sites <- .joinSites(sites(x), pt)
 		return(x)
 	}
 )
 
-#	get spatial points
+#	get spatial points as defined in package sp
 setGeneric("SpatialPointsVegsoup",
 	function (obj)
 		standardGeneric("SpatialPointsVegsoup")
@@ -218,62 +283,30 @@ setGeneric("SpatialPointsVegsoup",
 setMethod("SpatialPointsVegsoup",
 	signature(obj = "Vegsoup"),
 	function (obj) {
-		obj@sp.points
+		xy <- coordinates(obj)
+		d <- data.frame(plot = rownames(xy), row.names = rownames(xy),
+			stringsAsFactors = FALSE)
+		sp::SpatialPointsDataFrame(xy, d,
+			proj4string = as(st_crs(.geometry(obj)), "CRS"))
 	}
 )
-#if (!isGeneric("SpatialPoints<-")) {
-#setGeneric("SpatialPointsVegsoup<-",
-#	function (obj, value)
-#		standardGeneric("SpatialPointsVegsoup<-")
-#)
-#}
-#setReplaceMethod("SpatialPointsVegsoup",
-#	signature(obj = "Vegsoup", value = "SpatialPointsDataFrame"),
-#	function (obj, value) {
-#		#	to do: needs checking of plot names
-#		obj@sp.points <- value
-#		return(obj)
-#	}
-#)
 
-#	get spatial polygons
-#if (!isGeneric("SpatialPolygons")) {
-setGeneric("SpatialPolygonsVegsoup",
-	function (obj)
-		standardGeneric("SpatialPolygonsVegsoup")
-)
-#}
-setMethod("SpatialPolygonsVegsoup",
-	signature(obj = "Vegsoup"),
-	function (obj) obj@sp.polygons
-)
-
-#if (!isGeneric("SpatialPolygons"))
-#setGeneric("SpatialPolygonsVegsoup<-",
-#	function (obj, value)
-#		standardGeneric("SpatialPolygonsVegsoup<-")
-#)
-
-#setReplaceMethod("SpatialPolygonsVegsoup",
-#	signature(obj = "Vegsoup", value = "SpatialPolygonsDataFrame"),
-#	function (obj, value) {
-#		#	to do: needs checking of plot names
-#		obj@sp.polygons <- value
-#		return(obj)
-#	}
-#)
+#	defunct
+SpatialPolygonsVegsoup <- function (obj) {
+	.Defunct(msg = "SpatialPolygonsVegsoup is defunct, objects do not store polygons any more")
+}
 
 #	dispatch on Spatial*
 setAs(from = "Vegsoup", to = "SpatialPoints",
 	def = function (from) {
-		as(from@sp.points, "SpatialPoints")
+		as(SpatialPointsVegsoup(from), "SpatialPoints")
 	}
 )
 
 #	?dispatch on Spat*
 setAs(from = "Vegsoup", to = "SpatVector",
 	def = function (from) {
-		vect(from@sp.points)
+		vect(from)
 	}
 )	
 
@@ -358,7 +391,7 @@ setAs(from = "SpatVector", to = "SpatialPolygonsDataFrame",
 
 setAs(from = "Vegsoup", to = "SpatialPointsDataFrame",
 	def = function (from) {
-		from@sp.points
+		SpatialPointsVegsoup(from)
 	}
 )
 
@@ -369,7 +402,7 @@ points.Vegsoup <- function (x, y = NULL, ...) {
 setMethod("vect",
 	signature(x = "Vegsoup"),
 	function(x, ...) {
-	terra::vect(x@sp.points)
+	terra::vect(as.sf(x)[, "plot"])
 	}
 )
 
@@ -377,17 +410,8 @@ setMethod("project",
 	signature(x = "Vegsoup"),
 	function(x, y, partial = FALSE, ...) {
 
-	# points
-	pt <- vegsoup::vect(x@sp.points)
-	pt <- terra::project(pt, y, ...)
-	x@sp.points <- methods::as(pt, "SpatialPointsDataFrame")
-
-	# polygons
-	pg <- vegsoup::vect(x@sp.polygons)
-	pg <- terra::project(pg, y, ...)
-	x@sp.polygons <- methods::as(pg, "SpatialPolygonsDataFrame")
-
-	return(x)
+	if (inherits(y, c("SpatRaster", "SpatVector"))) y <- terra::crs(y)
+	spTransform(x, y)
 	}
 )
 

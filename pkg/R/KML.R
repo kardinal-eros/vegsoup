@@ -42,7 +42,7 @@
 		"<img title=\"Klick for Gallery\" src=\"", thumbnail.url, "\"", " width=\"400\" >",
 		"</a>", sep = "")
 	
-	x <- coordinates(x@sp.points[x@sp.points$plot == plot,])
+	x <- coordinates(x)[as.character(plot), ]
 
 	point <- c(
 		"<styleUrl>#downArrowIcon</styleUrl>",

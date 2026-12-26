@@ -299,7 +299,7 @@ setAs("Vegsoup", "list",
 	def = function(from) {
 		list(
 			species = as.matrix(from, typeof = "character", mode = "Q"),
-			sites = from@sites,
+			sites = sites(from),
 			taxonomy = from@taxonomy
 		)
 	}

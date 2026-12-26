@@ -61,14 +61,6 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	  \code{integer},
 	  a vector of a-priori group assignments.
 	}
-	\item{\code{sp.points}:}{
-	  Object of class \code{\linkS4class{SpatialPointsDataFrame}}
-	  defined in package \pkg{sp}. See also \code{\link{SpatialPoints}}
-	}
-	\item{\code{sp.polygons}:}{
-	  Object of class \code{\linkS4class{SpatialPolygonsDataFrame}}.
-	  See also \code{\link{SpatialPolygons}}.
-	}
   }
 }
 
@@ -272,14 +264,15 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	  \code{Vegsoup*} object. Not implemented yet! See
 	  \code{\linkS4class{SpeciesTaxonomy}}
 	}
-	Methods to access or replace the \code{'Spatial*'} slots are:
+	Methods to access the locations of plots are:
 	\item{SpatialPointsVegsoup}{
 	  \code{signature(obj = "Vegsoup")}:
 	  returns object of class \code{\linkS4class{SpatialPointsDataFrame}}.
 	}
-	\item{SpatialPolygonsVegsoup}{
-	  \code{signature(obj = "Vegsoup")}:
-	  returns object of class \code{\linkS4class{SpatialPolygonsDataFrame}}.
+	\item{as.sf}{
+	  \code{signature(x = "Vegsoup")}:
+	  returns sites data with geometry, an object of class \code{"sf"}.
+	  See \code{\link{as.sf}}.
 	}
 	\item{apriori}{
 	  \code{signature(obj = "Vegsoup")}:
@@ -402,7 +395,7 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	\item{coordinates}{
 	  \code{signature(obj = "Vegsoup")}:
 	  returns the a \code{"matrix"} of coordinates.
-	  See \code{\link[sp:coordinates]{coordinates}}.
+	  See \code{\link{coordinates}}.
 	}
 	\item{elevation}{
 	  \code{signature(obj = "Vegsoup")}:

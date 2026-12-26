@@ -138,11 +138,10 @@ stackCoordinates(dsn, layer, schema, round = TRUE, verbose = TRUE, ...)
   3D the function reads the third (z) dimension of the data source. If
   \code{verbose} the function will print what is returned by
   \code{\link[terra]{vect}}. Irrespective of the geometry type the function
-  will use the \code{\link[sp:coordinates]{coordinates}} method in package
-  \pkg{sp} to obtain a pair of geographic coordinates for each plot.
+  will use \code{\link[terra]{crds}} in package \pkg{terra} to obtain a pair of geographic coordinates for each plot.
   In case of irregular polygons the centroid so obtained must not be accurate.
   If the coordinate reference system is not equivalent to
-  \code{CRS("EPSG:4326")} it will be transformed.
+  EPSG:4326 it will be transformed.
 }
 \value{
 \code{stackSpecies} returns an object of class \code{\linkS4class{Species}}
@@ -180,15 +179,14 @@ Y <- stackSites(dune.env, schema = "rownames")
 Y2 <- data.frame(x = rnorm(20), y = rnorm(20),
                   plot = unique(X$plot))
 
-# promote to class 'SpatialPointsDataFrame'
-coordinates(Y2) <- ~x+y
-proj4string(Y2) <- CRS("EPSG:4326") # WGS84
+# promote to class 'SpatVector'
+Y2 <- terra::vect(Y2, geom = c("x", "y"), crs = "EPSG:4326") # WGS84
 
 # for demonstartion save to ESRI Shapefile
 require(terra)
 dsn <- tempfile()
 layer <- "foo"
-writeVector(as(Y2, "SpatVector"), dsn, layer, filetype = "ESRI Shapefile")
+writeVector(Y2, dsn, layer, filetype = "ESRI Shapefile")
 
 # read this file and promote to class 'Sites'
 Y2 <- stackCoordinates(dsn, layer, schema = "plot")

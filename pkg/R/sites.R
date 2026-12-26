@@ -6,7 +6,10 @@ setGeneric("sites",
 #}
 setMethod("sites",
 	signature(obj = "Vegsoup"),
-	function (obj) obj@sites
+	function (obj) {
+		.geometry(obj) # raises an error for old objects
+		st_drop_geometry(obj@sites)
+	}
 )
 #if (!isGeneric("sites<-")) {
 setGeneric("sites<-",
@@ -25,7 +28,23 @@ setReplaceMethod("sites",
 			stop("non matching rownames not allowed")
 		}
 		obj <- obj[sel, ]
-		obj@sites <- value
+		#	keep the geometry
+		obj@sites <- .joinSites(value, .geometry(obj))
+		return(obj)
+	}
+)
+
+#	replace also the geometry
+setReplaceMethod("sites",
+	signature(obj = "Vegsoup", value = "sf"),
+	function (obj, value) {
+		pt <- st_geometry(value)
+		.checkPoints(pt)
+		value <- st_drop_geometry(value)
+		#	added by as.sf()
+		if (identical(as.character(value$plot), rownames(value))) value$plot <- NULL
+		sites(obj) <- value
+		obj@sites <- .joinSites(value, .setCRS(pt, st_crs(pt)))
 		return(obj)
 	}
 )

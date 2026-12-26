@@ -11,15 +11,9 @@ setMethod("quicklook",
 	signature(x = "Vegsoup"),
 	function (x) {
 		.needs("googleVis")
-		pt <- SpatialPointsVegsoup(x)
-		if (nrow(pt) > 1) {
-			df <- data.frame(LatLong = apply(coordinates(pt)[, c(2,1)], 1,
-				function (x) paste(x, collapse = ":")),
-			Tip = pt$plot)
-		} else {
-			df <- data.frame(LatLong = paste(coordinates(pt)[, c(2,1)], collapse = ":"),
-			Tip = pt$plot)
-		}
+		xy <- coordinates(x)
+		df <- data.frame(LatLong = paste(xy[, 2], xy[, 1], sep = ":"),
+			Tip = rownames(xy))
 		m <- googleVis::gvisMap(df, "LatLong" , "Tip")
 		plot(m)
 		return(invisible(m))

@@ -17,7 +17,7 @@
 		}
 	}
 	
-	points(SpatialPointsVegsoup(x))
+	points(coordinates(x))
 	
 	if (any(names(cl) == "col")) {
 		#stopifnot()

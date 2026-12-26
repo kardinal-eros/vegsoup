@@ -73,9 +73,6 @@ setMethod("[",
 		x@layers <- layers(x)[layers(x) %in% unique(X$layer)]
 		if (length(x@group) != 0) x@group <- x@group[names(x@group) %in% i]
 
-		x@sp.points <- x@sp.points[match(i, x@sp.points$plot), ]
-		x@sp.polygons <- x@sp.polygons[match(i, x@sp.polygons$plot), ]
-
 		return(x)
 	}
 )
@@ -133,7 +130,7 @@ setMethod("$", "Vegsoup",
 		if (!("sites" %in% slotNames(x))) {
 			stop("no $ method for object without slot sites")
 		}
-		return(x@sites[[name]])
+		return(sites(x)[[name]])
 		#do.call("$", list = (sites(x), name))
 	}
 )
@@ -143,7 +140,9 @@ setReplaceMethod("$",
 	function (x, name, value) {
 		if (!("sites" %in% slotNames(x)))
 			stop("no $<- method for object without attributes")
- 			x@sites[[name]] <- value
+ 		r <- sites(x)
+		r[[name]] <- value
+		x@sites <- .joinSites(r, .geometry(x))
 		return(x)
 	}
 )

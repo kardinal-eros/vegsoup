@@ -10,7 +10,6 @@
 \alias{coordinates<-}
 \alias{coordinates<-,Vegsoup-method}
 \alias{coordinates<-,Vegsoup,ANY-method}
-\alias{coordinates<-,Vegsoup,CRS-method}
 
 \alias{bbox}
 \alias{bbox,Vegsoup-method}
@@ -23,10 +22,11 @@
 
 \alias{proj4string<-}
 \alias{proj4string<-,Vegsoup-method}
-\alias{proj4string<-,Vegsoup,CRS-method}
+\alias{proj4string<-,Vegsoup,ANY-method}
 
 \alias{spTransform}
 \alias{spTransform,Vegsoup-method}
+\alias{spTransform,Vegsoup,ANY-method}
 
 \alias{project}
 \alias{project,Vegsoup-method}
@@ -35,12 +35,15 @@
 \alias{SpatialPointsVegsoup,Vegsoup-method}
 
 \alias{SpatialPolygonsVegsoup}
-\alias{SpatialPolygonsVegsoup,Vegsoup-method}
+
+\alias{as.sf}
+\alias{as.sf,Vegsoup-method}
 
 \alias{over}
 \alias{over,Vegsoup-method}
 \alias{over,Vegsoup,SpatialPolygonsDataFrame-method}
 \alias{over,Vegsoup,SpatVector-method}
+\alias{over,Vegsoup,sf-method}
 
 \alias{vect}
 \alias{vect,Vegsoup-method}
@@ -48,7 +51,8 @@
 \title{ Spatial Methods for \code{Vegsoup*} Objects } 
 
 \description{
-Spatial methods as defined in package \pkg{sp}.
+Spatial methods for the locations of plots. These are stored as the geometry of
+slot \code{sites}, which is an object of class \code{"sf"} (package \pkg{sf}).
 }
 
 \usage{
@@ -56,23 +60,25 @@ Spatial methods as defined in package \pkg{sp}.
 
 \S4method{coordinates}{Sites}(obj)
 
+\S4method{as.sf}{Vegsoup}(x, ...)
+
 \S4method{coordinates}{Vegsoup}(obj) <- value
 
 \S4method{bbox}{Vegsoup}(obj)
 
-\S4method{bbox}{Vegsoup}(x)
+\S4method{ext}{Vegsoup}(x)
 
 \S4method{proj4string}{Vegsoup}(obj)
 
 \S4method{proj4string}{Vegsoup}(obj) <- value
 
-\S4method{spTransform}{Vegsoup}(obj, CRS)
+\S4method{spTransform}{Vegsoup}(x, CRSobj, ...)
 
 \S4method{project}{Vegsoup}(x, y, partial = FALSE, ...)
 
 \S4method{SpatialPointsVegsoup}{Vegsoup}(obj)
 
-\S4method{SpatialPolygonsVegsoup}{Vegsoup}(obj)
+SpatialPolygonsVegsoup(obj)
 
 \S4method{vect}{Vegsoup}(x, ...)
 
@@ -84,36 +90,38 @@ Spatial methods as defined in package \pkg{sp}.
 	\verb{Vegsoup} object.
   }
   \item{ y }{
-	\code{SpatialPolygonsDataFrame} or \code{SpatVector} object.
-  For \code{project} target CRS as character (PROJ string / WKT as accepted by
-  \code{terra::project}).
+	For \code{over} polygons of class \code{"sf"}, \code{SpatVector} or
+	\code{SpatialPolygonsDataFrame}. For \code{project} the same as \code{CRSobj},
+	or a \code{SpatRaster} or \code{SpatVector} object to take the coordinate
+	reference system from.
   }
 
   \item{ value }{
-	For \code{coordinates} spatial coordinates; either a \code{"matrix"},
-	\code{"list"}, or \code{"data.frame"} with numeric data. See
-	\code{\link[sp:coordinates]{coordinates}}.
+	For \code{coordinates} a formula that gives two or three numeric variables of
+	\code{sites(obj)}, e.g. \code{~X+Y}. These variables are removed from sites
+	and the coordinate reference system is unset.
 
-	For \code{proj4string} a \code{\linkS4class{CRS}} object, containing a
-	valid \emph{Proj.4} string.
+	For \code{proj4string} the same as \code{CRSobj}.
   }
-  \item{ CRS }{
-	An object of class \code{"CRS"}. See \code{\linkS4class{CRS}}.
+  \item{ CRSobj }{
+	A coordinate reference system: a character such as \code{"EPSG:4326"}, a
+	numeric EPSG code, or an object of class \code{"crs"} (see
+	\code{\link[sf]{st_crs}}) or \code{"CRS"} (see \code{\link[sp]{CRS}}).
   }
   \item{ \dots }{
 	Additional arguments, not used.
   }
   \item{ returnList, fn }{
-	See \code{\link{over}} in \pkg{sp}.
+	Not used.
   }
   \item{ partial }{
-  Not used. See \code{\link[terra]{project}} in the \pkg{terra} package.
+  Not used.
   }
 }
 
 \details{
-All methods operate on the spatial slots of an object:
-\code{SpatialPointsVegsoup} and \code{SpatialPolygonsVegsoup}.
+The geometry always is in the same order as sites data and species. Function
+\code{\link{sites}} returns sites data without geometry.
 
 \itemize{
   \item
@@ -125,8 +133,15 @@ All methods operate on the spatial slots of an object:
   otherwise simulated coordinates in the unit square
   (\code{runif(length(unique(obj$plot)), min = 0, max = 1)}) are returned.
   A warning is raised if coordinates are present, but incomplete or invalid.
+  Columns of the matrix are named longitude and latitude if coordinates are
+  decimal degrees, otherwise x and y (and z).
   Western longitudes and southern latitudes are either given with a minus sign
   or with the letters W and S.
+
+  \item
+  \code{as.sf} returns sites data and geometry as an object of class \code{"sf"}.
+  Column \code{plot} is added in front, because row names get lost in many file
+  formats. The same is achieved with \code{as(x, "sf")}.
 
   \item
   \code{bbox} retrieves the spatial extent (extremes) from \code{coordinates(obj)}.
@@ -136,22 +151,26 @@ All methods operate on the spatial slots of an object:
 
   \item
   \code{proj4string} retrieves or sets the projection attributes (coordinate
-  reference system). See \code{\link[sp:proj4string]{proj4string}} and
-  \code{\linkS4class{CRS}} for details.
+  reference system) as a \emph{PROJ} string. The replacement method does not
+  transform coordinates.
 
   \item
   \code{spTransform} provides transformation between datum(s) and conversion between
   projections (also known as projection and/or re-projection).
 
-  \item \code{project} reprojects both slots (\code{sp.points},
-  \code{sp.polygons}) via \code{terra::project}. Results are converted back to \code{sp}
-  objects and stored in the slots.
+  \item \code{project} does the same as \code{spTransform}.
   
   \item
-  \code{vect} returns the coordinates as SpatVector.
+  \code{vect} returns the coordinates as SpatVector, \code{SpatialPointsVegsoup}
+  as \code{SpatialPointsDataFrame} (package \pkg{sp}).
 
   \item
-  \code{over} provides an overlay method for spatial polygons.
+  \code{over} adds the attributes of polygons to sites. The first polygon is
+  taken if there are more at the location of a plot.
+
+  \item
+  \code{SpatialPolygonsVegsoup} is defunct. Objects do not store polygons of
+  plots since version 0.3-0.
 }
 }
 
@@ -162,7 +181,7 @@ An object depending on the input class.
 \author{ Roland Kaiser }
 
 \seealso{
-\code{\link{Spatial}},\code{\link{extract}},\code{\link[terra]{vect}},
+\code{\link{sites}}, \code{\link{updateVegsoup}}, \code{\link{extract}},\code{\link[terra]{vect}},
 \code{\link[terra]{project}}, \code{\link[terra]{extract}}
 }
 
@@ -176,14 +195,15 @@ x <- barmstein
 proj4string(x)
 
 # transform to WGS 84 / Pseudo Mercator
-if (requireNamespace("sf")) {
-  xt <- spTransform(x, CRS("EPSG:3857"))
-}
+xt <- spTransform(x, "EPSG:3857")
 
 # plain matrix of coordinates
 coordinates(x)
 
-# bounding box, as defined in package 'sp'
+# sites data with geometry as class 'sf'
+as.sf(x)
+
+# bounding box
 bbox(x)
 
 # extent, the same as above but returned as class 'SpatExtent'
@@ -200,11 +220,8 @@ sites(x)
 coordinates(x) <- ~X+Y
 coordinates(x)
 
-# get slot 'sp.points' as sp class
+# the same as class 'SpatialPointsDataFrame' (package 'sp')
 class(SpatialPointsVegsoup(x))
-
-# get slot 'sp.polygons' as sp class
-class(SpatialPolygonsVegsoup(x))
 }
 \keyword{ methods }
 

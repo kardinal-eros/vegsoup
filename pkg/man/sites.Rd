@@ -9,6 +9,7 @@
 \alias{sites<-}
 \alias{sites<-,Vegsoup-method}
 \alias{sites<-,Vegsoup,data.frame-method}
+\alias{sites<-,Vegsoup,sf-method}
 
 \title{ Methods for the Sites Slot of \code{Vegsoup*} Objects }
 
@@ -25,7 +26,7 @@ Accessor and replacement methods acting on \emph{slot 'sites'}.
 	A \code{Vegsoup*} object.
   }
   \item{ value }{
-	An object of class \code{"data.frame"}.
+	An object of class \code{"data.frame"} or \code{"sf"}.
   }
 
 }
@@ -33,6 +34,12 @@ Accessor and replacement methods acting on \emph{slot 'sites'}.
   The value object in the replacement function needs to have rownames matching
   \code{rownames(obj)}. The order is respected and leads to reordering of the
   object to which the value object is assigned.
+
+  Slot \code{sites} is of class \code{"sf"} (package \pkg{sf}) and also holds the
+  locations of plots. \code{sites(obj)} drops the geometry, use
+  \code{\link{as.sf}} to keep it. The geometry remains unchanged if a
+  \code{"data.frame"} is assigned and is replaced if value is of class
+  \code{"sf"}, which must have a point for each plot.
 }
 \value{
   For \code{sites(obj)} a data.frame,
@@ -40,7 +47,7 @@ Accessor and replacement methods acting on \emph{slot 'sites'}.
 }
 \author{ Roland Kaiser }
 \seealso{
-\code{\linkS4class{Vegsoup}}
+\code{\linkS4class{Vegsoup}}, \code{\link{as.sf}}, \code{\link{coordinates}}
 }
 \examples{
 require(vegsoup)
