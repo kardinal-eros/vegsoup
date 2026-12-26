@@ -66,7 +66,7 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
     For all these method the \code{character} dispatch is invoked
     (cp. \code{signature(obj = "character")} in the methods section for the
     respective method). If files for species and or sites
-    carry the file suffix \emph{wide} seperated with a blank,
+    carry the file suffix \emph{wide} separated with a blank,
     functions \code{\link{stackSpecies}} and \code{\link{stackSites}} are called.
   }
   \item{ coverscale }{

@@ -14,7 +14,7 @@
 \description{
 \code{ellipsoidhull} computes the \emph{ellipsoid hull} or \emph{spanning ellipsoid} such that all given points lie just inside or on the boundary of the ellipsoid and adds it to a map.
 
-\code{quicklook} opens a browser window and plots pushpins of plot coordiantes on top of \sQuote{Google Maps}.
+\code{quicklook} opens a browser window and plots pushpins of plot coordinates on top of \sQuote{Google Maps}.
 }
 
 \usage{

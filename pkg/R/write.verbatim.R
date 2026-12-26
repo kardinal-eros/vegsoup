@@ -53,7 +53,7 @@
 	}
 	
 	if (table.nr) {
-		rownames(obj) <- sprintf(paste0("%0", nchar(nrow(obj)), "d"), 1:nrow(obj))
+		rownames(obj) <- sprintf(paste0("%0", nchar(nrow(obj)), "d"), seq_len(nrow(obj)))
 	}
 	
 	singleton <- nrow(obj) == 1
@@ -108,7 +108,7 @@
 		m <- vector("list", length(labels))
 		names(m) <- labels
 		
-		for (i in 1:length(labels)) {
+		for (i in seq_along(labels)) {
 			width.i <- max(sapply(.trim(y[ i, ]), nchar), na.rm = TRUE)
 			#	remove blacks!
 			tmp.i <- format(.trim(y[i,]),
@@ -116,7 +116,7 @@
 			m.j <- matrix(" ",
 				nrow = width.i + ifelse(add.lines, 1, 0),
 				ncol = length(tmp.i))
-			for (j in 1:width.i) {
+			for (j in seq_len(width.i)) {
 				m.j[j,] <- sapply(tmp.i, function (x) substring(x, j, j))
 			}
 			m[[i]] <- cbind(rep(labels[i], width.i + ifelse(add.lines, 1, 0)), m.j)
@@ -139,7 +139,7 @@
 		z <- matrix(" ",
 			nrow = width, ifelse(add.lines, 1, 0),
 			ncol = length(tmp))
-		for (i in 1:width) {
+		for (i in seq_len(width)) {
 			xx <- substring(tmp, i, i)
 			if (any(xx == "")) xx[xx == ""] <-  " "
 			z[i,] <- xx				
@@ -158,8 +158,8 @@
 		if (isTRUE(rule)) {
 			#	rule.ind
 			newcol <- rule.col + (ncol(res) - nrow(obj)) # left most colums
-			res <- res[, sort(c(1:ncol(res), newcol))]
-			res[, newcol + 1:getK(obj)] <- "|"	
+			res <- res[, sort(c(seq_len(ncol(res)), newcol))]
+			res[, newcol + seq_len(getK(obj))] <- "|"	
 		}
 		
 		#	paste columns to lines

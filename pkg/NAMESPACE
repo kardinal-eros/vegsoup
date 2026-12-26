@@ -1,7 +1,3 @@
-# import(coenoflex) is missing from CRAN
-# importFrom("isopam", isopam) is missing from CRAN
-# importFrom("multitable", data.list) is missing from CRAN
-
 #	imports from base packages
 
 import(methods)
@@ -109,6 +105,7 @@ export(
 	"combine",
 	"decode",
 	"coverscale", # also in exportMethods
+	"is.occurence", # deprecated
 	"identical"   # also in exportMethods
 )
 
@@ -168,7 +165,7 @@ exportMethods(
 	"isamic",
 	"is.continuous",
 	"is.ordinal",
-	"is.occurence",
+	"is.occurrence",
 	"Latex",
 	"layers",
 	"layernumber",

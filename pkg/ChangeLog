@@ -31,6 +31,14 @@ subsetting species with NA raises an error
 as.array always returns three dimensions, also if there is only one layer
 stable works if the random number generator has not been used before
 reverseGeocode gives up after five attempts
+validity methods return messages and are called when objects of class Species, Sites and Taxonomy are created
+missing values in columns plot, abbr, layer and cov of class Species raise an error
+write.verbatim accepts objects of class VegsoupPartitionFidelity
+write.verbatim aligns lines for taxa with a times sign
+removed dependency on stringr, moved geonames, googleVis and ggmap to Suggests
+compspec does not attach package labdsv any more
+plot methods restore graphical parameters
+renamed is.occurence to is.occurrence, the old name is deprecated
 
 --- 2025-11-19, version 0.2-11
 

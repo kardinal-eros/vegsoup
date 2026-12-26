@@ -1,6 +1,6 @@
 setAs(from = "Vegsoup", to = "data.frame",
 	def = function (from) {
-		i <- rep(1:nrow(from), rle(species(from)$plot)$lengths)
+		i <- rep(seq_len(nrow(from)), rle(species(from)$plot)$lengths)
 	
 		res <- data.frame(
 			species(species(from)), #! use slot data

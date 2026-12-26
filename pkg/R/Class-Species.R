@@ -24,7 +24,7 @@ setMethod("initialize",
 		if (missing(data)) return(.Object)
 		
 		#	for safety and to get rid of factors
-		#	improve speed, efficency
+		#	improve speed, efficiency
 		#	as.matrix has effect if abbr is numeric
 		data <- as.data.frame(as.matrix(data), stringsAsFactors = FALSE)
 		names(data)[1:4] <- c("plot", "abbr", "layer", "cov")

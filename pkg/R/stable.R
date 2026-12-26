@@ -28,10 +28,10 @@
 	# results vector to store random lamda values
 	rl <- 0
 		
-	for (i in 1:nitr) {
+	for (i in seq_len(nitr)) {
 		setTxtProgressBar(pb, i)
 		#	subsets created by the without-replacement bootstrap
-		xi <- x[ unique(sort(sample(c(1:nrow(x)), replace = TRUE))), ]
+		xi <- x[ unique(sort(sample(seq_len(nrow(x)), replace = TRUE))), ]
 		#	equivalent
 		#	xi <- vegsoup::sample(x, replace = TRUE) # default of size = nrow(x)
 		#	classification of bootstrap sample 
@@ -42,7 +42,7 @@
 		#	calculate lamda (cp. confusion.R)
 		l[ i ] <- .lambda(table(s, os))
 		#	random values for lambda for size of subset
-		for (j in 1:nitr.lambda) {
+		for (j in seq_len(nitr.lambda)) {
 			rl <- rl + .lambda(table(
 				factor(sample(1:k, length(s), replace = TRUE), levels = 1:k),
 				factor(sample(1:k, length(s), replace = TRUE), levels = 1:k)))

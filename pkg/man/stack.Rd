@@ -175,7 +175,7 @@ Y <- stackSites(x, verbose = TRUE) # default schema = "plot"
 # the same using schema = "rownames"
 Y <- stackSites(dune.env, schema = "rownames")
 
-## create a file of dummy coordiantes in a common format for spatial data
+## create a file of dummy coordinates in a common format for spatial data
 # some random points
 Y2 <- data.frame(x = rnorm(20), y = rnorm(20),
                   plot = unique(X$plot))

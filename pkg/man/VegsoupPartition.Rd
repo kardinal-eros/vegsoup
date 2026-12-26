@@ -31,7 +31,7 @@ VegsoupPartition(obj, k, method = c("ward", "flexible", "pam", "kmeans",
     clustering method. See \sQuote{Details}.
   }
   \item{ clustering }{
-    external vector of cluster partitons, or column to be selected from
+    external vector of cluster partitions, or column to be selected from
     \code{obj}. See \code{\link{names}}.
   }
   \item{ polish }{

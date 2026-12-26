@@ -116,7 +116,7 @@ stackSpecies <- function (x, file, sep = ";", dec = ",", schema = c("abbr", "lay
 				if (is.double(test) & dim(table(test)) > 2) {
 					convert <- TRUE
 					if (verbose) {
-						cat("\n... cover seems to be continous: ")
+						cat("\n... cover seems to be continuous: ")
 						cat("\n	Tukey's five number summary:", fivenum(test), "\n")
 					}
 				}

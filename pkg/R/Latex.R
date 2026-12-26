@@ -49,7 +49,7 @@
 		#	i = 1
 		i.table <- data.frame(variable = sites[,which(str.cols)[i]], part)
 		j.res <- c()
-		for (j in 1:getK(obj)) {
+		for (j in seq_len(getK(obj))) {
 			j.tmp <- table(i.table[i.table$part == j,]$variable)
 			j.tmp <- sort(j.tmp[j.tmp > 0], decreasing = TRUE)
 			j.res <- c(j.res, paste(names(j.tmp), j.tmp, sep = ":", collapse = ", "))
@@ -72,7 +72,7 @@
 	)
 	
 	tex <- res <- data.frame(
-		partiton = part.plot,
+		partition = part.plot,
 		num.cols.agg, str.cols.agg,
 		stringsAsFactors = FALSE)
 		
@@ -137,7 +137,7 @@
 			stat.min = round(0.483709 + nc * -0.003272 + N * -0.000489 + sp * 0.000384 + sqrt (nc) * -0.01475, 2) 
 		}
 	}
-	#	drop coordiantes
+	#	drop coordinates
 	drp <- c(
 		grep("longitude", sites.columns), # already dropped in Vegsoup.R
 		grep("latitude", sites.columns),  # already dropped in Vegsoup.R
@@ -181,7 +181,7 @@
 	stat.idx <- apply(stat, 1, which.max)
 	frq.ord <- stat.idx
 	
-	for (i in 1:length(frq.ord)) {
+	for (i in seq_along(frq.ord)) {
 		frq.ord[i] <- cs[i, stat.idx[i]]
 	}
 	
@@ -221,7 +221,7 @@
 	dig2 <- dig1[rownames(diag)]
 	typ <- list ()
 	
-	for (i in 1:nc) {
+	for (i in seq_len(nc)) {
 		if (length(names(dig2)[dig2 == i]) > 0) {
 			typ[[i]] <- c(names(dig2)[dig2 == i])
 		} else {
@@ -281,7 +281,7 @@
 	
 	if (mode == 1) {
 		
-		#	add blank lines and pointer to seperate diagnostic species
+		#	add blank lines and pointer to separate diagnostic species
 		#	test if any group has no typical species
 		#	test for partitions without typical species
 		untyp <- unlist(typ) == "Nothing particularly typical"
@@ -289,8 +289,8 @@
 		tex.others <- tex[-match(unlist(typ)[!untyp], rownames(tex)), ]
 	
 		#	block of typical species
-		tex.typical.seperated <- c()
-		for (i in c(1:nc)) {
+		tex.typical.separated <- c()
+		for (i in seq_len(nc)) {
 			#[!typ == "Nothing particularly typical"]
 			#	i = 6
 			sel <- match(typ[[i]], rownames(tex.typical))
@@ -309,28 +309,28 @@
 					paste("\\textbf{Nothing particularly typical for ", i, "}",sep = "")
 				tmp[1:2, 2:ncol(tmp)] <- ""
 			}
-		tex.typical.seperated <- rbind(tex.typical.seperated, tmp)
+		tex.typical.separated <- rbind(tex.typical.separated, tmp)
 		}
 	
 		#	block of remaining species, not typical for a particular cluster
-		tex.others.seperated <- tex.others[1,]
-		rownames(tex.others.seperated) <- "others"
-		tex.others.seperated[1, 1] <- "\\textbf{not particular typical}"
-		tex.others.seperated[1, 2:ncol(tex.others.seperated)] <- ""
+		tex.others.separated <- tex.others[1,]
+		rownames(tex.others.separated) <- "others"
+		tex.others.separated[1, 1] <- "\\textbf{not particular typical}"
+		tex.others.separated[1, 2:ncol(tex.others.separated)] <- ""
 	
-		empty.line <- tex.others.seperated[0,]
+		empty.line <- tex.others.separated[0,]
 		empty.line[1, ] <- ""
 		rownames(empty.line) <- "0"
 	
-		tex.others.seperated <- rbind(empty.line, tex.others.seperated, tex.others)
+		tex.others.separated <- rbind(empty.line, tex.others.separated, tex.others)
 	
-		tex <- rbind(tex.typical.seperated, tex.others.seperated)
+		tex <- rbind(tex.typical.separated, tex.others.separated)
 	
 		#	column widths and column names
 		p.col <- paste("p{", col.width, "}", sep = "")
 		col.just <- c(paste("p{", taxa.width, "}", sep = ""), "p{10mm}",
 			rep(p.col, getK(obj)))
-		col.names <- c("Taxon", "Layer", 1:getK(obj))
+		col.names <- c("Taxon", "Layer", seq_len(getK(obj)))
 	
 		if (length(layers(obj)) < 2) {
 			tex <- tex[, -2]
@@ -392,7 +392,7 @@
 			footer$taxon <- txn$taxon
 			tmp <- c()
 	
-			for (i in 1:nc) {
+			for (i in seq_len(nc)) {
 				tmp.i <- data.frame(footer[, i], footer$taxon)
 				if (sum(tmp.i[,1]) > 0) {
 					tmp.i <- paste("\\textbf{", i, "}: ",
@@ -495,9 +495,9 @@
 		#	identical(rownames(fn), names(sprd))
 		
 		tex <- footer.sites <- footer.species <- vector("list", length = getK(obj))
-		names(tex) <- names(footer.sites) <- names(footer.species) <- 1:getK(obj)
+		names(tex) <- names(footer.sites) <- names(footer.species) <- seq_len(getK(obj))
 		
-		for (i in 1:getK(obj)) {
+		for (i in seq_len(getK(obj))) {
 			#	i = 1
 			sel <- which(cs[, i] > 0)
 			
@@ -649,7 +649,7 @@
 			writeLines("%start", con)
 		close(con)	
 	
-		for (i in 1:getK(obj)) {
+		for (i in seq_len(getK(obj))) {
 			Hmisc::latex(as.matrix(tex.out[[i]]),
 				file = file,
 				append = TRUE,
@@ -744,7 +744,7 @@
 	res <- vector("list", length = getK(obj))
 	files <- c()
 	
-	for (i in 1:getK(obj)) {
+	for (i in seq_len(getK(obj))) {
 		#	obj = prt; i = 2
 		i.part <- obj[partitioning(obj) == i, ]
 		i.part <- seriation(i.part, ...)

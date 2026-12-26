@@ -23,7 +23,7 @@
 	#	country
 	r1 <- r[, grep("country", names(r))]
 	
-	#	first addministrative levels should always be present
+	#	first administrative levels should always be present
 	r21 <- unlist(r[, grep("administrative_area_level_1", names(r))])
 	r22 <- paste(unlist(r[, grep("administrative_area_level_2", names(r))]), "(district)")
 	r23 <- unlist(r[, grep("administrative_area_level_3", names(r))])

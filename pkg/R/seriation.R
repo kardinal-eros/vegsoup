@@ -88,7 +88,7 @@ setMethod("seriation",
 setMethod("seriation",
 	signature(obj = "VegsoupPartition"),
 	function (obj, method, mode, ...) {
-		res <- sapply(1:getK(obj), function (x) partition(obj, x))
+		res <- sapply(seq_len(getK(obj)), function (x) partition(obj, x))
 		res <- sapply(res, function (x) seriation(as(x, "Vegsoup"), ...))		
 		res <- obj[ unlist(sapply(res, rownames)), ]
 		

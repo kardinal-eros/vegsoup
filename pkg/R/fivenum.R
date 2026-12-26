@@ -23,14 +23,14 @@ setMethod("Fivenum",
 		res <- array(0, dim = c(dim(tmp)[2], dim(tmp)[1], 5),
 			dimnames = list(names(tmp), part,
 			c("min", "lower", "median", "upper", "max")))
-		for (i in 1:5) {
-			for (j in 1:nrow(res)) {
+		for (i in seq_len(5)) {
+			for (j in seq_len(nrow(res))) {
 				#	j = 1; i = 1
 				res[j, , i] <- sapply(tmp[, j], function (x) x[i])
 			}
 		}
 		if (recode) {
-			for (i in 1:dim(res)[3]) {
+			for (i in seq_len(dim(res)[3])) {
 				tmp <- res[, , i]
 				mode(tmp) <- "numeric"
 				vals <- as.character(cut(tmp,

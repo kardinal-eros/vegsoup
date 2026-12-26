@@ -30,7 +30,7 @@ setMethod("initialize",
 		#	bring columns into order		
 		if (dim(data)[2] > 2) {
  			sel.abbr.taxon <- match(c("abbr", "taxon"), names(data))
-			sel <- 1:length(names(data))
+			sel <- seq_along(data)
 			data <- data[c(sel[sel.abbr.taxon], sel[-sel.abbr.taxon])]
 		} else {
 			names(data)[1:2] <- c("abbr", "taxon")

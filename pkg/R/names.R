@@ -1,18 +1,18 @@
 ## S4 generic
 if (!isGeneric("rownames")) {
-  setGeneric("rownames",
-    function(x, do.NULL = TRUE, prefix = "row", ...) standardGeneric("rownames"),
-    useAsDefault = function(x, do.NULL = TRUE, prefix = "row", ...) {
-      base::rownames(x, do.NULL = do.NULL, prefix = prefix)
-    }
-  )
+	setGeneric("rownames",
+		function(x, do.NULL = TRUE, prefix = "row", ...) standardGeneric("rownames"),
+		useAsDefault = function(x, do.NULL = TRUE, prefix = "row", ...) {
+			base::rownames(x, do.NULL = do.NULL, prefix = prefix)
+		}
+	)
 }
 
 ## S4 method
 setMethod("rownames", "Vegsoup",
-  function(x, do.NULL = TRUE, prefix = "row", ...) {
-    unique(species(x)$plot)
-  }
+	function(x, do.NULL = TRUE, prefix = "row", ...) {
+		unique(species(x)$plot)
+	}
 )
 	
 ".replace.rownames" <- function (x, value) {	
@@ -159,7 +159,7 @@ decode <- function (x, obj) {
 		if (inherits(x, "character") | inherits(x, "list")) {
 			if (inherits(x, "list")) x <- names(x)
 		} else {
-		stop("argument not of class, matrix, vector ort list")
+		stop("argument not of class, matrix, vector or list")
 		}
 	}	
 	
@@ -167,7 +167,7 @@ decode <- function (x, obj) {
 		a <- sapply(strsplit(x, "@", fixed = TRUE), "[[" , 1) # abbreviation
 		l <- sapply(strsplit(x, "@", fixed = TRUE), "[[" , 2) # layer
 	} else {
-		message("layer idientifier '@' not found, or unconsistent")
+		message("layer identifier '@' not found, or inconsistent")
 		a <- x
 		l <- rep(NA, length(a)) 
 	}

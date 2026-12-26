@@ -25,7 +25,7 @@ setMethod("murdoch",
 		dimnames(pval) <- list(colnames(x), 1:ks)
 		res.ls <- vector("list", length = ks)
 		names(res.ls) <- 1:ks
-		for (i in 1:ks) {
+		for (i in seq_len(ks)) {
 			res.ls[[i]] <- optpart::murdoch(as.logical(x),
 				part == i, minplt = minplt)
 			res[,i] <- res.ls[[i]]$murdoch

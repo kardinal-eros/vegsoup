@@ -54,7 +54,7 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 	
 	#	replace
 	if (length(replace) > 0) {
-		for (i in 1:length(replace)) {
+		for (i in seq_along(replace)) {
 			txt <- sapply(txt,
 				function (x) gsub(replace[ i ], " ", x, fixed = TRUE),
 				USE.NAMES = FALSE)
@@ -171,7 +171,7 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 		}
 	}
 	
-	#	check for spaces as seperators
+	#	check for spaces as separators
 	n.space <- apply(val, 2,
 		function (x) sum(sapply(x, function (y) y == " ")) )
 		
@@ -282,7 +282,7 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 			function (x) paste(x, collapse = "")), side = "right")
 		val <- h.m[, jj: ncol(h.m)]
 		
-		#	check for spaces as seperators
+		#	check for spaces as separators
 		#	hopefully less typos as in species matrix
 		n.space <- apply(val, 2, function (x) sum(sapply(x, function (y) y == " ")) )
 		
@@ -299,7 +299,7 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 		}
 		
 		#	header blocking variable
-		for (i in 1:length(par)) {
+		for (i in seq_along(par)) {
 			#	assume that the frist element is not empty
 			#	last will be assigend at i == 1 and recycled
 			if (par[i] == "") par[i] <- last else last <- par[i]
@@ -437,7 +437,7 @@ read.verbatim.append <- function (x, file, mode = c("plots", "species", "layers"
 		colnames(y) <- colnames(x)
 		rownames(y) <- rn
 	
-		for (i in 1:length(xx)) {
+		for (i in seq_along(xx)) {
 			#	i = 1
 			ii <- match(names(xx)[i], rownames(y))
 			stopifnot(length(ii) == 1)
@@ -454,7 +454,7 @@ read.verbatim.append <- function (x, file, mode = c("plots", "species", "layers"
 		tmp <- vector("list", length = length(xx))
 		names(tmp) <- type.convert(cn) # handle leading zeros as in read.verbatim!
 	
-		for (i in 1:length(xx)) {
+		for (i in seq_along(xx)) {
 			ll <- sapply(xx[[i]], nchar)
 			tmp[[i]] <- list(
 				.trim(substring(xx[[i]], 1, ll - 1)),
@@ -465,7 +465,7 @@ read.verbatim.append <- function (x, file, mode = c("plots", "species", "layers"
 		y <- matrix(".", nrow = length(rn), ncol = ncol(x))
 		colnames(y) <- colnames(x)
 		rownames(y) <- rn
-		for (i in 1:length(tmp)) {
+		for (i in seq_along(tmp)) {
 			#	i = 1
 			for (j in seq(along = tmp[[ i ]][[1]])) {
 				#	j = 1

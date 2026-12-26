@@ -127,7 +127,7 @@ for (i in seq(along = x)) {
 res <- matrix(0, max(k), length(tmp),
 	dimnames = list(c(1:max(k)), sapply(tmp, colnames)))
 
-for(i in 1:ncol(res)) {
+for(i in seq_len(ncol(res))) {
 res[,i] <- tmp[[i]]	
 }
 
@@ -182,7 +182,7 @@ for (i in seq(along = x)) {
 res <- matrix(0, max(k), length(tmp),
 	dimnames = list(c(1:max(k)), sapply(tmp, colnames)))
 
-for(i in 1:ncol(res)) {
+for(i in seq_len(ncol(res))) {
 res[,i] <- tmp[[i]]	
 }
 

@@ -1,11 +1,12 @@
 #	internal functions to remove blanks and to fill up strings with blanks
+#	width is measured in characters as read.verbatim does
 .trim <- function (x, side = c("both", "left", "right")) {
 	trimws(x, which = match.arg(side), whitespace = "[\\h\\v]")
 }
 
 .pad <- function (x, width, side = c("left", "right")) {
 	side <- match.arg(side)
-	fill <- strrep(" ", pmax(width - nchar(x, type = "width"), 0))
+	fill <- strrep(" ", pmax(width - nchar(x), 0))
 	r <- if (side == "left") paste0(fill, x) else paste0(x, fill)
 	r[is.na(x)] <- NA
 	return(r)
@@ -24,7 +25,7 @@
 		idvar = "plot", new.row.names = NULL)
 	#	order by plot and create sequential rownames!
 	res <- res[order(res$plot), ]
-	rownames(res) <- 1:nrow(res)
+	rownames(res) <- seq_len(nrow(res))
 	#	width of numbers
 	res$value <- .trim(res$value, side = "left")
 	res	
@@ -41,7 +42,7 @@
 	
 	best <- 0
 	ratios <- rep(0, numitr)
-	for (i in 1:numitr) {
+	for (i in seq_len(numitr)) {
 		if (verbose) cat(".")
 		tmp <- optpart::optpart(k, dist)
 		while (max(tmp$clustering) != k) {

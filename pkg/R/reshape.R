@@ -1,4 +1,4 @@
-#	reshape tables where layers are in seperate columns
+#	reshape tables where layers are in separate columns
 reshapeSpecies <- function (x, file, schema, sep = ";", dec = ",", verbose = FALSE) {
 
 if (missing(x) & missing(file)) {
@@ -36,7 +36,7 @@ layers <- data.frame(layers, index = match(layers, names(x)),
 	stringsAsFactors = FALSE)
 
 res <- c()
-for (i in 1:nrow(layers)) {
+for (i in seq_len(nrow(layers))) {
 	res <- rbind(res,
 	cbind(layers[i, 1], as.matrix(x[, c(plot.abbr, as.integer(layers[i, 2]))])))
 }
@@ -72,7 +72,7 @@ shapeSpecies <- function (obj) {
 	res$abbr <- unlist(sapply(rownames(obj), function (x) {
 		taxonomy(obj[rownames(obj) == x, ])$abbr}))
 	#	slow
-	for (i in 1:nrow(res)) {
+	for (i in seq_len(nrow(res))) {
 		tmp <- res[i, ]
 		sel <- tmp$plot == spc$plot & tmp$abbr == spc$abbr
    		res[i, match(spc[sel, 3], names(res))] <- spc[sel, 4]

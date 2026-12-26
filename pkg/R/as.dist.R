@@ -63,7 +63,7 @@ setMethod("nndist",
 		diag(d) <- 1
 		nn <- apply(d, 1, which.min)
 		diag(d) <- 0
-		res <- apply(cbind(nn, 1:ncol(d)), 1,
+		res <- apply(cbind(nn, seq_len(ncol(d))), 1,
 			function (x) d[x[1], x[2]])
 		attr(res, "neighbour") <- rownames(d)[nn]
 		

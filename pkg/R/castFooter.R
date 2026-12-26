@@ -46,8 +46,8 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 #		stop("argument species.first must of mode logical")
 #	}
 
-	#	seperate abundance value from species string
-	.seperateFirst <- function (x, y) {
+	#	separate abundance value from species string
+	.separateFirst <- function (x, y) {
 		m <- regexpr(y, x) # first schema match
 		v <- .trim(substring(x, 1, m)) # value
 		s <- .trim(substring(x, m + 1, nchar(x))) # species
@@ -56,7 +56,7 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 		return(r)	
 	}
 
-	.seperateLast <- function (x, y) {
+	.separateLast <- function (x, y) {
 		r <- matrix("", nrow = length(x), ncol = 2)
 		for (i in seq_along(x)) {
 			p <- max(gregexpr(y, x[ i ])[[ 1 ]]) # position of last schema match
@@ -68,7 +68,7 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 		return(r)	
 	}
 	
-	.seperate <- function (x, y) {
+	.separate <- function (x, y) {
 		r <- strsplit(x, y)
 		r <- sapply(r, .trim, simplify = FALSE)
 		return(r)
@@ -102,11 +102,11 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 				a <- rep(abundance, length(s))
 			} else {
 				if (abundance.first) {
-					sa <- sapply(pa, function (x) .seperateFirst(x, schema[ 3 ]))
+					sa <- sapply(pa, function (x) .separateFirst(x, schema[ 3 ]))
 					p <- unlist(sapply(sa, function (x) x[ ,2] ))
 					a <- unlist(sapply(sa, function (x) x[ ,1] ))		
 				} else {
-					sa <- sapply(pa, function (x) .seperateLast(x, schema[ 3 ]))
+					sa <- sapply(pa, function (x) .separateLast(x, schema[ 3 ]))
 					p <- unlist(sapply(sa, function (x) x[ ,2] ))
 					a <- unlist(sapply(sa, function (x) x[ ,1] ))		
 				}
@@ -118,11 +118,11 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 			pa <- .trim(sapply(xx, "[[", 2)) # plots (and abundances) or vice-versa
 			
 			if (abundance.first) {
-				pa <- sapply(pa, function (x) .seperate(x, schema[ 3 ]))
+				pa <- sapply(pa, function (x) .separate(x, schema[ 3 ]))
 				p <- sapply(pa, "tail", 1)
 				a <- sapply(pa, "head", 1)
 			} else {
-				pa <- sapply(pa, function (x) .seperate(x, schema[ 3 ]))
+				pa <- sapply(pa, function (x) .separate(x, schema[ 3 ]))
 				p <- sapply(pa, "head", 1)
 				a <- sapply(pa, "tail", 1)
 			}
@@ -156,9 +156,9 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 			a <- rep(abundance, length(s))
 		} else {
 			if (abundance.first) {	
-				sa <- sapply(sa, function (x) .seperateFirst(x, schema[ 3 ]))
+				sa <- sapply(sa, function (x) .separateFirst(x, schema[ 3 ]))
 			} else {
-				sa <- sapply(sa, function (x) .seperateLast(x, schema[ 3 ]))
+				sa <- sapply(sa, function (x) .separateLast(x, schema[ 3 ]))
 				s <- unlist(sapply(sa, function (x) x[ ,2] ))
 				a <- unlist(sapply(sa, function (x) x[ ,1] ))		
 			}

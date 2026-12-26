@@ -85,9 +85,9 @@ setGeneric("is.continuous", function (x)
 	standardGeneric("is.continuous"))
 #}
 
-#if (!isGeneric("is.occurence")) {
-setGeneric("is.occurence", function (x)
-	standardGeneric("is.occurence"))
+#if (!isGeneric("is.occurrence")) {
+setGeneric("is.occurrence", function (x)
+	standardGeneric("is.occurrence"))
 #}
 
 setMethod("is.ordinal",
@@ -104,7 +104,7 @@ setMethod("is.continuous",
 	}
 )
 
-setMethod("is.occurence",
+setMethod("is.occurrence",
 	signature(x = "Coverscale"),
 	function (x) {
   		x@name == "pa"
@@ -134,12 +134,18 @@ setMethod("is.ordinal",
 	}
 )
 
-setMethod("is.occurence",
+setMethod("is.occurrence",
 	signature(x = "Vegsoup"),
 	function (x) {
-  		is.occurence(coverscale(x))
+  		is.occurrence(coverscale(x))
 	}
 )
+
+#	misspelled name used in versions up to 0.2-11
+is.occurence <- function (x) {
+	.Deprecated("is.occurrence")
+	is.occurrence(x)
+}
 
 
 setMethod("coverscale",
@@ -155,7 +161,7 @@ setReplaceMethod("coverscale",
 	function (x, value) {
 
 		ss <- .identicalCoverscale(coverscale(x), value) # same, same
-		pa <- is.occurence(value)						 # presence/absence
+		pa <- is.occurrence(value)						 # presence/absence
 		bb <- coverscale(x)@name == "Braun-Blanquet" & value@name == "Braun-Blanquet 2"		
 		oo <- is.ordinal(x) & is.ordinal(value)
 		co <- is.continuous(x) & is.ordinal(value)

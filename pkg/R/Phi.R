@@ -20,8 +20,8 @@ setMethod("Phi",
 	cs <- S * N	# new cluster sizes
 	res <- cnst
 
-	for (i in 1:SP) {	# loop over species
-		for (j in 1:ncol(cnst)) {	# loop over partitions
+	for (i in seq_len(SP)) {	# loop over species
+		for (j in seq_len(ncol(cnst))) {	# loop over partitions
 			insd <- cnti[i, j]					# original n in cluster j
 			outs <- sum(cnti[i,-j])				# original n outside cluster j
 			oc <- cs * (insd / siz[j])				# new n in cluster j

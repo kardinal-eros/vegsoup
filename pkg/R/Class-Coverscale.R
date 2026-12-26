@@ -21,7 +21,7 @@ setClass("Coverscale",
 #	cover scale definitions
 #	validity method for negative entries in class Vegsoup!
 
-#	continous scales 
+#	continuous scales 
 .pa <- .percentage <- .counts <- .frequency <- .as.is <- list(
 	name = "percentage", codes = NULL, lims = NULL)
 .counts$name <- "counts"

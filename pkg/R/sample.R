@@ -53,14 +53,14 @@ setMethod("hcr",
 	
 	#	return mean, variance and sample indices for permuations
 	if (fast) {
-		s <- mclapply(1:nperm, function (x) {
+		s <- mclapply(seq_len(nperm), function (x) {
 				i <- sample(x = N, size = size, ...)
 				x <- as.vector(as.dist(X[i, i]))
 				return(list(mean(x), var(x), i))
 			}, ...)
 	}
 	else {
-		s <- lapply(1:nperm, function (x) {
+		s <- lapply(seq_len(nperm), function (x) {
 				i <- sample(x = N, size = size, ...)
 				x <- as.vector(as.dist(X[i, i]))
 				return(list(mean(x), var(x), i))
@@ -86,7 +86,7 @@ setMethod("hcr",
 		function (x, size, nperm = 1000, fast = FALSE, ...) {
 			k <- getK(x)
 			p <- partitioning(x)
-			r <- sapply(1:k, function (i) {
+			r <- sapply(seq_len(k), function (i) {
 				hcr(as(partition(x, i), "Vegsoup"), size = size, ...)
 			} )
 			r <- do.call("bind", r)

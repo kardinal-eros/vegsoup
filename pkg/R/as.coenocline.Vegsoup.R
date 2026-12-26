@@ -15,7 +15,7 @@ as.coenocline.Vegsoup <- function (obj) {
 	#	sites
 	if (inherits(attr(obj, "locations"), "matrix")) {
 		Y <- as.data.frame(attr(obj, "locations"))
-		names(Y) <- paste0("gradient", 1:ncol(Y))
+		names(Y) <- paste0("gradient", seq_len(ncol(Y)))
 	} else {
 		Y <- data.frame(gradient1 = attr(obj, "locations"))	
 	}
@@ -27,14 +27,14 @@ as.coenocline.Vegsoup <- function (obj) {
 	test <- colSums(X) == 0
 	if (any(test)) {
 		for (k in which(test)) {
-			X[sample(1:nrow(X), size = 1), k] <- 1
+			X[sample(seq_len(nrow(X)), size = 1), k] <- 1
 		}
 	}	
 	#	... and empty sites
 	test <- rowSums(X) == 0
 	if (any(test)) {
 		for (k in which(test)) {
-			X[k, sample(1:ncol(X), size = 1)] <- 1
+			X[k, sample(seq_len(ncol(X)), size = 1)] <- 1
 		}
 	}	
 	

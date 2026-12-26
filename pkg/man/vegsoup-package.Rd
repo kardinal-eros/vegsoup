@@ -269,7 +269,7 @@ defined.
     lists all occurrences of species in partitions
   }
   \item{ \code{\link{shared}} }{
-    matrix showing percentages of shared species between partitons
+    matrix showing percentages of shared species between partitions
   }
   \item{ \code{\link{typical}} }{
     identifies plots that typify partitions

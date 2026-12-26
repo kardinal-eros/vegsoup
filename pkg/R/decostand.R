@@ -49,12 +49,12 @@ setReplaceMethod("decostand",
 		if (is.null(decostand(x))) {
 			x@decostand <- new("decostand", method = value)
 				x <- VegsoupPartition(x, k = getK(x), method = x@partitioning.method)
-				message("recomputed partitoning")
+				message("recomputed partitioning")
 		} else {
 			if (value != decostand(x)) {
 				x@decostand <- new("decostand", method = value)
 				x <- VegsoupPartition(x, k = getK(x), method = x@partitioning.method)
-				message("recomputed partitoning")
+				message("recomputed partitioning")
 			}
 		}
 		return(x)
@@ -76,7 +76,7 @@ setReplaceMethod("decostand",
 			x@decostand <- new("decostand", method = NULL)
 			#	recompute
 			x <- VegsoupPartition(x, k = getK(x))
-			message("recomputed partitoning")
+			message("recomputed partitioning")
 		}
 		return(x)
 	}

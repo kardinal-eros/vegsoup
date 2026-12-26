@@ -36,7 +36,6 @@ Collate: AAA.R
 		 Vegsoup-Internal.R
 		 Vegsoup-Import.R
 		 Coverscale-Methods.R
-		 Coverscale-VegsoupMethods.R
 		 bind.R
 		 Species-methods.R
 		 Taxonomy-methods.R
@@ -51,7 +50,6 @@ Collate: AAA.R
 		 stack.coordinates.R
 		 read.verbatim.R
 		 castFooter.R
-		 verbatim.R
 		 read.XML.R
 		 SpeciesTaxonomy.R
 		 Vegsoup.R
@@ -62,10 +60,8 @@ Collate: AAA.R
 		 coenoflex.R
 		 names.R
 		 taxon.R
-		 species.R
 		 sites.R
 		 Sites-methods.R
-		 taxonomy.R
 		 grouping.R
 		 dim.R
 		 as.matrix.R
@@ -103,11 +99,9 @@ Collate: AAA.R
 		 reverseGeocode.R
 		 Vegsoup-SpatialMethods.R
 		 Vegsoup-TerraMethods.R
-		 Vegsoup-OutputMethods.R
 		 Vegsoup-VisualisationMethods.R
 		 VegsoupPartition.R
 		 VegsoupPartition-BaseMethods.R
-                 terra.R
                  reorder.R
                  isolate.R
 		 partition.R
@@ -128,12 +122,7 @@ Collate: AAA.R
 		 disdiam.R
 		 murdoch.R
 		 stable.R
-		 VegsoupPartition-FidelityMethods.R
-		 VegsoupPartition-ClassificationStabilityMethods.R
-		 VegsoupPartition-OutputMethods.R
-		 VegsoupPartition-OutputMethodsMore.R
 		 VegsoupPartition-VisualisationMethods.R
-		 VegsoupPartitionFidelity-BaseMethods.R
 		 OptimStride.R
 		 VegsoupOptimstride-BaseMethods.R
 		 VegsoupOptimstride-VisualisationMethods.R

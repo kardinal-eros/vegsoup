@@ -76,12 +76,12 @@ read.XML <- function (file) {
 			x11 <- xmlSApply(x1, function (x) xmlSApply(x, xmlValue)[1:2], simplify = FALSE)
 			x12 <- xmlSApply(x1, function (x) xmlSApply(x, xmlAttrs)[-c(1:2)])
 			
-			x1 <- sapply(1:length(x11), function (i) {
+			x1 <- sapply(seq_along(x11), function (i) {
 				r <- t(data.frame(x12[[i]]))
 				r <- Coverscale(name = as.character(x11[[i]][2]), codes = r[, 1], lims = r[, 2])			
 			})
 			#	assign turboveg coverscale codes as list names
-			names(x1) <- sapply(1:length(x1), function (x) x11[[x]][1])			
+			names(x1) <- sapply(seq_along(x1), function (x) x11[[x]][1])			
 		}
 		
 		#	country (Country_list)

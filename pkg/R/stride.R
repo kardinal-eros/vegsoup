@@ -30,7 +30,7 @@ if (verbose) {
 }
 
 cpu.time <- system.time({
-for (i in 1:stride) {
+for (i in seq_len(stride)) {
 	if (verbose) {
 		setTxtProgressBar(pb.stride, i)
 	}

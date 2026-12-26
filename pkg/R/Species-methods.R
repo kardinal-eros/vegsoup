@@ -287,7 +287,7 @@ setMethod("relevee",
 			message("return first plot in data set: ", rownames(obj)[i])
 		} else {
 			if (is.numeric(plot)) {
-				stopifnot(plot %in% 1:nrow(obj))
+				stopifnot(plot %in% seq_len(nrow(obj)))
 				i <- plot
 			}
 			if (inherits(plot, "character")) {
