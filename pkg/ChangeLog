@@ -19,6 +19,13 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-26, version 0.2-11
+
+negative coordinates and those with W or S are no longer replaced by random points or moved to the wrong hemisphere
+raise a warning if coordinates are present but can not be used
+polygons of plots have now the side lengths given by plsx and plsy, objects created earlier need to be rebuilt
+fixed sites<- method, sites data and species got out of order if rows of value were permuted
+
 --- 2025-11-19, version 0.2-11
 
 Removed rgal and raster entirely

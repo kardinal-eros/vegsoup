@@ -90,7 +90,9 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
   \item{ sp.polygons }{
     Object of class \code{\link{SpatialPolygonsDataFrame}}. If missing
     a random polygon pattern is generated based on \code{'sp.points'} equal to
-    the number of plots (samples).
+    the number of plots (samples). Variables \code{plsx} and \code{plsy} in the
+    sites data give the side lengths of plots in meters (east-west and
+    north-south, respectively), 10 m are used if any of these is missing.
   }
   \item{ stringsAsFactors }{
     Convert character strings in \code{y} to factors.

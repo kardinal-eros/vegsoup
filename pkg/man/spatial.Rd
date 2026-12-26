@@ -124,6 +124,9 @@ All methods operate on the spatial slots of an object:
   tries to get coordinates from named variables longitude and latitude,
   otherwise simulated coordinates in the unit square
   (\code{runif(length(unique(obj$plot)), min = 0, max = 1)}) are returned.
+  A warning is raised if coordinates are present, but incomplete or invalid.
+  Western longitudes and southern latitudes are either given with a minus sign
+  or with the letters W and S.
 
   \item
   \code{bbox} retrieves the spatial extent (extremes) from \code{coordinates(obj)}.

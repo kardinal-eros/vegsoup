@@ -19,8 +19,9 @@ setGeneric("sites<-",
 setReplaceMethod("sites",
 	signature(obj = "Vegsoup", value = "data.frame"),
 	function (obj, value) {
-		sel <- match(rownames(obj), rownames(value))
-		if (any(is.na(sel))) {
+		#	the order of value is respected, reorder object accordingly
+		sel <- match(rownames(value), rownames(obj))
+		if (any(is.na(sel)) | length(sel) != nrow(obj)) {
 			stop("non matching rownames not allowed")
 		}
 		obj <- obj[sel, ]
