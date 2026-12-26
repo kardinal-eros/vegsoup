@@ -5,8 +5,13 @@
 
 .stable <- function (x, nitr = 200, nitr.lambda = 10, seed = 1234, ...)	{
 	#	setting seed
-	old.seed <- .Random.seed
-	on.exit( { .Random.seed <<- old.seed } )
+	#	there is no seed if random numbers have not been used in the session
+	if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
+		old.seed <- get(".Random.seed", envir = globalenv(), inherits = FALSE)
+		on.exit(assign(".Random.seed", old.seed, envir = globalenv()))
+	} else {
+		on.exit(rm(".Random.seed", envir = globalenv()))
+	}
 	set.seed(seed)
 	
 	k <- getK(x)

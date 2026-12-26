@@ -9,8 +9,12 @@
 	
 	lnglat <- as.numeric(as.character(lnglat))
 	r <- ggmap::revgeocode(lnglat, output = c("more"))
-	#	run again if we fail for our attempt for some reason
+	#	run again if we fail for our attempt for some reason, but not forever
+	n <- 1
 	while (is.na(r$address)) {
+		if (n == 5) stop("no valid response from server after ", n, " attempts", call. = FALSE)
+		n <- n + 1
+		Sys.sleep(1)
 		message("bad response from server, try again!")
 		r <- ggmap::revgeocode(lnglat, output = c("more"))	
 	}

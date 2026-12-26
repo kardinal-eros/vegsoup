@@ -85,7 +85,9 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
     Object of class \code{\link{SpatialPointsDataFrame}}. If missing, it is tried
     to obtain coordinates from argument \code{'y'}, the sites data. If
     coordinate information can not be successfully extracted, a random point
-    pattern in the unit square is  generated.
+    pattern in the unit square is  generated. The object needs a column
+    \code{plot} with an entry for each plot in \code{x}. Its coordinate
+    reference system is retained, \code{proj4string} only applies if there is none.
   }
   \item{ sp.polygons }{
     Object of class \code{\link{SpatialPolygonsDataFrame}}. If missing
@@ -93,6 +95,7 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
     the number of plots (samples). Variables \code{plsx} and \code{plsy} in the
     sites data give the side lengths of plots in meters (east-west and
     north-south, respectively), 10 m are used if any of these is missing.
+    The same requirements as for \code{sp.points} apply.
   }
   \item{ stringsAsFactors }{
     Convert character strings in \code{y} to factors.

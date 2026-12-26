@@ -102,7 +102,7 @@ cap <- function (x, asVegsoup = FALSE) {
 		
 	#	reverse array, bring upper layer in front
 	#	hl > sl > tl 
-	a <- a[, , dim(a)[3]:1]
+	a <- a[, , dim(a)[3]:1, drop = FALSE]
 	#	we need the names
 	n <- dimnames(a)
 	

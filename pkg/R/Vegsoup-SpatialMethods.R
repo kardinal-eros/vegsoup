@@ -29,12 +29,12 @@ setReplaceMethod("coordinates",
 		} else if (dim(xy)[2] == 3) { 
 			jj <- c(as.character(as.list((as.list(value)[[2]])[2])[[1]])[2:3],
 				as.character(as.list(value)[[2]])[3])
-			j <- match(j, names(object))
+			j <- match(jj, names(object))
 		}
 		object@sp.points <- SpatialPointsDataFrame(
 			coords = xy, data = slot(slot(object, "sp.points"), "data"),
 			match.ID = FALSE)
-		sites(object) <- sites(object)[, -j]
+		sites(object) <- sites(object)[, -j, drop = FALSE]
 		return(object)
 	}
 )

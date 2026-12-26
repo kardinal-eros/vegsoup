@@ -18,7 +18,7 @@ setMethod("[",
 		else
 			if (is.null(j)) j <- !logical(ncol(x))
 			else
-			if (any(is.na(i)))
+			if (any(is.na(j)))
 				stop("NAs not allowed in indices", call. = FALSE)
 			if (is.logical(j))
 				stopifnot(length(j) == ncol(x))
