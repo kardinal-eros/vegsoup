@@ -172,15 +172,11 @@
 		}
 	}
 	#	drop coordinates
-	drp <- c(
-		grep("longitude", sites.columns), # already dropped in Vegsoup.R
-		grep("latitude", sites.columns),  # already dropped in Vegsoup.R
-		grep("precision", sites.columns)
-	)
+	drp <- grep("longitude|latitude|precision", sites.columns, value = TRUE)
 	#	drop all columns constant at zero
-	drp.zeros <- which(apply(sites(obj)[, sapply(sites(obj), is.numeric), drop = FALSE], 2, sum) == 0)
-	drp <- c(drp, drp.zeros)
-	sites.columns <- sites.columns[ -drp ]
+	drp.zeros <- sites(obj)[, sapply(sites(obj), is.numeric), drop = FALSE]
+	drp.zeros <- names(which(colSums(drp.zeros) == 0))
+	sites.columns <- setdiff(sites.columns, c(drp, drp.zeros))
 
 	#	intermediate results
 	ord <- .latexSpeciesOrder(obj, cs, p.max, stat.min)

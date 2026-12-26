@@ -37,18 +37,20 @@
 
 #	summary of sites variables
 .latexSummarySites <- function (tmp) {
-	num <- apply(tmp, 2, function (x) is.numeric(type.convert(x)))
+	#	columns can be of any class, numbers might be stored as character
+	tmp <- lapply(tmp, function (x) type.convert(as.character(x), as.is = TRUE))
+	num <- vapply(tmp, is.numeric, logical(1))
 
 	#	string varibales
-	tmp.str <- apply(tmp[, !num, drop = FALSE], 2, table)
-	tmp.str <- sapply(tmp.str, function (x) x[order(x, decreasing = TRUE)])
-	tmp.str <- sapply(tmp.str, function (x) paste(names(x), x, sep = ": ", collapse = "; "))
-	#tmp.str <- sapply(tmp.str, function (x) as.vector(x))
+	tmp.str <- lapply(tmp[!num], function (x) {
+		x <- table(as.character(x))
+		x <- x[order(x, decreasing = TRUE)]
+		paste(names(x), x, sep = ": ", collapse = "; ")
+	})
 
 	#	numerical variables
 	#	fivenum can be critical!
-	tmp.num <- sapply(as.data.frame(
-		apply(tmp[, num], 2, function (x) fivenum(x, na.rm = TRUE))), list)
+	tmp.num <- lapply(tmp[num], fivenum, na.rm = TRUE)
 	#	reduce constant varibales
 	sel <- sapply(tmp.num, function (x) length(unique(x))) <= 1
 	tmp.num[names(sel)[sel]] <- "."
@@ -59,10 +61,9 @@
 		paste(x, collapse = "/")
 		}, simplify = FALSE)
 	
-	tmp <- as.matrix(c(tmp.num, tmp.str))
-	
-	tmp <- data.frame(parameter = unlist(names(tmp[,1])),
-		values = unlist(tmp[,1]), stringsAsFactors = FALSE)
+	tmp <- c(tmp.num, tmp.str)
+	tmp <- data.frame(parameter = as.character(names(tmp)),
+		values = vapply(tmp, as.character, character(1)), stringsAsFactors = FALSE)
 	
 	#	& glyph that might be used in sites(obj)
 	sel <- which(apply(tmp, 2, function (x) (length(grep("&", x)) > 0)))
@@ -123,7 +124,7 @@
 	#	sites summary
 	sts <- sites(obj)
 	sts$part <- partitioning(obj)
-	sts <- sts[, c("part", sites.columns)]
+	sts <- sts[, c("part", sites.columns), drop = FALSE]
 
 	#	resort to match order of intermediate result table
 	fn <- fn[match(rownames(tex), rownames(fn)), , ]
@@ -155,7 +156,7 @@
 		footer.species[[i]] <- tmp
 		
 		#	sites summary footer
-		footer.sites[[i]] <- .latexSummarySites(sts[sts$part == i, -1])
+		footer.sites[[i]] <- .latexSummarySites(sts[sts$part == i, -1, drop = FALSE])
 	}
 	
 	#	check species characters
