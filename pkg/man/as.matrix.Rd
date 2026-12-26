@@ -114,7 +114,7 @@ The \code{as.array} method is useful when an object having more than one layer s
 Note, the order in which species appear in the column names is alphabetic and there is currently no implementation of the \code{'mode'} argument to simultaneously transpose the array!  
 
 Finally, the \code{indices} method returns the locations (row and column pointers) and values of nonzero entries in a matrix.  
-Those indices can be used to construct a \code{\link{sparseMatrix}}. Coercion method \code{as(x, "sparseMatrix")} helps in doing so.  
+Those indices can be used to construct a \code{\link[Matrix:sparseMatrix]{sparseMatrix}}. Coercion method \code{as(x, "sparseMatrix")} helps in doing so.  
 
 Summary of the meaning of arguments \code{mode} and \code{typeof} for all methods.
 

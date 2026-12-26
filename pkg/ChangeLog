@@ -32,6 +32,7 @@ bind transforms coordinates to the reference system of the first object if they 
 order of coordinates and sites can not differ any more, KML for partitions interchanged plots wf66 and wf67 of data set windsfeld
 package sp is not attached any more, use library(sp) if a script needs it, function CRS is still available
 Latex with mode = 2 accepts sites data with character columns and drops the columns that are zero, not others
+objects returned by read.verbatim are printed as data frame, the print method was not registered
 
 --- 2026-12-26, version 0.2-12
 

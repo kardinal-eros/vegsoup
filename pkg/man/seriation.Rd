@@ -36,7 +36,7 @@ The method rearranges the species matrix according to ordination coordinates, cl
   }
 }
 \details{
-For objects of class \verb{Vegsoup} the default method \code{"dca"} uses function \code{\link{decorana}} in \pkg{vegan} with default settings. Method \code{"hclust"} uses \code{\link{hclust}} with argument \code{method = "ward"}, \code{"ward"} calls \code{\link{agnes}} with argument \code{method = "ward"} and \code{"flexible"} invokes \code{agnes} with arguments \code{method = "flexible"} and \code{par.method = c(0.625, 0.625, 1 - 2 * 0.625, 0)}. Finally, method \code{"packed"} simply performs ordering by row and col sums.
+For objects of class \verb{Vegsoup} the default method \code{"dca"} uses function \code{\link[vegan:decorana]{decorana}} in \pkg{vegan} with default settings. Method \code{"hclust"} uses \code{\link{hclust}} with argument \code{method = "ward"}, \code{"ward"} calls \code{\link[cluster:agnes]{agnes}} with argument \code{method = "ward"} and \code{"flexible"} invokes \code{agnes} with arguments \code{method = "flexible"} and \code{par.method = c(0.625, 0.625, 1 - 2 * 0.625, 0)}. Finally, method \code{"packed"} simply performs ordering by row and col sums.
 
 The method defined for class \code{"VegsoupPartition"} equals separate calls to subsets defined by \code{partitioning(obj)}, same as a call to objects of class \verb{Vegsoup}, followed by final combination of all subsets into a single object. Note that this orders plots within each group based on the defined method, but the order of species is determined by order they appear in single subsets. So the order of species might not be satisfactory.
 
@@ -52,10 +52,10 @@ Missing!
 Roland Kaiser
 }
 \note{
-Currently there are only very limited ways to pass down arguments to functions and. Only presence/absence data is used in. Arguments to method \code{"dca"} (\code{\link{decorana}}, \code{"iweigh"}, \code{ira}, etc. ) can be specified using the "\dots" argument.
+Currently there are only very limited ways to pass down arguments to functions and. Only presence/absence data is used in. Arguments to method \code{"dca"} (\code{\link[vegan:decorana]{decorana}}, \code{"iweigh"}, \code{ira}, etc. ) can be specified using the "\dots" argument.
 }
 \seealso{
-\code{\link{vegemite}} in package \pkg{vegan} for the ancestor of all vegetation table functions,
+\code{\link[vegan:vegemite]{vegemite}} in package \pkg{vegan} for the ancestor of all vegetation table functions,
 \code{\link[labdsv:ordcomm]{ordcomm}} for an interactive implementation in package \pkg{labdsv},
 and \code{\link{VegsoupPartition}} for creating a partitions.
 }

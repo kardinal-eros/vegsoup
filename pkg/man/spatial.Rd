@@ -149,7 +149,7 @@ The geometry always is in the same order as sites data and species. Function
   \code{bbox} retrieves the spatial extent (extremes) from \code{coordinates(obj)}.
 
   \item
-  \code{ext} returns the same but as class \code{\linkS4class{SpatExtent}}.
+  \code{ext} returns the same but as class \code{\link[terra:SpatExtent-class]{SpatExtent}}.
 
   \item
   \code{proj4string} retrieves or sets the projection attributes (coordinate

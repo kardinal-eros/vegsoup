@@ -25,7 +25,7 @@
 }
 \author{ Roland Kaiser }
 \seealso{
-  \code{\link{nestedtemp}} in \pkg{vegan} for nestedness indices.
+  \code{\link[vegan:nestedtemp]{nestedtemp}} in \pkg{vegan} for nestedness indices.
 }
 \examples{
 require(vegsoup)

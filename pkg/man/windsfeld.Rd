@@ -37,7 +37,7 @@ Fischer, M., Oswald, K., and Adler, W. (2008). Exkursionsflora für Österreich,
 
 Türk, R. and Hafellner, J. (2010). Nachtrag zur bibliographie der Flechten in Österreich. In Ehrendorfer, F., editor, Biosystematics and Ecology Series, volume 27. Austrian Academy of Sciences Press.
 
-Köckinger H., Schröck C., Krisai, R. and Zechmeister H.G. (2012). Checklist of Austrian Bryophytes \href{http://131.130.59.133/projekte/moose/}{available here}
+Köckinger H., Schröck C., Krisai, R. and Zechmeister H.G. (2012). Checklist of Austrian Bryophytes \href{https://moose.univie.ac.at/}{available here}
 }
 
 \seealso{

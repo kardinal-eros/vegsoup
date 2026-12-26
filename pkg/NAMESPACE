@@ -275,6 +275,7 @@ S3method(as.vector, Vegsoup)
 S3method(points, Vegsoup)
 S3method(as.data.frame, Vegsoup)
 S3method(as.data.frame, Sites)
+S3method(print, VegsoupVerbatim)
 
 #S3method(as.mefa, Vegsoup)
 

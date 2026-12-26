@@ -267,7 +267,7 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	Methods to access the locations of plots are:
 	\item{SpatialPointsVegsoup}{
 	  \code{signature(obj = "Vegsoup")}:
-	  returns object of class \code{\linkS4class{SpatialPointsDataFrame}}.
+	  returns object of class \code{\link[sp:SpatialPointsDataFrame-class]{SpatialPointsDataFrame}}.
 	}
 	\item{as.sf}{
 	  \code{signature(x = "Vegsoup")}:
