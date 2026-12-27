@@ -18,6 +18,11 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-27, version 0.3-9
+
+new method tdv, differential value of species and total differential value of a partition according to Monteiro-Henriques (2025)
+new method opttdv, optimises a partition by its total differential value
+
 --- 2026-12-27, version 0.3-8
 
 new method differential, differential taxa according to Tsiripidis et al. (2009)

@@ -494,6 +494,9 @@ optimized using the below set of methods.
   \item{ \code{\link{optindval}} }{
     modify partitioning as to optimize Dufrene and Legendre's indicator value
   }
+  \item{ \code{\link{opttdv}} }{
+    modify partitioning as to optimize the total differential value
+  }
  }
 
 }
