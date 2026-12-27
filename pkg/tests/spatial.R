@@ -192,3 +192,36 @@ stopifnot(all.equal(coordinates(xy)[rownames(barmstein), ],
 xy <- stackCoordinates(file, layer = "plots", schema = c("plot", "elevation"))
 stopifnot(all(as.numeric(variable(xy, "elevation")[rownames(barmstein)]) ==
 	barmstein$elevation))
+
+#	elevation(), without internet connection
+pt <- sf::st_sfc(sf::st_point(c(13.0044, 47.7125)), sf::st_point(c(13.00441, 47.7125)),
+	sf::st_point(c(-3, 40)), sf::st_point(c(13.45, 48.58)), crs = 4326)
+files <- character()
+read <- function (x) {
+	files <<- c(files, x)
+	if (grepl("/1440000/master/6059150.txt", x, fixed = TRUE)) {
+		c("1447630 1500", "1447640 1501.5", "1447650 1502")
+	}
+}
+r <- vegsoup:::.elevationAustria(pt, read)
+#	plots share a file, plots outside of Austria are not requested
+stopifnot(length(files) == 2, all(grepl("^https://raw.githubusercontent.com/maegger/14", files)))
+stopifnot(identical(r, c(1501.5, 1501.5, NA, NA)))
+#	coordinates are transformed
+stopifnot(identical(r, vegsoup:::.elevationAustria(sf::st_transform(pt, 31287), read)))
+
+if (requireNamespace("jsonlite", quietly = TRUE)) {
+	files <- character()
+	read <- function (x) {
+		files <<- c(files, x)
+		if (length(files) == 2) return(NULL) # server is not available
+		n <- length(strsplit(x, "%7C", fixed = TRUE)[[1]])
+		c("{\"status\": \"OK\", \"results\": [",
+			paste(c("{\"elevation\": null}", sprintf("{\"elevation\": %d.25}", 2:n)),
+				collapse = ","), "]}")
+	}
+	r <- vegsoup:::.elevationOpentopodata(rep(pt[1], 205), "eudem25m", read, wait = 0)
+	stopifnot(length(files) == 3)
+	stopifnot(grepl("/v1/eudem25m?locations=47.712500,13.004400%7C", files[1], fixed = TRUE))
+	stopifnot(identical(r, c(NA, 2:100 + 0.25, rep(NA, 100), NA, 2:5 + 0.25)))
+}

@@ -399,7 +399,7 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	}
 	\item{elevation}{
 	  \code{signature(obj = "Vegsoup")}:
-	  queries elevation for plot coordinates from the SRTM3 data set.
+	  queries elevation for plot coordinates from web services.
 	}
 	\item{quicklook}{
 	  \code{signature(obj = "Vegsoup")}:
