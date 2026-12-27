@@ -74,9 +74,18 @@ setReplaceMethod("decostand",
 	function (x, value) {
 		if (!is.null(decostand(x))) {	
 			x@decostand <- new("decostand", method = NULL)
-			#	recompute
-			x <- VegsoupPartition(x, k = getK(x))
-			message("recomputed partitioning")
+			m <- x@partitioning.method
+			#	recompute with the same method
+			if (m %in% c("ward", "flexible", "pam", "kmeans", "optpart",
+				"wards", "fanny", "FCM", "KM")) {
+				x <- VegsoupPartition(x, k = getK(x), method = m)
+				message("recomputed partitioning")
+			} else if (!m %in% c("", "external")) {
+				#	a single cluster and external partitions don't depend on
+				#	standardization, but user supplied functions are not stored
+				warning("partitioning was obtained by a function",
+					" and is not recomputed", call. = FALSE)
+			}
 		}
 		return(x)
 	}

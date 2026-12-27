@@ -179,3 +179,16 @@ stopifnot(identical(names(partitioning(y)), rownames(y)))
 
 #	rows must match
 stopifnot(inherits(try(sites(x) <- sites(x)[1:3, ], silent = TRUE), "try-error"))
+
+#	stackCoordinates() keeps plot names and elevation of a data source
+data(barmstein)
+file <- tempfile(fileext = ".gpkg")
+sf::st_write(as.sf(barmstein)[, c("plot", "elevation")], file, layer = "plots",
+	quiet = TRUE)
+xy <- stackCoordinates(file, layer = "plots", schema = "plot")
+stopifnot(setequal(xy$plot, rownames(barmstein)))
+stopifnot(all.equal(coordinates(xy)[rownames(barmstein), ],
+	coordinates(barmstein), tolerance = 1e-6))
+xy <- stackCoordinates(file, layer = "plots", schema = c("plot", "elevation"))
+stopifnot(all(as.numeric(variable(xy, "elevation")[rownames(barmstein)]) ==
+	barmstein$elevation))

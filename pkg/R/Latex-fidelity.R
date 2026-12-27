@@ -116,14 +116,18 @@
 	return(list(tex = tex, footer = footer, footer.species = footer.species))
 }
 
+#	times glyph in hybrid combinations
+.latexTimes <- function (x) {
+	#	MULTIPLICATION X
+	x <- gsub("\u2715", "$\\times$", x, fixed = TRUE)
+	#	MULTIPLICATION SIGN
+	gsub("\u00D7", "$\\times$", x, fixed = TRUE)
+}
+
 #	replace special characters
 #	taxon is always in first position in the table
 .latexEscapeTable <- function (tex) {
-	#	times glyph in hybrid combinations
-	#	MUTIPLICATION X
-	tex[, 1] <- gsub("\u2715", "$\\times$", tex[, 1], fixed = TRUE)
-	#	MUTIPLICATION SIGN
-	tex[, 1] <- gsub("\u00D7", "$\\times$", tex[, 1], fixed = TRUE)
+	tex[, 1] <- .latexTimes(tex[, 1])
 	tex[, 1] <- gsub("_", ".", tex[, 1], fixed = TRUE)
 	tex <- gsub("%", "\\%", tex, fixed = TRUE)
 	tex <- gsub("&", "\\&", tex, fixed = TRUE)
@@ -133,7 +137,7 @@
 }
 
 .latexEscapeFooter <- function (footer) {
-	footer <- gsub("\u00D7", "$\\times$", footer, fixed = TRUE)
+	footer <- .latexTimes(footer)
 	#	& gylph used in sites(obj)
 	footer <- gsub("&", "\\&", footer, fixed = TRUE)
 	

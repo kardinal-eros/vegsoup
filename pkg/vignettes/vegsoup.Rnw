@@ -9,56 +9,687 @@
 \usepackage{hyperref}
 
 %\VignetteIndexEntry{Introduction to the vegsoup package}
-
-\author{Roland Kaiser}
-\title{Classes and methods for phytosociology \\
-Version 0.1-7}
-
-\DeclareGraphicsExtensions{.png,.pdf,.jpg}
+%\VignetteEncoding{UTF-8}
 
 \begin{document}
 
-\SweaveOpts{png=TRUE}
-\SweaveOpts{resolution=100}
 \SweaveOpts{keep.source=TRUE}
+\setkeys{Gin}{width=0.8\textwidth}
 
 <<foo,include=FALSE,echo=FALSE>>=
-options(width = 60)
+options(width = 65)
 pD <- packageDescription("vegsoup")
 @
 
-\title{ Introduction to the 'vegsoup' package\\(version \Sexpr{pD$Version}) }
+\title{Introduction to the 'vegsoup' package\\Classes and methods for phytosociology\\(version \Sexpr{pD$Version})}
 
 \author{Roland Kaiser}
 \maketitle
 
-%\begin{abstract}
-%\end{abstract}
+\tableofcontents
 
-\section{Introduction}
+\section{Quick start}
+\label{sec:quick}
 
-Almost all data sets in vegetation ecology do not easily fit into a single data frame. The problem is at least three-fold. Additional to the (i) species component, there is often (ii) header or sites data, quite regular also (iii) a table encoding a taxonomic concept. Importantly, explicit spatial information is further wished to be readily available for data sets, this demands another additional component. Although manageable, manipulating such inherently multiple table relations can result in long and difficult to read workflows. The main burden arises by tightly linking several objects in terms of order and content (this is not always straight forward). The vegsoup package aids in this situation and provides a well defined class that is capable of storing such data sets. It is obvious to use S4 classes in this situation and the vegsoup package exploits all its's benefits.
-
-The vegsoup package offers base classes for all the core components outlined above. The locations of plots are stored along with the sites data as an object of class sf (package sf). Vegsoup objects do not only have facilities (slots) to store data components but may have additional options specified. For example, if the input data provides more information than presence or absence of a species in a sampling unit, e.g. ordinal abundance classes, a decryption of the original measurement scale is desirable in order to translate coverscale labels to numbers. In this respect the package defines a class Coverscale. Basal analysis parameters, such as the definition of an appropriate dissimilarity measure for the data at hand, are often wished to be held constant during analysis. All Vegsoup* objects carry such an attribute. Regarding the spatial content a coordinate reference system is mandatory for the plethora of spatial methods provided by other packages, therefore, it is stored along with the coordinates.
-
-The best way to introduce the functionalities of the package is a session with example code. We load the library as usual into our R environment.
+The \emph{vegsoup} package keeps species, sites, taxonomy and locations of vegetation plots together in a single object and provides methods to classify plots, to find diagnostic species, to typeset vegetation tables, and to work with spatial data. This section runs through a complete analysis, from a data set to a table of diagnostic species. All steps are explained in the sections that follow. The example data set \verb@windsfeld@ is a survey of wind exposed alpine vegetation on calcareous and siliceous bedrock.
 
 <<load, results=hide>>=
 library(vegsoup)
+data(windsfeld)
 @
 
-<<eval=FALSE>>=
-Vegsoup()
+Printing an object gives a summary of its content.
+
+<<quick-show>>=
+x <- windsfeld
+x
 @
 
-After installation you can invoke this PDF with
-<<eval=FALSE>>=
-vignette("vegsoup")
+Next, define how plots are to be compared, classify them, and calculate fidelity values for all species. The settings for standardization and dissimilarity are stored in the object, all later steps use them.
+
+<<quick-classify>>=
+decostand(x) <- "pa"    # presence/absence
+vegdist(x) <- "bray"    # on presence/absence: Sorensen
+prt <- VegsoupPartition(x, k = 4, method = "flexible")
+partitions(prt)         # number of plots in each cluster
+fid <- fidelity(prt, verbose = FALSE)
 @
 
+These are the five species with the highest fidelity to each of the clusters.
+
+<<quick-species>>=
+stat <- getStat(fid)
+for (i in 1:getK(fid)) {
+    top <- head(order(stat[, i], decreasing = TRUE), 5)
+    cat("cluster", i, "\n")
+    cat(paste0("  ", splitAbbr(fid)[top, "taxon"], "\n"), sep = "")
+}
+@
+
+Table \ref{tab:functions} lists the most important functions by task. Every function has a help page, for example \verb@?VegsoupPartition@, and \verb@?"vegsoup-package"@ gives a complete overview. This document is available with \verb@vignette("vegsoup")@.
+
+\begin{table}[htbp]
+\caption{The most important functions by task.}
+\label{tab:functions}
+\centering
+\small
+\begin{tabular}{p{0.27\textwidth}p{0.65\textwidth}}
+\hline
+Task & Functions \\
+\hline
+Import data & \raggedright \verb@stackSpecies@, \verb@stackSites@, \verb@stackCoordinates@, \verb@read.verbatim@, \verb@read.XML@ \tabularnewline
+Build an object & \raggedright \verb@SpeciesTaxonomy@, \verb@Vegsoup@, \verb@bind@ \tabularnewline
+Access content & \raggedright \verb@species@, \verb@sites@, \verb@taxonomy@, \verb@taxon@, \verb@names@, \verb@$@ \tabularnewline
+Extract and modify & \raggedright \verb@[@, \verb@layers@, \verb@coverscale@, \verb@compress@, \verb@relevee@ \tabularnewline
+Describe & \raggedright \verb@summary@, \verb@plot@, \verb@richness@, \verb@constancy@, \verb@abundant@ \tabularnewline
+Compare plots & \raggedright \verb@decostand@, \verb@vegdist@, \verb@as.matrix@, \verb@as.dist@, \verb@coldiss@ \tabularnewline
+Classify & \raggedright \verb@VegsoupPartition@, \verb@OptimStride@, \verb@partitioning@, \verb@partition@ \tabularnewline
+Judge and optimize & \raggedright \verb@silhouette@, \verb@partana@, \verb@typical@, \verb@optsil@, \verb@confusion@ \tabularnewline
+Diagnostic species & \raggedright \verb@fidelity@, \verb@getStat@, \verb@FisherTest@, \verb@Phi@, \verb@Indval@ \tabularnewline
+Typeset tables & \raggedright \verb@seriation@, \verb@write.verbatim@, \verb@Latex@, package \verb@synoptic@ \tabularnewline
+Spatial methods & \raggedright \verb@coordinates@, \verb@as.sf@, \verb@vect@, \verb@project@, \verb@extract@, \verb@over@, \verb@KML@ \tabularnewline
+\hline
+\end{tabular}
+\end{table}
+
+\section{Introduction}
+
+Almost all data sets in vegetation ecology do not easily fit into a single data frame. The problem is at least three-fold. Additional to the (i) species component, there is often (ii) header or sites data, quite regular also (iii) a table encoding a taxonomic concept. Importantly, explicit spatial information is further wished to be readily available for data sets, this demands another additional component. Although manageable, manipulating such inherently multiple table relations can result in long and difficult to read workflows. The main burden arises by tightly linking several objects in terms of order and content (this is not always straight forward). The vegsoup package aids in this situation and provides a well defined class that is capable of storing such data sets. It is obvious to use S4 classes in this situation and the vegsoup package exploits all its benefits.
+
+The vegsoup package offers base classes for all the core components outlined above. The locations of plots are stored along with the sites data as an object of class sf (package sf). Vegsoup objects do not only have facilities (slots) to store data components but may have additional options specified. For example, if the input data provides more information than presence or absence of a species in a sampling unit, e.g. ordinal abundance classes, a decryption of the original measurement scale is desirable in order to translate coverscale labels to numbers. In this respect the package defines a class Coverscale. Basic analysis parameters, such as the definition of an appropriate dissimilarity measure for the data at hand, are often wished to be held constant during analysis. All Vegsoup* objects carry such an attribute. Regarding the spatial content a coordinate reference system is mandatory for the plethora of spatial methods provided by other packages, therefore, it is stored along with the coordinates.
+
+\section{Building objects}
+
+\subsection{From data frames}
+\label{sec:build}
+
+Three tables are needed: species, sites and taxonomy. In most cases they come from spreadsheets with species as rows and plots as columns. Species are given by an abbreviation and a layer.
+
+<<build-tables>>=
+spc <- data.frame(
+    abbr = c("sesl.caer", "care.firm", "drya.octo",
+             "sali.retu", "tort.tort"),
+    layer = c("hl", "hl", "hl", "hl", "ml"),
+    p1 = c("2a", "3", "+", "1", "+"),
+    p2 = c("3", "", "2b", "+", ""),
+    p3 = c("1", "4", "", "", "r"))
+sts <- data.frame(
+    plot = c("p1", "p2", "p3"),
+    altitude = c(2010, 2050, 2105),
+    expo = c("N", "NW", "N"),
+    longitude = c(13.470, 13.480, 13.475),
+    latitude = c(47.220, 47.221, 47.219))
+txn <- data.frame(
+    abbr = c("care.firm", "drya.octo", "sali.retu",
+             "sesl.caer", "tort.tort"),
+    taxon = c("Carex firma", "Dryas octopetala", "Salix retusa",
+              "Sesleria caerulea", "Tortella tortuosa"))
+@
+
+Internally, species and sites data are held in \emph{long format}, with one row for each observation. Functions \verb@stackSpecies@ and \verb@stackSites@ perform the conversion. Both also read csv-files directly, see section \ref{sec:files}.
+
+<<build-stack>>=
+X <- stackSpecies(spc)
+Y <- stackSites(sts)
+Z <- taxonomy(txn)
+X
+@
+
+\verb@SpeciesTaxonomy@ checks that every abbreviation in the species data has an entry in the taxonomic reference list, and \verb@Vegsoup@ puts everything together.
+
+<<build-vegsoup>>=
+XZ <- SpeciesTaxonomy(X, Z)
+obj <- Vegsoup(XZ, Y, coverscale = "braun.blanquet")
+obj
+@
+
+Coordinates are taken from the variables \verb@longitude@ and \verb@latitude@ (decimal degrees, WGS 84). These names are mandatory. If they are missing, \emph{random} coordinates in the unit square are assigned, without a warning if neither variable is present. Check with \verb@coordinates(obj)@ before using spatial methods.
+
+\subsection{From files}
+\label{sec:files}
+
+In practice, the three tables are kept in files. To have an example at hand, we first write them to csv-files. By default, all functions expect a semicolon as separator and a comma as decimal sign, this is what \verb@write.csv2@ creates and what spreadsheet programs use in many European countries. For other formats use the arguments \verb@sep@ and \verb@dec@.
+
+<<files-write>>=
+dir <- tempfile("example")
+dir.create(dir)
+file.spc <- file.path(dir, "species.csv")
+file.sts <- file.path(dir, "sites wide.csv")
+file.txn <- file.path(dir, "taxonomy.csv")
+write.csv2(species(X)[, 1:4], file.spc, row.names = FALSE)
+write.csv2(sts, file.sts, row.names = FALSE)
+write.csv2(taxonomy(Z), file.txn, row.names = FALSE)
+readLines(file.spc, n = 4)
+readLines(file.sts, n = 2)
+@
+
+The species data is in long format here, with the columns \verb@plot@, \verb@abbr@, \verb@layer@ and \verb@cov@ in this order. This format is suited best for data entry, method \verb@species@ reads it. If the file has a column for each plot, use \verb@stackSpecies(file = ...)@ instead. The sites data has one row for each plot and is read with \verb@stackSites@.
+
+<<files-read>>=
+X <- species(file.spc, sep = ";", colClasses = "character")
+Y <- stackSites(file = file.sts)
+XZ <- SpeciesTaxonomy(X, file.y = file.txn)
+obj <- Vegsoup(XZ, Y, coverscale = "braun.blanquet")
+dim(obj)
+coordinates(obj)
+@
+
+If the locations of plots are stored in a separate file, for example a shapefile or a GeoPackage, \verb@stackCoordinates@ reads them. Argument \verb@schema@ names the column with the plot identifier. Coordinates are transformed to WGS 84 where necessary, and \verb@bind@ adds them to the sites data.
+
+<<files-spatial>>=
+file.gpkg <- file.path(dir, "plots.gpkg")
+sf::st_write(as.sf(obj)[, "plot"], file.gpkg, layer = "plots",
+             quiet = TRUE)
+xy <- stackCoordinates(file.gpkg, layer = "plots", schema = "plot")
+Y <- bind(stackSites(sts[, c("plot", "altitude", "expo")]), xy)
+obj <- Vegsoup(XZ, Y, coverscale = "braun.blanquet")
+coordinates(obj)
+@
+
+Finally, \verb@read.XML@ reads files exported from the Turboveg data base. Such a file already contains all components, including the reference list and the cover scale. Here the coordinates were recorded in two user defined fields. We assign them, and tell which coordinate reference system they use.
+
+<<files-turboveg>>=
+tv <- read.XML(system.file("extdata", "turboveg.xml",
+                           package = "vegsoup"))
+coordinates(tv) <- ~ e_coord + n_coord
+proj4string(tv) <- "EPSG:4326"
+tv
+@
+
+\subsection{From a published table}
+\label{sec:verbatim}
+
+A lot of vegetation data is available only as printed tables. \verb@read.verbatim@ reads a transcript of such a table. The files used here are supplied with the package. They cover table 4 in Erschbamer (1992), one of the data sets of the \emph{vegsoup-data} repository (section \ref{sec:data}). The header of the table yields the sites data and its body the species data.
+
+<<verbatim-read>>=
+path <- system.file("extdata", package = "vegsoup")
+tab <- read.verbatim(file.path(path, "Erschbamer1992Tab4.txt"),
+                     colnames = "Aufnahme Nr.")
+hdr <- header(tab)
+names(hdr) <- c("plot", "altitude", "aspect", "slope",
+                "cover", "pH", "block")
+hdr <- stackSites(hdr, schema = "plot")
+spc <- species(tab)
+@
+
+Rare species are often listed only in the footer of a table, along with the plots in which they were found. \verb@castFooter@ resolves such lists. The source gives no abundance for them, we assume \verb@"+"@.
+
+<<verbatim-footer>>=
+file <- file.path(path, "Erschbamer1992Tab4Tablefooter.txt")
+ftr <- castFooter(file, species.first = TRUE,
+                  abundance.first = NA, abundance = "+")
+ftr$plot <- sprintf("%03d", as.numeric(ftr$plot))
+spc <- bind(spc, ftr)
+@
+
+Locations and taxonomy come from two more files. The last step translates the codes of the cover scale to those of the extended Braun-Blanquet scale.
+
+<<verbatim-build>>=
+loc <- read.delim(
+    file.path(path, "Erschbamer1992Tab4Locations.txt"),
+    colClasses = "character")
+loc$nr <- sprintf("%03d", as.numeric(loc$nr))
+loc <- stackSites(loc, schema = "nr")
+txn <- taxonomy(read.delim(
+    file.path(path, "Erschbamer1992Taxonomy.txt"),
+    colClasses = "character"))
+spc$cov <- gsub("m", "2m", spc$cov)
+spc$cov <- gsub("a", "2a", spc$cov)
+spc$cov <- gsub("b", "2b", spc$cov)
+erschbamer <- Vegsoup(spc, bind(hdr, loc), txn, "braun.blanquet")
+erschbamer
+@
+
+The original table is divided into three blocks. We compare them with a numerical classification into three clusters.
+
+<<verbatim-compare>>=
+decostand(erschbamer) <- "pa"
+vegdist(erschbamer) <- "bray"
+cl <- partitioning(VegsoupPartition(erschbamer, 3, "wards"))
+table(cluster = cl, block = erschbamer$block)
+@
+
+Based on presence/absence, blocks 1 and 2 are recovered almost entirely, whereas the plots of block 3 are distributed over all clusters. In general, results depend strongly on standardization and dissimilarity.
+
+\subsection{From the vegsoup-data repository}
+\label{sec:data}
+
+The repository \url{https://github.com/kardinal-eros/vegsoup-data} contains more than 200 data sets that are ready to be used, both from literature and from own surveys. The files can be loaded without downloading them first. This code gives the finished object for the table used above. Please note the licence (CC BY-NC-SA 4.0) and the terms of use given in the repository.
+
+<<data-load, eval=FALSE>>=
+URL <- paste0("https://raw.githubusercontent.com/",
+              "kardinal-eros/vegsoup-data/master/",
+              "erschbamer1992/Erschbamer1992.rda")
+load(url(URL))
+Erschbamer1992
+@
+
+Each folder of the repository also has a script \verb@MakeVegsoup.R@ that documents how the object was built from the raw data. They are a good source of real world examples.
+
+\section{Working with objects}
+
+\subsection{Access and extraction}
+
+The accessor methods are named after the components. Variables in the sites data are available with the \verb@$@ operator, which also adds or replaces them.
+
+<<access>>=
+x <- windsfeld
+dim(x)                    # plots and species
+head(names(x))            # variables in the sites data
+head(taxon(x), 3)
+summary(x$altitude)
+@
+
+The maximum shows that 9999 was used as a code for missing values. We replace it before the variable is used any further.
+
+<<access-na>>=
+x$altitude[x$altitude == 9999] <- NA
+summary(x$altitude)
+@
+
+Objects are subsetted like a matrix, with plots as rows and species as columns. Sites data, taxonomy and coordinates are always kept consistent. Plots that have none of the selected species are dropped.
+
+<<extract>>=
+high <- x[which(x$altitude > 2200), ]
+dim(high)
+carex <- x[, grep("^care", colnames(x))]
+dim(carex)
+@
+
+\verb@relevee@ prints a single plot, and \verb@bind@ combines objects, even those with different coordinate reference systems.
+
+<<relevee>>=
+data(barmstein)
+rel <- relevee(barmstein, 1, format = TRUE)
+cat(rel[1:11], sep = "\n")
+dim(bind(barmstein, x))
+@
+
+\subsection{The species matrix, layers and cover scales}
+
+Many functions need a matrix. A species that occurs in more than one layer has several columns, the layer follows the \verb-@- sign. Cover codes are translated to numbers according to the cover scale of the object.
+
+<<matrix>>=
+as.matrix(barmstein, typeof = "character")[1:3, 1:4]
+as.matrix(barmstein, typeof = "numeric")[1:3, 1:4]
+coverscale(barmstein)
+@
+
+Calling \verb@Coverscale()@ lists all scales that are supplied with the package. Layers can be merged. By default, cover values are combined under the assumption that layers are independent of each other (Fischer 2015).
+
+<<layers>>=
+layers(x)
+layers(layers(x, collapse = c("hl", "ml", "wl", "wl", "wl")))
+@
+
+\subsection{Description of the data}
+
+The plot method gives an overview of a data set (figure \ref{fig:overview}).
+
+\begin{figure}[htbp]
+\centering
+<<overview, fig=TRUE, width=7, height=6>>=
+plot(x)
+@
+\caption{Overview of data set windsfeld.}
+\label{fig:overview}
+\end{figure}
+
+<<abundant>>=
+summary(richness(x, "sample"))    # species per plot
+# species with a constancy of at least 50 %, median cover
+abundant(x, threshold = 50)[, c("constancy", "labels", "taxon")]
+@
+
+\section{Dissimilarity and ordination}
+
+Standardization (\verb@decostand@) and dissimilarity (\verb@vegdist@) are properties of the object and accept the names known from package \emph{vegan}. They apply whenever a matrix or a dissimilarity matrix is requested, thus all analyses are based on the same definition.
+
+<<distance>>=
+decostand(x) <- "pa"
+vegdist(x) <- "bray"
+round(as.dist(x[1:4, ]), 2)
+@
+
+Functions of other packages work with the matrices returned by \verb@as.matrix@ and \verb@as.dist@. As an example we use non-metric multidimensional scaling in package \emph{vegan} and relate altitude to the ordination.
+
+<<nmds>>=
+set.seed(1)
+ord <- metaMDS(as.dist(x), trace = 0)
+ord$stress
+envfit(ord ~ altitude, data = sites(x), na.rm = TRUE)
+@
+
+\section{Classification}
+\label{sec:classification}
+
+\subsection{Partitions}
+
+\verb@VegsoupPartition@ divides the plots into \verb@k@ clusters. Available methods include hierarchical clustering (\verb@"ward"@, \verb@"wards"@, \verb@"flexible"@), partitioning (\verb@"pam"@, \verb@"kmeans"@, \verb@"KM"@, \verb@"optpart"@) and fuzzy clustering (\verb@"fanny"@, \verb@"FCM"@). Argument \verb@method@ also accepts a function, and with \verb@clustering@ an existing classification can be used.
+
+<<partition>>=
+prt <- VegsoupPartition(x, k = 4, method = "flexible")
+head(partitioning(prt))
+partitions(prt)
+dim(partition(prt, 2))    # the plots of cluster 2 only
+@
+
+The clusters can now be displayed in the ordination (figure \ref{fig:ordination}). Clusters 1 and 2 are found at lower altitudes than clusters 3 and 4.
+
+<<partition-altitude>>=
+round(tapply(prt$altitude, partitioning(prt), median, na.rm = TRUE))
+@
+
+\begin{figure}[htbp]
+\centering
+<<ordination, fig=TRUE, width=6, height=6>>=
+col <- c("#0072B2", "#D55E00", "#009E73", "#CC79A7")
+cl <- partitioning(prt)
+fig <- ordiplot(ord, display = "sites", type = "n")
+points(fig, "sites", pch = 14 + cl, col = col[cl])
+ordispider(ord, cl, col = col, label = TRUE)
+@
+\caption{Non-metric multidimensional scaling of data set windsfeld with the four clusters.}
+\label{fig:ordination}
+\end{figure}
+
+\subsection{How many clusters?}
+\label{sec:optimstride}
+
+\verb@OptimStride@ implements the OptimClass method (Tich\'y et al. 2010). It computes partitions for a series of \verb@k@ with several methods and counts the faithful species in each of them, these are species with a significant result in a Fisher test (figure \ref{fig:optimstride}).
+
+<<optimstride, results=hide>>=
+opt <- OptimStride(x, k = 20,
+                   method = c("ward", "flexible", "pam"))
+@
+<<optimstride-table>>=
+optimclass1(opt)
+which.max(opt)
+@
+
+\begin{figure}[htbp]
+\centering
+<<optimstride-plot, fig=TRUE, width=6, height=5>>=
+plot(opt)
+@
+\caption{Number of faithful species for a series of partitions.}
+\label{fig:optimstride}
+\end{figure}
+
+For these data the number of faithful species rises steeply up to about nine or ten clusters. Beyond that, the curves of \verb@"ward"@ and \verb@"flexible"@ level off, and a finer division yields few additional faithful species, whereas clusters with only one or two plots begin to appear. The highest value alone, as returned by \verb@which.max@, is therefore not a good guide, look for the point where the curve flattens. This suggests nine or ten clusters for a serious treatment of the data set. We proceed with four clusters, only because this makes the examples easy to read.
+
+\subsection{Quality of a partition}
+
+Silhouette widths compare the dissimilarity of a plot to its own cluster with that to the nearest other cluster. Negative values point to plots that might be misplaced.
+
+<<silhouette>>=
+sil <- silhouette(prt)
+round(summary(sil)$clus.avg.widths, 2)
+sum(sil[, "sil_width"] < 0)
+@
+
+\verb@typical@ returns the most typical plots of each cluster, a good choice if a single plot has to represent a vegetation type. \verb@optsil@ reassigns plots until the mean silhouette width does not improve any more. Note that cluster sizes might change a lot.
+
+<<optimize>>=
+typical(prt)$silhouette
+partitions(optsil(prt))
+@
+
+\subsection{Comparison with an existing classification}
+
+Variable \verb@syntaxon.abbr@ of the sites data holds the assignment of plots to syntaxa by the author. How do they relate to the clusters?
+
+<<syntaxa>>=
+tab <- table(prt$syntaxon.abbr, partitioning(prt))
+tab[rowSums(tab) >= 4, ]
+@
+
+Most syntaxa with at least four plots are found in a single cluster, but cluster 3 comprises many of them. This is another hint that more than four clusters are needed to reproduce the classification of the author.
+
+Two partitions of the same data are compared with \verb@confusion@ and \verb@accuracy@. Be aware that the numbers of clusters are arbitrary, thus the percentage of correct matches is only meaningful if both partitions use the same labels. Goodman and Kruskal's \emph{lambda} does not depend on labels.
+
+<<confusion>>=
+pam <- VegsoupPartition(x, k = 4, method = "pam")
+confusion(prt, pam)[c("confusion", "lambda")]
+@
+
+\section{Fidelity and diagnostic species}
+\label{sec:fidelity}
+
+Fidelity expresses how strongly a species is concentrated in a cluster. Method \verb@fidelity@ offers more than 20 measures. The default is \verb@"r.g"@, the phi coefficient with cluster sizes equalised. Table \ref{tab:fidelity} lists those most often used, see \verb@?fidelity@ for all of them.
+
+\begin{table}[htbp]
+\caption{Frequently used fidelity measures, argument \texttt{method} of \texttt{fidelity}.}
+\label{tab:fidelity}
+\centering
+\small
+\begin{tabular}{lp{0.7\textwidth}}
+\hline
+Method & Measure \\
+\hline
+\verb@r@, \verb@r.g@ & phi coefficient, the latter group equalised (Tich\'y \& Chytr\'y 2006) \\
+\verb@IndVal@, \verb@IndVal.g@ & indicator value (De C\'aceres \& Legendre 2009) \\
+\verb@cos@, \verb@cos.g@ & cosine, also known as Ochiai index \\
+\verb@u.hyp@ & u value (Bruelheide 2000) \\
+\verb@Fisher@ & Fisher's exact test (Chytr\'y et al. 2002) \\
+\verb@CR@, \verb@TCR@ & constancy ratio and total cover ratio (Willner 2006) \\
+\hline
+\end{tabular}
+\end{table}
+
+<<fidelity>>=
+fid <- fidelity(prt, verbose = FALSE)
+round(head(getStat(fid), 4), 2)
+@
+
+The measure is only half of the story, because high values can arise by chance if species are rare. It is good practice to combine it with a test. The following code selects the diagnostic species of cluster 2 that have a phi coefficient of at least 0.5 and are significant at the 0.001 level.
+
+<<diagnostic>>=
+ft <- FisherTest(fid)
+i <- 2
+sel <- getStat(fid)[, i] >= 0.5 & ft[, i] <= 0.001
+res <- data.frame(taxon = splitAbbr(fid)$taxon[sel],
+                  layer = splitAbbr(fid)$layer[sel],
+                  phi = round(getStat(fid)[sel, i], 2),
+                  const = constancy(fid)[sel, i])
+print(head(res[order(-res$phi), ], 10), row.names = FALSE)
+@
+
+Do not take these p-values as a test of the classification. The clusters were derived from the same species data, therefore significant species are to be expected.
+
+The choice of a measure matters, especially if clusters differ in size. Without equalisation (\verb@"r"@) the values depend on the number of plots in a cluster. Compare the number of species that reach a value of 0.5 in each of the clusters, which have between \Sexpr{min(partitions(prt))} and \Sexpr{max(partitions(prt))} plots.
+
+<<measures>>=
+sapply(c("r.g", "r", "IndVal.g", "cos.g"), function (m) {
+    f <- fidelity(prt, method = m, verbose = FALSE)
+    colSums(getStat(f) >= 0.5)
+})
+@
+
+Confidence intervals are obtained by bootstrapping (argument \verb@nboot@), which takes some time. Use several hundred replicates. If only the values are of interest, functions \verb@Phi@ and \verb@Indval@ are much faster.
+
+\section{Vegetation tables}
+\label{sec:tables}
+
+\subsection{Tables in R and as plain text}
+
+\verb@constancy@ and \verb@contingency@ give the percentage and the number of occurrences by cluster. \verb@seriation@ sorts plots and species to obtain a structured table, and \verb@write.verbatim@ creates a table in plain text. We use a small data set to fit the table on the page.
+
+<<verbatim>>=
+bs <- seriation(VegsoupPartition(barmstein, k = 2))
+txt <- write.verbatim(bs, select = c("cov", "slope"))
+cat(head(txt, 25), sep = "\n")
+@
+
+With argument \verb@file@ the table is written to disk.
+
+\subsection{LaTeX tables}
+
+\verb@Latex@ typesets a table that is sorted by diagnostic species. It needs package \emph{Hmisc}. The following code creates a complete document. With \verb@mode = 2@ there is one table for each cluster.
+
+<<latex, eval=FALSE>>=
+Latex(fid, file = "windsfeld.tex", template = TRUE)
+@
+
+\subsection{Synoptic tables with package synoptic}
+\label{sec:synoptic}
+
+Package \emph{synoptic} (\url{https://github.com/kardinal-eros/synoptic}) extends the possibilities of \verb@Latex@. It starts from the object returned by \verb@fidelity@ and offers correction for multiple testing, constancy classes, names for clusters, and captions in English and German. It has to be installed separately.
+
+<<synoptic, eval=FALSE>>=
+# install.packages("devtools")
+devtools::install_github("kardinal-eros/synoptic")
+library(synoptic)
+syn <- synoptic(fid, p.adjust = "BH")
+summary(syn)
+@
+
+\begin{Schunk}
+\begin{Soutput}
+object of class  : synoptic
+species          : 565
+faithful species : 78
+median fidelity  : -0.0657748
+\end{Soutput}
+\end{Schunk}
+
+A species is faithful if, in the same cluster, its fidelity value and its p-value meet the thresholds \verb@stat.min@ and \verb@p.max@. The table is available as a data frame. These are the faithful species of cluster 2:
+
+<<synoptic-table, eval=FALSE>>=
+tab <- as.data.frame(syn)
+i <- max.col(tab[paste0("fidelity.", 1:4)])
+sel <- tab$faithful & i == 2
+tab <- tab[sel, c("taxon", "layer", paste0("constancy.", 1:4))]
+names(tab)[3:6] <- 1:4
+print(tab, row.names = FALSE)
+@
+
+\begin{Schunk}
+\begin{Soutput}
+                                        taxon layer  1   2  3 4
+                         Tofieldia calyculata    hl 21  86 21 0
+                             Primula farinosa    hl 11  71  0 0
+                  Agrostis stolonifera s.str.    hl  5  86  0 0
+                             Carex davalliana    hl  0  71  0 0
+                                Carex frigida    hl  0  43  0 0
+            Gymnadenia conopsea ssp. conopsea    hl 11  57  2 0
+                           Juncus articulatus    hl  0  57  0 0
+                            Tussilago farfara    hl  0  43  0 0
+          Willemetia stipitata ssp. stipitata    hl  0  57  0 0
+                      Kobresia simpliciuscula    hl  0  43  0 0
+ Bryum pseudotriquetrum var. pseudotriquetrum    ml  5  71  6 0
+                        Cratoneuron filicinum    ml  0  57  6 0
+          Palustriella commutata var. falcata    ml  0 100  0 0
+                          Philonotis calcarea    ml  0  86  0 0
+\end{Soutput}
+\end{Schunk}
+
+\verb@latex2@ writes a LaTeX document with a single table, and \verb@monoptic@ gives one table for each cluster. For more information see \verb@vignette("synoptic")@. The output in this section was computed with \emph{synoptic} version 0.1.8.
+
+<<synoptic-latex, eval=FALSE>>=
+latex2(syn, file = "synoptic.tex", constancy = "class",
+       clusters = c("A", "B", "C", "D"))
+latex2(monoptic(fid), file = "monoptic.tex")
+@
+
+\section{Spatial methods}
+\label{sec:spatial}
+
+\subsection{Coordinates and maps}
+
+The locations of plots are part of the sites data. They can be retrieved as a matrix, as an object of class \verb@sf@ (package \emph{sf}, including the sites data) or as a \verb@SpatVector@ (package \emph{terra}).
+
+<<spatial-access>>=
+head(coordinates(prt), 3)
+bbox(prt)
+as.sf(prt)[1:3, c("plot", "altitude")]
+vect(prt)
+@
+
+\verb@project@ transforms coordinates to another coordinate reference system. We need a metric system for the examples to follow and choose MGI / Austria GK Central (EPSG:31255).
+
+<<project>>=
+prj <- project(prt, "EPSG:31255")
+round(head(coordinates(prj), 3))
+@
+
+\subsection{Raster data}
+
+\verb@extract@ gives the values of a raster at the locations of plots. This is the way to supplement sites data with information from digital elevation models, climate grids or satellite images. Usually you will load a file, for example \verb@terra::rast("dem.tif")@. To keep this example self-contained we interpolate a surface from the altitudes that were recorded in the field.
+
+<<raster>>=
+ok <- !is.na(prj$altitude)
+xyz <- cbind(coordinates(prj), prj$altitude)[ok, ]
+grd <- terra::rast(ext(prj) + 100, resolution = 25,
+                   crs = "EPSG:31255")
+dem <- terra::interpIDW(grd, xyz, radius = 500,
+                        power = 2, smooth = 1)
+names(dem) <- "dem"
+dem
+@
+
+The coordinate reference systems of plots and raster must be the same. Several layers can be queried at once, here altitude and slope.
+
+<<raster-extract>>=
+prj$dem <- extract(dem, prj)
+prj$altitude[!ok]          # not recorded ...
+round(prj$dem[!ok])        # ... but available from the raster
+terrain <- c(dem, terra::terrain(dem, "slope"))
+head(extract(terrain, prj), 3)
+@
+
+\begin{figure}[htbp]
+\centering
+<<map, fig=TRUE, width=7, height=5>>=
+terra::plot(dem, col = hcl.colors(50, "Grays"))
+terra::points(vect(prj), pch = 14 + cl, col = col[cl], cex = 1.5)
+legend("topright", legend = 1:4, pch = 14 + 1:4, col = col,
+       title = "cluster", bg = "white")
+@
+\caption{Plots by cluster on top of the interpolated altitudes (m).}
+\label{fig:map}
+\end{figure}
+
+\subsection{Polygons}
+
+\verb@over@ adds the attributes of polygons to the sites data, for example those of a geological map or of protected areas. Polygons can be of class \verb@sf@ or \verb@SpatVector@. Here they are altitudinal zones derived from the raster.
+
+<<polygons>>=
+zones <- terra::classify(dem, c(0, 1800, 2000, 2200, 3000))
+zones <- terra::as.polygons(zones)
+names(zones) <- "zone"
+ovr <- over(prj, zones)
+table(ovr$zone, partitioning(ovr))
+@
+
+\subsection{Export}
+
+The locations together with all sites data can be written to any format supported by package \emph{sf}, to be used in a geographic information system. \verb@KML@ writes a file for Google Earth.
+
+<<export>>=
+file <- tempfile(fileext = ".gpkg")
+prt$cluster <- partitioning(prt)
+sf::st_write(as.sf(prt), file, quiet = TRUE)
+file.exists(file)
+@
+<<export-kml, eval=FALSE>>=
+KML(prt, "windsfeld.kml")
+@
+
+\section{Hints}
+
+\begin{itemize}
+\item Objects created with a version prior to 0.3-0 have to be converted with \verb@updateVegsoup@.
+\item The cover scale \verb@"braun.blanquet"@ distinguishes \verb@2m@, \verb@2a@ and \verb@2b@. Use \verb@"braun.blanquet2"@ if the data has the code \verb@2@.
+\item If abbreviations do not match the taxonomic reference list, \verb@SpeciesTaxonomy@ prints them and returns no valid object. Correct the raw data rather than using \verb@pmatch = TRUE@.
+\item Methods \verb@"kmeans"@ and \verb@"fanny"@ depend on random numbers. Use argument \verb@seed@ to make results reproducible.
+\item Replacing \verb@decostand@ or \verb@vegdist@ of a partitioned object recalculates the clusters with the same method, a message is given. Fidelity values have to be calculated again.
+\item For testing, \verb@coenoflex@ simulates data sets of any size along two gradients.
+\end{itemize}
 
 \section{Classes}
-The package uses S4 classes that relate to each other by direct inheritance. First, the classes, their relation to each and accessor methods for the respective class slots are presented. In the following section generic methods for the classes are discussed.
+\label{sec:classes}
+The package uses S4 classes that relate to each other by direct inheritance. This section presents the classes, their relation to each other and accessor methods for the respective class slots.
 
 \subsection{Vegsoup}
 Objects of class \verb@Vegsoup@ contain a complete set of information typical for a data set in vegetation ecology (phytosociology). There is a bunch of methods to access relevant information or to manipulate objects in various ways. In this respect, the package methods try to be as comprehensive as possible.
@@ -69,14 +700,14 @@ showClass("Vegsoup")
 
 
 \subsection{VegsoupPartition}
-Objects of class \verb@VegsoupPartition@ extend class \verb@Vegsoup@ (that means all methods defined form this class apply to the extended class) and provide additional slots \emph{k}, \emph{part} and \emph{method}. The number of partitions (clusters) an object is partitioned into is given by slot \emph{k} and \verb@getK@ is the generic to access this slot. The assignment of plots to partitions is given by slot \emph{part} and \verb@Partitioning@ returns the respective vector of group memberships. Finally the \emph{method} slots, records the method which was applied when \verb@VegsoupPartition@ objects are created.
+Objects of class \verb@VegsoupPartition@ extend class \verb@Vegsoup@ (that means all methods defined for this class apply to the extended class) and provide additional slots \emph{k}, \emph{part} and \emph{partitioning.method}. The number of partitions (clusters) an object is partitioned into is given by slot \emph{k} and \verb@getK@ is the generic to access this slot. The assignment of plots to partitions is given by slot \emph{part} and \verb@partitioning@ returns the respective vector of group memberships. Finally, slot \emph{partitioning.method} records the method which was applied when \verb@VegsoupPartition@ objects are created.
 
 <<Vegsoup-2>>=
 showClass("VegsoupPartition")
 @
 
 \subsection{VegsoupOptimstride}
-Objects of class \verb@VegsoupOptimstride@ extend \verb@Vegsoup@.
+Objects of class \verb@VegsoupOptimstride@ extend \verb@Vegsoup@. Slot \emph{optimstride} keeps the results of function \verb@OptimStride@, see section \ref{sec:optimstride}.
 
 <<Vegsoup-3>>=
 showClass("VegsoupOptimstride")
@@ -91,19 +722,37 @@ showClass("VegsoupPartitionFidelity")
 
 \section{Methods}
 
+A complete list of methods for each class is available with
+
 <<eval=FALSE>>=
 showMethods(class = "Vegsoup", where = "package:vegsoup")
-showMethods(class = "VegsoupPartition", where = "package:vegsoup")
-showMethods(class = "VegsoupPartitionFidelity", where = "package:vegsoup")
+showMethods(class = "VegsoupPartition",
+            where = "package:vegsoup")
+showMethods(class = "VegsoupPartitionFidelity",
+            where = "package:vegsoup")
 @
 
 \section{References}
 
 \begin{hangparas}{3em}{1}
 
-%\noindent Bivand, R.S., E.J. Pebesma and V. Gomez-Rubio, 2008. Applied Spatial Data Analysis with R. Springer. 378p.
+\noindent Bruelheide, H., 2000. A new measure of fidelity and its application to defining species groups. Journal of Vegetation Science 11: 167--178.
 
 \noindent Chambers, J.M., 2009. Software for Data Analysis: Programming with R. Springer. 498p.
+
+\noindent Chytr\'y, M., L. Tich\'y, J. Holt and Z. Botta-Duk\'at, 2002. Determination of diagnostic species with statistical fidelity measures. Journal of Vegetation Science 13: 79--90.
+
+\noindent De C\'aceres, M. and P. Legendre, 2009. Associations between species and groups of sites: indices and statistical inference. Ecology 90: 3566--3574.
+
+\noindent Erschbamer, B., 1992. Zwei neue Gesellschaften mit Krummseggen (Carex curvula ssp. rosae, Carex curvula ssp. curvula) aus den Alpen -- ein Beitrag zur Kl\"arung eines alten \"okologischen R\"atsels. Phytocoenologia 21: 91--116.
+
+\noindent Fischer, H.S., 2015. On the combination of species cover values from different vegetation layers. Applied Vegetation Science 18: 169--170.
+
+\noindent Tich\'y, L. and M. Chytr\'y, 2006. Statistical determination of diagnostic species for site groups of unequal size. Journal of Vegetation Science 17: 809--818.
+
+\noindent Tich\'y, L., M. Chytr\'y, M. H\'ajek, S.S. Talbot and Z. Botta-Duk\'at, 2010. OptimClass: Using species-to-cluster fidelity to determine the optimal partition in classification of ecological communities. Journal of Vegetation Science 21: 287--299.
+
+\noindent Willner, W., 2006. The association concept revisited. Phytocoenologia 36: 67--76.
 
 \end{hangparas}
 
