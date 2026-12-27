@@ -126,7 +126,7 @@ txn <- data.frame(
               "Sesleria caerulea", "Tortella tortuosa"))
 @
 
-Internally, species and sites data are held in \emph{long format}, with one row for each observation. Functions \verb@stackSpecies@ and \verb@stackSites@ perform the conversion. Both also read csv-files directly (argument \verb@file@).
+Internally, species and sites data are held in \emph{long format}, with one row for each observation. Functions \verb@stackSpecies@ and \verb@stackSites@ perform the conversion. Both also read csv-files directly, see section \ref{sec:files}.
 
 <<build-stack>>=
 X <- stackSpecies(spc)
@@ -144,6 +144,57 @@ obj
 @
 
 Coordinates are taken from the variables \verb@longitude@ and \verb@latitude@ (decimal degrees, WGS 84). These names are mandatory. If they are missing, \emph{random} coordinates in the unit square are assigned, without a warning if neither variable is present. Check with \verb@coordinates(obj)@ before using spatial methods.
+
+\subsection{From files}
+\label{sec:files}
+
+In practice, the three tables are kept in files. To have an example at hand, we first write them to csv-files. By default, all functions expect a semicolon as separator and a comma as decimal sign, this is what \verb@write.csv2@ creates and what spreadsheet programs use in many European countries. For other formats use the arguments \verb@sep@ and \verb@dec@.
+
+<<files-write>>=
+dir <- tempfile("example")
+dir.create(dir)
+file.spc <- file.path(dir, "species.csv")
+file.sts <- file.path(dir, "sites wide.csv")
+file.txn <- file.path(dir, "taxonomy.csv")
+write.csv2(species(X)[, 1:4], file.spc, row.names = FALSE)
+write.csv2(sts, file.sts, row.names = FALSE)
+write.csv2(taxonomy(Z), file.txn, row.names = FALSE)
+readLines(file.spc, n = 4)
+readLines(file.sts, n = 2)
+@
+
+The species data is in long format here, with the columns \verb@plot@, \verb@abbr@, \verb@layer@ and \verb@cov@ in this order. This format is suited best for data entry, method \verb@species@ reads it. If the file has a column for each plot, use \verb@stackSpecies(file = ...)@ instead. The sites data has one row for each plot and is read with \verb@stackSites@.
+
+<<files-read>>=
+X <- species(file.spc, sep = ";", colClasses = "character")
+Y <- stackSites(file = file.sts)
+XZ <- SpeciesTaxonomy(X, file.y = file.txn)
+obj <- Vegsoup(XZ, Y, coverscale = "braun.blanquet")
+dim(obj)
+coordinates(obj)
+@
+
+If the locations of plots are stored in a separate file, for example a shapefile or a GeoPackage, \verb@stackCoordinates@ reads them. Argument \verb@schema@ names the column with the plot identifier. Coordinates are transformed to WGS 84 where necessary, and \verb@bind@ adds them to the sites data.
+
+<<files-spatial>>=
+file.gpkg <- file.path(dir, "plots.gpkg")
+sf::st_write(as.sf(obj)[, "plot"], file.gpkg, layer = "plots",
+             quiet = TRUE)
+xy <- stackCoordinates(file.gpkg, layer = "plots", schema = "plot")
+Y <- bind(stackSites(sts[, c("plot", "altitude", "expo")]), xy)
+obj <- Vegsoup(XZ, Y, coverscale = "braun.blanquet")
+coordinates(obj)
+@
+
+Finally, \verb@read.XML@ reads files exported from the Turboveg data base. Such a file already contains all components, including the reference list and the cover scale. Here the coordinates were recorded in two user defined fields. We assign them, and tell which coordinate reference system they use.
+
+<<files-turboveg>>=
+tv <- read.XML(system.file("extdata", "turboveg.xml",
+                           package = "vegsoup"))
+coordinates(tv) <- ~ e_coord + n_coord
+proj4string(tv) <- "EPSG:4326"
+tv
+@
 
 \subsection{From a published table}
 \label{sec:verbatim}
