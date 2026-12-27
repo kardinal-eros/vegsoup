@@ -348,7 +348,7 @@ ordispider(ord, cl, col = col, label = TRUE)
 \verb@OptimStride@ implements the OptimClass method (Tich\'y et al. 2010). It computes partitions for a series of \verb@k@ with several methods and counts the faithful species in each of them, these are species with a significant result in a Fisher test (figure \ref{fig:optimstride}).
 
 <<optimstride, results=hide>>=
-opt <- OptimStride(x, k = 10,
+opt <- OptimStride(x, k = 20,
                    method = c("ward", "flexible", "pam"))
 @
 <<optimstride-table>>=
@@ -365,7 +365,7 @@ plot(opt)
 \label{fig:optimstride}
 \end{figure}
 
-For these data the curves keep rising, there is no clear optimum with few clusters. The method \verb@"flexible"@ is ahead at two to three clusters and close to \verb@"ward"@ afterwards. We proceed with four clusters, because this makes the examples easy to read. For a serious treatment of the data set a finer classification should be considered.
+For these data the number of faithful species rises steeply up to about nine or ten clusters. Beyond that, the curves of \verb@"ward"@ and \verb@"flexible"@ level off, and a finer division yields few additional faithful species, whereas clusters with only one or two plots begin to appear. The highest value alone, as returned by \verb@which.max@, is therefore not a good guide, look for the point where the curve flattens. This suggests nine or ten clusters for a serious treatment of the data set. We proceed with four clusters, only because this makes the examples easy to read.
 
 \subsection{Quality of a partition}
 
