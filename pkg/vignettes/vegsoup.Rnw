@@ -280,17 +280,16 @@ head(taxon(x), 3)
 summary(x$altitude)
 @
 
-The maximum shows that 9999 was used as a code for missing values. We replace it before the variable is used any further.
+Data sets often use a code such as 9999 for missing values. The minimum and maximum of a variable reveal it. There is none in this variable, otherwise it has to be replaced before the variable is used any further.
 
-<<access-na>>=
+<<access-na, eval=FALSE>>=
 x$altitude[x$altitude == 9999] <- NA
-summary(x$altitude)
 @
 
 Objects are subsetted like a matrix, with plots as rows and species as columns. Sites data, taxonomy and coordinates are always kept consistent. Plots that have none of the selected species are dropped.
 
 <<extract>>=
-high <- x[which(x$altitude > 2200), ]
+high <- x[x$altitude > 2100, ]
 dim(high)
 carex <- x[, grep("^care", colnames(x))]
 dim(carex)
@@ -319,7 +318,7 @@ Calling \verb@Coverscale()@ lists all scales that are supplied with the package.
 
 <<layers>>=
 layers(x)
-layers(layers(x, collapse = c("hl", "ml", "wl", "wl", "wl")))
+layers(layers(x, collapse = c("wl", "wl", "wl", "hl", "ml")))
 @
 
 \subsection{Description of the data}
@@ -357,7 +356,7 @@ Functions of other packages work with the matrices returned by \verb@as.matrix@ 
 set.seed(1)
 ord <- metaMDS(as.dist(x), trace = 0)
 ord$stress
-envfit(ord ~ altitude, data = sites(x), na.rm = TRUE)
+envfit(ord ~ altitude, data = sites(x))
 @
 
 \section{Classification}
@@ -377,7 +376,7 @@ dim(partition(prt, 2))    # the plots of cluster 2 only
 The clusters can now be displayed in the ordination (figure \ref{fig:ordination}). Clusters 1 and 2 are found at lower altitudes than clusters 3 and 4.
 
 <<partition-altitude>>=
-round(tapply(prt$altitude, partitioning(prt), median, na.rm = TRUE))
+round(tapply(prt$altitude, partitioning(prt), median))
 @
 
 \begin{figure}[htbp]
@@ -437,11 +436,11 @@ partitions(optsil(prt))
 
 \subsection{Comparison with an existing classification}
 
-Variable \verb@syntaxon.abbr@ of the sites data holds the assignment of plots to syntaxa by the author. How do they relate to the clusters?
+Variable \verb@association.abbr@ of the sites data holds the assignment of plots to syntaxa by the author. Plots that were not assigned have the code \verb@unc smp@. How do the syntaxa relate to the clusters?
 
 <<syntaxa>>=
-tab <- table(prt$syntaxon.abbr, partitioning(prt))
-tab[rowSums(tab) >= 4, ]
+tab <- table(prt$association.abbr, partitioning(prt))
+tab[rowSums(tab) >= 4 & rownames(tab) != "unc smp", ]
 @
 
 Most syntaxa with at least four plots are found in a single cluster, but cluster 3 comprises many of them. This is another hint that more than four clusters are needed to reproduce the classification of the author.
@@ -547,9 +546,10 @@ summary(syn)
 \begin{Schunk}
 \begin{Soutput}
 object of class  : synoptic
-species          : 565
+species          : 563
+criterion        : fidelity
 faithful species : 78
-median fidelity  : -0.0657748
+median fidelity  : -0.06666667
 \end{Soutput}
 \end{Schunk}
 
@@ -579,12 +579,12 @@ print(tab, row.names = FALSE)
                       Kobresia simpliciuscula    hl  0  43  0 0
  Bryum pseudotriquetrum var. pseudotriquetrum    ml  5  71  6 0
                         Cratoneuron filicinum    ml  0  57  6 0
-          Palustriella commutata var. falcata    ml  0 100  0 0
+                         Palustriella falcata    ml  0 100 19 0
                           Philonotis calcarea    ml  0  86  0 0
 \end{Soutput}
 \end{Schunk}
 
-\verb@latex2@ writes a LaTeX document with a single table, and \verb@monoptic@ gives one table for each cluster. For more information see \verb@vignette("synoptic")@. The output in this section was computed with \emph{synoptic} version 0.1.8.
+\verb@latex2@ writes a LaTeX document with a single table, and \verb@monoptic@ gives one table for each cluster. For more information see \verb@vignette("synoptic")@. The output in this section was computed with \emph{synoptic} version 0.1.9.
 
 <<synoptic-latex, eval=FALSE>>=
 latex2(syn, file = "synoptic.tex", constancy = "class",
@@ -615,11 +615,10 @@ round(head(coordinates(prj), 3))
 
 \subsection{Raster data}
 
-\verb@extract@ gives the values of a raster at the locations of plots. This is the way to supplement sites data with information from digital elevation models, climate grids or satellite images. Usually you will load a file, for example \verb@terra::rast("dem.tif")@. To keep this example self-contained we interpolate a surface from the altitudes that were recorded in the field.
+\verb@extract@ gives the values of a raster at the locations of plots. This is the way to supplement sites data with information from digital elevation models, climate grids or satellite images. Usually you will load a file, for example \verb@terra::rast("dem.tif")@. To keep this example self-contained we interpolate a surface from the altitudes of the plots.
 
 <<raster>>=
-ok <- !is.na(prj$altitude)
-xyz <- cbind(coordinates(prj), prj$altitude)[ok, ]
+xyz <- cbind(coordinates(prj), prj$altitude)
 grd <- terra::rast(ext(prj) + 100, resolution = 25,
                    crs = "EPSG:31255")
 dem <- terra::interpIDW(grd, xyz, radius = 500,
@@ -632,8 +631,7 @@ The coordinate reference systems of plots and raster must be the same. Several l
 
 <<raster-extract>>=
 prj$dem <- extract(dem, prj)
-prj$altitude[!ok]          # not recorded ...
-round(prj$dem[!ok])        # ... but available from the raster
+summary(prj$dem - prj$altitude)    # deviation of the surface
 terrain <- c(dem, terra::terrain(dem, "slope"))
 head(extract(terrain, prj), 3)
 @

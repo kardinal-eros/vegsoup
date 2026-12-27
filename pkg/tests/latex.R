@@ -3,7 +3,14 @@ require(vegsoup)
 
 if (requireNamespace("Hmisc", quietly = TRUE)) {
 	data(windsfeld)
-	prt <- VegsoupPartition(windsfeld, k = 4, method = "flexible")
+	#	hybrids are written with one of two glyphs, the data set has the times sign
+	#	in Rhododendron x intermedium, use the multiplication x for another taxon
+	x <- windsfeld
+	stopifnot(any(grepl("\u00D7", taxon(x), fixed = TRUE)))
+	i <- which(x@taxonomy@data$abbr == "rhod.hirs")
+	stopifnot(length(i) == 1)
+	x@taxonomy@data$taxon[i] <- "Rhododendron \u2715 hirsutum"
+	prt <- VegsoupPartition(x, k = 4, method = "flexible")
 	fid <- fidelity(prt, verbose = FALSE)
 	file <- tempfile(fileext = ".tex")
 
@@ -14,20 +21,20 @@ if (requireNamespace("Hmisc", quietly = TRUE)) {
 	#	columns that are not constant at zero are all present
 	x <- sites(fid)
 	zero <- vapply(x, function (x) is.numeric(x) && isTRUE(sum(x) == 0), logical(1))
-	columns <- setdiff(names(x)[!zero], grep("precision", names(x), value = TRUE))
+	columns <- names(x)[!zero]
 	for (i in res$footer.sites) {
 		stopifnot(setequal(i$parameter, columns))
 	}
 
-	#	no times glyph is left, there is a hybrid in the data set
+	#	no glyph is left
 	stopifnot(any(grepl("\u2715", taxon(fid), fixed = TRUE)))
 	tex <- readLines(file, encoding = "UTF-8")
-	stopifnot(!any(grepl("\u2715", tex, fixed = TRUE)))
+	stopifnot(!any(grepl("[\u2715\u00D7]", tex)))
 	stopifnot(any(grepl("$\\times$", tex, fixed = TRUE)))
 	#	the same for mode 1, where the hybrid can be in the footer
 	Latex(fid, file = file, footer.threshold = 3)
 	tex <- readLines(file, encoding = "UTF-8")
-	stopifnot(!any(grepl("\u2715", tex, fixed = TRUE)))
+	stopifnot(!any(grepl("[\u2715\u00D7]", tex)))
 
 	#	values of a character and a numeric column
 	x <- x[partitioning(fid) == 1, ]
