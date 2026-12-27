@@ -13,7 +13,7 @@
 \title{ Get or Modify Layers }
 
 \description{
-  Modify an object's layer structure by suppling a layer combination vector as
+  Modify an object's layer structure by supplying a layer combination vector as
   a character argument \code{collapse}. A layer that is intended to be
   collapsed with one or more layers is simply given the same value of collapse.
   Different aggregation modes are provided.
@@ -129,7 +129,7 @@ layers(x1)
 # dim(obj)[2] gives number of species
 dim(x1)
 
-# collpase all layers
+# collapse all layers
 x2 <- layers(x, aggregate = "layer", collapse = c("ol"),
 				verbose = TRUE)
 layers(x2); dim(x2)
@@ -139,7 +139,7 @@ x3 <- layers(x, aggregate = "layer",
 				verbose = TRUE)
 layers(x3); dim(x3)
 
-# drop layer sl aswell as tl1 and tl2
+# drop layer sl as well as tl1 and tl2
 x4 <- layers(x, aggregate = "layer",
 				collapse = c("ml", "hl", NA, NA, NA),
 				verbose = TRUE)
@@ -153,7 +153,7 @@ x5 <- layers(x, aggregate = "layer",
 layers(x5)
 dim(x5)
 
-# subsetting will also extract layers appropiately
+# subsetting will also extract layers appropriately
 layers(x[, grep("@tl", colnames(x))])
 
 # the species<– replacement method provides another means of subsetting

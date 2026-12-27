@@ -27,7 +27,7 @@ The method returns two plots corresponding to an unordered and an ordered colore
 	intervals.
   }						  
   \item{ diag }{
-	Boolean, if \code{TRUE} annotae the diagonal of the colored matrix.
+	Boolean, if \code{TRUE} annotate the diagonal of the colored matrix.
   }						  
   \item{ method }{
 	Method argument passed to \code{\link{seriation}}.

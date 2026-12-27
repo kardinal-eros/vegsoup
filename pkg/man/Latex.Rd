@@ -29,7 +29,7 @@
 	sep = "/",
 	sites.columns,
 	newpage = TRUE,
-	template = FASLE,
+	template = FALSE,
 	verbose, ...)
 }
 
@@ -45,12 +45,12 @@
 	partition. If \code{FALSE}, the default, summarize information in single table.
   }
   \item{ file }{
-	character. Output filename. If missing a default filename is choosen depending on
+	character. Output filename. If missing a default filename is chosen depending on
 	arguments \code{choice} and \code{recursive}, otherwise file is tested for validity.
   }
   \item{ mode }{
 	integer. With defaults values for choice and species (\sQuote{Details}), mode determines
-	the type of ouput created. \code{mode = 1} will typeset a species by cluster fidelity table.
+	the type of output created. \code{mode = 1} will typeset a species by cluster fidelity table.
 	\code{mode = 2} will typeset a summary table for each cluster.  See \sQuote{Details}.
   }
   \item{ p.max }{
@@ -71,7 +71,7 @@
 	See \sQuote{Details}.
   }
   \item{ footer.threshold }{
-	integer. Minimum number of occurences of a species to become excluded from
+	integer. Minimum number of occurrences of a species to become excluded from
 	the table, defaults to 2.
   }
   \item{ molticols.footer }{
@@ -93,7 +93,7 @@
 	See \sQuote{Details}.
   }
   \item{ sites.columns }{
-	character. Selceting columns from sites data frame.
+	character. Selecting columns from sites data frame.
   }
   \item{ use.letters }{
 	logical. Use additional letters.
@@ -107,7 +107,7 @@
 	\code{Fivenum}, defaults to \code{"/"}.
   }
   \item{ coverscale }{
-	logical. Recode result returend from \code{Fivenum} to ordinal scale if
+	logical. Recode result returned from \code{Fivenum} to ordinal scale if
 	applicable, defaults to \code{FALSE}.
   }
   \item{ newpage }{
@@ -146,7 +146,7 @@
   The \code{choice = "species"} and \code{recursive = FALSE} usage currently provides two
   different types of output. With \code{mode = 1} an ordered vegetation table based on a
   fidelity (indicator species) statistic is created. With \code{mode = 2} descriptive summaries
-  for each partition (cluster) are returned. It embeds it's ouput using \acronym{LaTeX} package subfloat.
+  for each partition (cluster) are returned. It embeds it's output using \acronym{LaTeX} package subfloat.
   
   Set \code{template = TRUE} to wrap output in LaTex template preamble.
 }

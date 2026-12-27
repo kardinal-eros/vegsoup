@@ -41,7 +41,7 @@
 	tmp <- lapply(tmp, function (x) type.convert(as.character(x), as.is = TRUE))
 	num <- vapply(tmp, is.numeric, logical(1))
 
-	#	string varibales
+	#	string variables
 	tmp.str <- lapply(tmp[!num], function (x) {
 		x <- table(as.character(x))
 		x <- x[order(x, decreasing = TRUE)]
@@ -51,7 +51,7 @@
 	#	numerical variables
 	#	fivenum can be critical!
 	tmp.num <- lapply(tmp[num], fivenum, na.rm = TRUE)
-	#	reduce constant varibales
+	#	reduce constant variables
 	sel <- sapply(tmp.num, function (x) length(unique(x))) <= 1
 	tmp.num[names(sel)[sel]] <- "."
 	tmp.num <- sapply(tmp.num, function (x) {
@@ -150,7 +150,7 @@
 		
 		#	rare species footer
 		tmp <- tmp[tmp$cont <= footer.threshold & tmp$typical != "yes", ]
-		tmp <- data.frame(parameter = paste("Occuring only ",
+		tmp <- data.frame(parameter = paste("Occurring only ",
 			c("once", "twice", "thrice")[footer.threshold], sep = ""),
 			values = paste(sort(tmp$taxon), collapse = ", "), stringsAsFactors = FALSE)
 		footer.species[[i]] <- tmp
@@ -188,7 +188,7 @@
 		Hmisc::latex(as.matrix(tex[[i]]),
 			file = file,
 			append = TRUE,
-			caption = paste("Partion summary for cluster ", i,
+			caption = paste("Partition summary for cluster ", i,
 				" consisting out of ", table(partitioning(obj))[i], " plots.",
 				ifelse(length(caption.text) > 0, paste(" ", caption.text, ".", sep = ""), ""),
 				sep = ""),

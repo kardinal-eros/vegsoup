@@ -1,8 +1,8 @@
 read.XML <- function (file) {
-	#	we've explict imports of used functions from package XML
+	#	we have explicit imports of used functions from package XML
 	doc <- xmlRoot(xmlTreeParse(file))
 	
-	#	there are threee nodes
+	#	there are three nodes
 	#	names(doc) # we don't carry about node 'Template'
 	
 	#	split root into 2 nodes
@@ -48,7 +48,7 @@ read.XML <- function (file) {
 		#	species (species_data)
 		x <- t(xmlSApply(x, function (x) xmlSApply(x, xmlAttrs)))
 		
-		#	we need drop = FALSE if relevee consits of only 1 species record
+		#	we need drop = FALSE if relevee consists of only 1 species record
 		x <- species(cbind(p, x[, c(1,3,2), drop = FALSE]))
 		
 		return(list(x, y))
@@ -115,7 +115,7 @@ read.XML <- function (file) {
 	s <- zz[[1]]							   # cover scale
 	p <- zz[[2]]							   # project attributes
 	
-	#	we need to worry about coverscale, if the data set apllies more than one
+	#	we need to worry about coverscale, if the data set applies more than one
 	if (length(s) > 1) {
 		message("data set applies 2 or more coverscales, return list of objects")
 						

@@ -108,7 +108,7 @@ The \code{"$"} operator can be used to access columns of the sites slot which is
 }
 
 \note{
-  Assigment of new rownames can be dangerous and should only be performed with
+  Assignment of new rownames can be dangerous and should only be performed with
   care! Of course, valid rownames must have no duplicates nor missing values.
 }
 

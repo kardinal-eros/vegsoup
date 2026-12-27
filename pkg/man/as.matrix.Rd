@@ -191,9 +191,9 @@ s2 <- object.size(indices(x))               # almost equal
 # coercion to class "sparseMatrix" is based on method indices
 s3 <- object.size(as(x, "sparseMatrix"))    # efficient
 # the long format as stored in Vegsoup* objects (slot 'species')
-s4 <- object.size(species(x))               # most general but least efficent
+s4 <- object.size(species(x))               # most general but least efficient
 # a multi-dimensional array of layer replicates
-s5 <- object.size(as.array(x))              # least efficent
+s5 <- object.size(as.array(x))              # least efficient
 
 ( s <- data.frame(size = as.numeric(c(s1, s2, s3, s4, s5)),
                   row.names = c("matrix", "indices", "sparseMatrix",
@@ -202,12 +202,12 @@ barplot(t(s), ylab = "object size")
 
 # comparison of memory demands of objects of other classes
 # package multitable was removed from the CRAN repository
-# s0 <- object.size(as(x, "data.list"))     # least efficent, but highly generic
-s1 <- object.size(as(x, "mefa"))            # more efficent, but less generic
-s2 <- object.size(as.data.frame(x))         # efficent, but rather meaningless
+# s0 <- object.size(as(x, "data.list"))     # least efficient, but highly generic
+s1 <- object.size(as(x, "mefa"))            # more efficient, but less generic
+s2 <- object.size(as.data.frame(x))         # efficient, but rather meaningless
 # for comparison subtract geometry
 geometry.size <- object.size(sf::st_geometry(as.sf(x)))
-s3 <- object.size(x) - geometry.size        # most general and most efficent
+s3 <- object.size(x) - geometry.size        # most general and most efficient
 
 ( s <- data.frame(size = as.numeric(c(s1, s2, s3)),
                   row.names = c("mefa", "data.frame", "vegsoup")) )

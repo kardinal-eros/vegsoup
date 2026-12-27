@@ -71,7 +71,7 @@ Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4st
 		xy <- coordinates(y)
 		pt <- .pointsGeometry(xy[ match(p, rownames(xy)), , drop = FALSE ],
 			proj4string)
-		#	drop coordiates if they are represented by geometry
+		#	drop coordinates if they are represented by geometry
 		y <- y[ y$variable != "longitude" & y$variable != "latitude", ]
 	} else {
 		pt <- .pointsPlots(sp.points, p, proj4string)

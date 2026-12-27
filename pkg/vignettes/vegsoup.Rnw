@@ -472,7 +472,7 @@ Method & Measure \\
 \verb@cos@, \verb@cos.g@ & cosine, also known as Ochiai index \\
 \verb@u.hyp@ & u value (Bruelheide 2000) \\
 \verb@Fisher@ & Fisher's exact test (Chytr\'y et al. 2002) \\
-\verb@CR@, \verb@TCR@ & constancy ratio and total cover ratio (Willner 2006) \\
+\verb@CR@, \verb@TCR@ & constancy ratio and total cover ratio (Willner 2006; Willner et al. 2009) \\
 \hline
 \end{tabular}
 \end{table}
@@ -753,6 +753,8 @@ showMethods(class = "VegsoupPartitionFidelity",
 \noindent Tich\'y, L., M. Chytr\'y, M. H\'ajek, S.S. Talbot and Z. Botta-Duk\'at, 2010. OptimClass: Using species-to-cluster fidelity to determine the optimal partition in classification of ecological communities. Journal of Vegetation Science 21: 287--299.
 
 \noindent Willner, W., 2006. The association concept revisited. Phytocoenologia 36: 67--76.
+
+\noindent Willner, W., L. Tich\'y and M. Chytr\'y, 2009. Effects of different fidelity measures and contexts on the determination of diagnostic species. Journal of Vegetation Science 20: 130--137.
 
 \end{hangparas}
 

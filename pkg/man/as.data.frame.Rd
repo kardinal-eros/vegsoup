@@ -56,7 +56,7 @@ class(as.data.frame(barmstein))
 #	automatic dispatch
 summary(lm(hcov ~ scov, data = layers(barmstein, collapse = "E")))
 
-#	for Sites obejcts
+#	for Sites objects
 #	create a dummy object first
 y <- data.frame(
 		plot = rep(1:3, each = 3),

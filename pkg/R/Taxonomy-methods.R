@@ -91,7 +91,7 @@ setMethod("bind",
 		r <- unique(r)
 		#	explicit ordering!
 		r <- r[order(r$abbr), ]
-		#	we might find differnt spelling of taxon for the same abbr!
+		#	we might find different spelling of taxon for the same abbr!
 		test <- duplicated(r$abbr)
 		if (any(test)) {
 			a <- r$abbr[which(test)]

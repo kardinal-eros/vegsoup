@@ -8,7 +8,7 @@
 \title{ Utility Functions }
 
 \description{
-  Simple functions for regular data precessing tasks.
+  Simple functions for regular data processing tasks.
 }
 
 \usage{
@@ -36,15 +36,15 @@ singletons(obj)
   Function \code{compass} cuts numeric values of angular degrees into characters
   of the wind-rose. If called without arguments the functions reports the
   breakpoints an associated labels.
-  \code{singeltons} is \code{TRUE} if any partition has only 1 member;
-  \code{singelton} returns the index.
+  \code{singletons} is \code{TRUE} if any partition has only 1 member;
+  \code{singleton} returns the index.
 
 }
 
 \value{
 character (compass)
-numeric (singelton)
-logical (singeltons)
+numeric (singleton)
+logical (singletons)
 }
 
 \author{ Roland Kaiser }

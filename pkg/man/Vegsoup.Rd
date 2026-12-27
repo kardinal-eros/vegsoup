@@ -187,7 +187,7 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
   If argument sp.points is supplied,
   the object must have a column named plot.
 
-  When suppling argument \code{proj4string} ensure that
+  When supplying argument \code{proj4string} ensure that
  \code{\link[sf]{st_crs}(proj4string)} works.
 }
 

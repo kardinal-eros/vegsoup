@@ -36,8 +36,8 @@
   \code{fidelity(obj, method = "fisher")}. \code{Phi} and \code{Indval} are
   also faster implementations compared to \code{fidelity} without option
   \code{fast = TRUE}. All three methods do not return an \code{'VegsoupPartitionFidelity'}
-  object, but the requested statistic as a \code{"data.frame"}! Take \code{sqrt(Indval(x))}
-  to obtain comparable results with \code{fidelity(x, method = "IndVal.g")}.
+  object, but the requested statistic as a \code{"data.frame"}! \code{Indval(x)}
+  returns the same values as \code{fidelity(x, method = "IndVal.g")}.
 }
 
 \usage{
@@ -112,9 +112,16 @@ Methods currently implemented for method \code{fidelity} include the following:
 	 \item \code{g:} G statistic
 	 \item \code{chi:} chi-square statistic with Yates correction
 	 \item \code{Fisher:} Fisher test (Chytry et al. 2002)
-	 \item \code{CR:} Willner's constancy ratio (Willner 2006)
-	 \item \code{TCR:} Willner's total cover ratio (Willner 2006)
+	 \item \code{CR:} constancy ratio (Willner et al. 2009)
+	 \item \code{TCR:} total cover ratio (Willner 2006, Willner et al. 2009)
   }
+
+  \code{CR} and \code{TCR} divide the constancy, respectively the average cover including zeros,
+  of a species in a partition by the highest value among all other partitions. Only the partition with
+  the highest value can have a ratio greater than 1, a value of 2 is the traditional threshold for diagnostic
+  species. All ratios are zero if the highest constancy is below 20 \% or the highest
+  average cover is below 1 \%. Lower limits of 1 \% constancy and 0.1 \% cover restrict ratios to
+  a maximum of 100 and 1000. \code{TCR} needs a cover scale in percent.
 }
 \value{
 For \code{fidelity} an object of class \code{'VegsoupPartitionFidelity'}.

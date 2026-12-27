@@ -28,7 +28,7 @@ setMethod("outlier",
 		}	
 		
 		if (type == "wildi") {
-			message("outlier type Wildi, theshold: ", thresh)
+			message("outlier type Wildi, threshold: ", thresh)
 			#	adopted from function outly.R in package 'dave' by Otto Wildi
 			#	see Wildi 2013 page ...			
 			m <- as.matrix(obj)

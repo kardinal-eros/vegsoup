@@ -34,17 +34,17 @@ data(barmstein)
 
 fill(barmstein)
 
-# relation of matrix fill and number of occurences
+# relation of matrix fill and number of occurrences
 data(windsfeld)
 
 # unify layer and transform to presence/absence
 x <- compress(windsfeld)
 
-# number of occurences
+# number of occurrences
 jj <- colSums(x)
 i <- sort(unique(jj))
 
-# compute matrix fill for each occurence treshold
+# compute matrix fill for each occurrence threshold
 r <- t(sapply(i, function (y) {
 	xi <- x[ , match(names(jj[ jj >= y ]), colnames(x)) ]
 	c(dim(xi), fill(xi))
@@ -52,16 +52,16 @@ r <- t(sapply(i, function (y) {
 
 par(mfrow = c(2,2))
 plot(i, r[, 1], type = "b",
-	xlab = "occurence threshold", ylab = "number of sites")
+	xlab = "occurrence threshold", ylab = "number of sites")
 
 plot(i, r[, 2], type = "b",
-	xlab = "occurence threshold", ylab = "number of species")
+	xlab = "occurrence threshold", ylab = "number of species")
 
 plot(i, r[, 1] / r[, 2], type = "b",
-	xlab = "occurence threshold", ylab = "number of sites / number of species")
+	xlab = "occurrence threshold", ylab = "number of sites / number of species")
 	
 plot(i, r[, 3], type = "b",
-	xlab = "occurence threshold", ylab = "matrix fill")
+	xlab = "occurrence threshold", ylab = "matrix fill")
 dev.off()
 }
 \keyword{ methods }

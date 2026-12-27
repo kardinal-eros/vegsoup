@@ -160,7 +160,7 @@ header(x)
   \item{ rule }{
     Integer vector of length equal to the number of plots \code{nrow(obj)}.
     The lengths of runs of equal values in this vector are used to insert
-    vertical rule mimicked by the pipe gylph (\code{'|'}).
+    vertical rule mimicked by the pipe glyph (\code{'|'}).
   }
   \item{ short.names }{
     Use taxon abbreviation instead of long scientific names. Dots are
@@ -296,7 +296,7 @@ Z <- read.delim(file, colClasses = "character")
 Z <- taxonomy(Z)
 
 # groome abundance scale codes to fit the standard
-# of the extended Braun-Blanquet scale used in the origional publication
+# of the extended Braun-Blanquet scale used in the original publication
 X$cov <- gsub("m", "2m", X$cov)
 X$cov <- gsub("a", "2a", X$cov)
 X$cov <- gsub("b", "2b", X$cov)

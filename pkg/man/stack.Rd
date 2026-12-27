@@ -78,7 +78,7 @@ stackCoordinates(dsn, layer, schema, round = TRUE, verbose = TRUE, ...)
     Character used to code absences. Can be missing, see \sQuote{Details}.
   }
   \item{ discard }{
-     Names of additinal columns to be discarded.
+     Names of additional columns to be discarded.
   }
 # Arguments for function stackCoordinates
   \item{ dsn }{
@@ -113,7 +113,7 @@ stackCoordinates(dsn, layer, schema, round = TRUE, verbose = TRUE, ...)
   file is supplied, data is imported using
   \code{read.csv(..., colClasses = "character")}. This matters if species
   abundances were recorded on a non-ordinal scale (e.g. integers) and shall
-  later be treated as continuos. The \code{\linkS4class{Coverscale}}) class
+  later be treated as continuous. The \code{\linkS4class{Coverscale}}) class
   controls these conversions.
 
   Internal checking of type conversion is performed using

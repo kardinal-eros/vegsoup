@@ -22,7 +22,7 @@ setGeneric("confusion",
 	return(r)
 }
 
-#	compute overall accuracy, Cohen's Kappa and Goodman and Kruskal's Lamda
+#	compute overall accuracy, Cohen's Kappa and Goodman and Kruskal's Lambda
 ".confusion" <- function (t, N) {
 	stopifnot(is.table(t))
 	D <- sum(diag(t))

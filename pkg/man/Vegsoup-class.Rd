@@ -105,7 +105,7 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	}
 	\item{layers}{
 	  \code{signature(obj = "Vegsoup")}:
-	  modifies an object's layer structure by suppling a layer combination
+	  modifies an object's layer structure by supplying a layer combination
 	  rule as a \code{"character"} vector \code{'collapse'}.
 	}
 	\item{layers<-}{
@@ -122,10 +122,10 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	}
 	\item{coverscale<-}{
 	  \code{signature(obj = "Vegsoup", value = "character")}:
-	  sets the coverscale by suppling a name as recognized by the class
+	  sets the coverscale by supplying a name as recognized by the class
 	  creator function \code{\link{Coverscale}}.
 	  \code{signature(obj = "Vegsoup", value = "Coverscale")}:
-	  sets the coverscale by suppling a \code{"Coverscale"} object.
+	  sets the coverscale by supplying a \code{"Coverscale"} object.
 	}
 	\item{BraunBlanquetReduce}{
 	  \code{signature(obj = "Vegsoup")}:
@@ -399,7 +399,7 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	}
 	\item{elevation}{
 	  \code{signature(obj = "Vegsoup")}:
-	  queries elevation for plot coordinates from the SRTM3 data set.
+	  queries elevation for plot coordinates from web services.
 	}
 	\item{quicklook}{
 	  \code{signature(obj = "Vegsoup")}:

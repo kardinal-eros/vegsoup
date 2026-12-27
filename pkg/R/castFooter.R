@@ -2,14 +2,14 @@
 #	schema[ 1 ] prune either species or plot
 #	schema[ 2 ] prune either abundance or plot
 
-#	species.first = TRUE, abundance.first = FASLE, multiple = TRUE
+#	species.first = TRUE, abundance.first = FALSE, multiple = TRUE
 #	Melica nutans: 262 +, 264 1
 #	Carex aterima: 1, 109, 23
 
 #	species.first = TRUE, abundance.first = TRUE, multiple = FALSE
 #	Aster bellidiastrum: 1, 5
 
-#	species.first = FALSE, abundance.first = FASLE
+#	species.first = FALSE, abundance.first = FALSE
 #	11: Aster bellidiastrum 1, Linum catharticum +, Lotus comiculatus +
 
 #	species.first = FALSE, abundance.first = TRUE

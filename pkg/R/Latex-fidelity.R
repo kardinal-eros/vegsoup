@@ -95,12 +95,12 @@
 
 		#	good language for low thresholds
 		if (footer.threshold < 4) {
-			footer <- paste("\\textbf{Occuring only ",
+			footer <- paste("\\textbf{Occurring only ",
 				c("once", "twice", "thrice")[footer.threshold], " }",
 				paste(tmp, collapse = "\n\n "), sep = "")
 			}
 			else {
-			footer <- paste("\\textbf{Occuring only ",
+			footer <- paste("\\textbf{Occurring only ",
 				footer.threshold, " times:}",
 				paste(tmp, collapse = "\n\n "), sep = "")
 		}
@@ -138,7 +138,7 @@
 
 .latexEscapeFooter <- function (footer) {
 	footer <- .latexTimes(footer)
-	#	& gylph used in sites(obj)
+	#	& glyph used in sites(obj)
 	footer <- gsub("&", "\\&", footer, fixed = TRUE)
 	
 	return(footer)
@@ -182,7 +182,7 @@
 	# additional user supplied text
 	caption <- paste(caption, caption.text, collapse = " ")
 
-	#	prepare intermediate result for formating
+	#	prepare intermediate result for formatting
 	names(tex) <- col.names
 	tex <- as.matrix(tex)
 	tex[tex == 0] <- "."

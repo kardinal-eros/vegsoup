@@ -61,7 +61,7 @@ richness(species(x))
 # compared to richness(dta, "sample")!
 rowSums(x)
 
-# extact number of unique species per partition
+# exact number of unique species per partition
 richness(VegsoupPartition(x, k = 2), "partition")
 }
 \keyword{ methods }

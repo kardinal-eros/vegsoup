@@ -73,7 +73,7 @@ require(vegsoup)
 data(barmstein)
 x <- barmstein
 
-# deparse compund taxon and layer replicates
+# deparse compound taxon and layer replicates
 a <- splitAbbr(x)
 head(a)
 
@@ -97,7 +97,7 @@ m <- cbind(a[rownames(m), ], m)
 # and this can be converted bach to class 'Species'
 ( stackSpecies(m) )
 
-# indexing of 'Vegsoup' object by suppling indices of the the species matrix
+# indexing of 'Vegsoup' object by supplying indices of the the species matrix
 # elements according to 'as.matrix' method
 x[, rownames(a)[sample(1:ncol(x), 10)]]
 

@@ -91,7 +91,7 @@ setMethod("FisherTest",
 	N <- nrow(obj)						# number of plots
 	n_i <- colSums(as.logical(obj))		# species frequencies
 	N_pi <- table(partitioning(obj))	# number of plots in partition
-	n_pi <- contingency(obj)			# number of occurences in partition
+	n_pi <- contingency(obj)			# number of occurrences in partition
 
 	res <- n_pi
 

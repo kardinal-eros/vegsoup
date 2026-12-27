@@ -28,7 +28,7 @@ Returns sample quantiles corresponding to the given probabilities for each speci
 	numeric vector of probabilities. See \code{\link[stats:quantile]{quantile}}.
   }
   \item{ na.rm }{
-	Not used. A community matrix in \pkg{vegsoup} is not allowd to have \code{NAs}!
+	Not used. A community matrix in \pkg{vegsoup} is not allowed to have \code{NAs}!
   }
   \item{ names }{
 	Not used.
@@ -37,7 +37,7 @@ Returns sample quantiles corresponding to the given probabilities for each speci
 	Selecting one of the nine quantile algorithms. See \code{\link[stats:quantile]{quantile}}.
   }
   \item{ coverscale }{
-	Recode abundances and return orginal scale. Only applies if \code{is.ordinal(x)}
+	Recode abundances and return original scale. Only applies if \code{is.ordinal(x)}
 	evaluates to \code{TRUE}.
   }
   \item{ \dots }{
@@ -47,7 +47,7 @@ Returns sample quantiles corresponding to the given probabilities for each speci
 
 \details{
 %%There is special meaning of argument \code{na.rm} that is used to handle missing observations of species in the community matrix. Those absences are conveniently coded as zeros. If \code{na.rm = TRUE} all zeros are replaced by \code{NA} and the function returns \code{NA} for absence of a particular species in a respective cluster. If \code{na.rm = FALSE} zeros are treated as is.
-If the input object has layers the summary statistics are calculated for each layer. If abundances are ordinal \code{as.numeric(obj)} is used to obtain numeric values for calculation. If \code{coverscale = TRUE} results are back converted to ordinal scale (e.g. Braun-Blanquet scale), otherwise will be returned as class midpoints as defiuned in \code{coverscale(x)}. Note, suppling presence/absence data is supported, however, results may be meaningless.
+If the input object has layers the summary statistics are calculated for each layer. If abundances are ordinal \code{as.numeric(obj)} is used to obtain numeric values for calculation. If \code{coverscale = TRUE} results are back converted to ordinal scale (e.g. Braun-Blanquet scale), otherwise will be returned as class midpoints as defiuned in \code{coverscale(x)}. Note, supplying presence/absence data is supported, however, results may be meaningless.
 
 For \code{Vegsoup} objects values for the whole (unpartitioned) data set are returned.
 }

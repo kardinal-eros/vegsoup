@@ -36,7 +36,7 @@ setMethod("stride",
 			return(r[m]) #! not needed
 }) 
 
-#	S3 method consitency
+#	S3 method consistency
 #stride.Vegsoup <- 
 #	function (x, method, ...) stride(x, ...) # as(x, "matrix")
 #	

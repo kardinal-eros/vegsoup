@@ -13,7 +13,7 @@
 \description{
   Class \code{"VegsoupOptimstride"} is a class directly extending class
   \code{\linkS4class{Vegsoup}} and contains a series of calls to \code{\link{VegsoupPartition}}
-  with varing arguments.
+  with varying arguments.
 }
 
 \section{ Objects from the Class }{

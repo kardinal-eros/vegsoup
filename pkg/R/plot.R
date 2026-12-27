@@ -24,7 +24,7 @@ setMethod("plot",
 		
 		
 	hist(r1, main = "Species richness", xlab = "Number of species")		
-	hist(r2, main = "Species occurences", xlab = "Number of occurences")		
+	hist(r2, main = "Species occurrences", xlab = "Number of occurrences")		
 	plot(r3 / sum(r3), main = "Coverscale", ylab = "Fraction")
 	plot(r4 / sum(r4), main = "Layers", ylab = "Fraction")
 } )

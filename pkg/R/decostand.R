@@ -108,7 +108,7 @@ setReplaceMethod("decostand",
 	}
 )
 
-#	cummulative abundance profile
+#	cumulative abundance profile
 #	De Caceres et al. 2013 Methods in Ecology and Evolution 4: 1167-1177
 cap <- function (x, asVegsoup = FALSE) {
 	a <- as.array(x, mode = "numeric") # default is ?
@@ -122,7 +122,7 @@ cap <- function (x, asVegsoup = FALSE) {
 	
 	#	apply cumsum over array
 	#	we get values for lower layers if an upper one has a value
-	#	we fix that by comparision with species object X
+	#	we fix that by comparison with species object X
 	r <- sapply(apply(a, 2:1, cumsum), unlist)
 
 	#	cast to long format
@@ -132,7 +132,7 @@ cap <- function (x, asVegsoup = FALSE) {
 	z <- rep(n$layer, dim(a)[2] * dim(a)[1])               # layers
 	r <- data.frame(plot = i, abbr = j, layer = z, cov = as.character(r))
 
-	#	we must compare plot, abbr and layer selet the observations to retain
+	#	we must compare plot, abbr and layer select the observations to retain
 	xi <- sprintf("%s%s%s", X[, 1], X[, 2], X[, 3])
 	ri <- sprintf("%s%s%s", r[, 1], r[, 2], r[, 3])
 	

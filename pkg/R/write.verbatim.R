@@ -13,7 +13,7 @@
 		file <- file.path(file)
 	}
 	if (missing(select)) {
-		#message("think about selecting sites varibales? ",
+		#message("think about selecting sites variables? ",
 		#	"try to use all numeric columns"
 		#	select all numeric columns
 		tmp <- as.matrix(sites(obj))
@@ -157,7 +157,7 @@
 		#	add vertical rule
 		if (isTRUE(rule)) {
 			#	rule.ind
-			newcol <- rule.col + (ncol(res) - nrow(obj)) # left most colums
+			newcol <- rule.col + (ncol(res) - nrow(obj)) # left most columns
 			res <- res[, sort(c(seq_len(ncol(res)), newcol))]
 			res[, newcol + seq_len(getK(obj))] <- "|"	
 		}

@@ -16,7 +16,7 @@ plotPCO(x, display = "sites", ...)
 %- maybe also 'usage' for other objects documented here.
 \arguments{
   \item{ x }{
-  A \code{Vegsoup*} obejct
+  A \code{Vegsoup*} object
   }
   \item{ display }{
   See \code{\link[vegan:ordiplot]{ordiplot}}.

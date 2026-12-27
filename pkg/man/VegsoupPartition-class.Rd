@@ -29,7 +29,7 @@
 	}
 	\item{\code{partitioning.method}:}{
 	  Object of class \code{"character"}
-	  giving the method thta was used to create the object.
+	  giving the method that was used to create the object.
 	}
 	\item{\code{k}:}{
 	  Object of class \code{"numeric"}

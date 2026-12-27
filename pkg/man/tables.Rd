@@ -104,10 +104,10 @@ decostand(x) <- NULL
 contingency(x, mode = "R")
 average(x, mode = "R")
 
-# tabulate partitioning vector againts sites column
+# tabulate partitioning vector against sites column
 as.table(x, "expo")
 
-# tabulate partitiong vector againts other vector
+# tabulate partitioning vector against other vector
 y <- rownames(subset(x, "Achnatherum")) # plot names with this species
 y <- y == rownames(x)                   # TRUE where the species occurs
 

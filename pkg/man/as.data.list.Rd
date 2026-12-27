@@ -29,7 +29,7 @@ Package multitable was removed from the CRAN repository.
 Package multitable was removed from the CRAN repository.
 %  This a convenience coercion method for translation to \code{"data.list"} objects.
 %  The current interface is rudimentary and does not accept additional
-%  arguments supplied by function \code{\link{dlcast}}, although it is used internaly
+%  arguments supplied by function \code{\link{dlcast}}, although it is used internally
 %  to perform the conversion.
 }
 

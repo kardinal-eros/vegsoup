@@ -18,7 +18,7 @@
 
 \arguments{
   \item{ obj }{
-	\code{'VegsoupPartiton'} object.
+	\code{'VegsoupPartition'} object.
   }
   \item{ plot }{
 	If \code{TRUE} create a plot, otherwise just return a matrix of partition

@@ -500,7 +500,7 @@ optimized using the below set of methods.
 
 \section{ Spatial methods }{
 
-Methods from spatial packges.
+Methods from spatial packages.
 
  \describe{
   \item{ \code{\link{spTransform}} }{
@@ -583,7 +583,7 @@ Miscellaneous methods and functions.
     geocoding functionality using the grid scheme of tile map services
   }
   \item{ \code{\link{elevation}} }{
-    topographic height information from the SRTM3 data set
+    elevation of plots from web services
   }
  }
 

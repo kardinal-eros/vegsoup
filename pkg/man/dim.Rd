@@ -42,7 +42,7 @@ Get the number of rows, columns, or cells of the species matrix contained in a V
 }
 
 \details{
-  \code{nrow(x)} allways equals the number of plots. \code{ncol(x)} gives the number of species
+  \code{nrow(x)} always equals the number of plots. \code{ncol(x)} gives the number of species
   including layer duplicates. For species richness see \code{\link{richness}}. \code{dim}
   retrieves the dimension of the species matrix of an object and \code{ncell} the numbder of
   cells in the species matrix.

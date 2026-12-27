@@ -72,7 +72,7 @@ str2latlng <- function (xyz, offset = 0.5, sep = ",", style = c("google", "osm")
 	return(res)
 }
 
-#	not documented, trival
+#	not documented, trivial
 whatshere2lnglat <- function (x) {
 	res <- as.numeric(strsplit(x, ",")[[1]])
 	names(res) <- c("latitude", "longitude")
