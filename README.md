@@ -12,7 +12,25 @@ including the complete history (SVN revisions 1 to 910).
 Installation
 ------------
 
-You may directly install the package from GitHub using the below set of commands.
+Ready-made binaries for macOS and Windows are provided by
+[R-universe](https://kardinal-eros.r-universe.dev/vegsoup). They need no
+compiler, and the packages vegsoup depends on are installed as well.
+
+```R
+install.packages("vegsoup", repos = c(
+	"https://kardinal-eros.r-universe.dev",
+	"https://cloud.r-project.org"))
+
+library(vegsoup)
+```
+
+R-universe builds the binaries from the current state of this repository, for
+the current and the previous minor version of R (e.g. 4.6 and 4.5).
+
+### Installation from source
+
+You may also install the package directly from GitHub using the below set of
+commands.
 
 ```R
 # if not already installed
