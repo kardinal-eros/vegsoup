@@ -18,6 +18,15 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-27, version 0.3-5
+
+average and rectangles assigned results to the wrong clusters if plots are not in order of cluster numbers, e.g. for method "kmeans"
+fidelity with method "g" applied a wrong correction, values were too small by a factor that differs between species and clusters
+fidelity with method "chi" returns 0, not Inf, and method "CR" does not stop with an error if a species is present in all plots
+abundant used the default threshold in the examples, because the argument was misspelled
+fixed typos in messages and help pages, also in LaTex tables and KML files
+added tests with expected values for fidelity measures, tables, distances and standardization
+
 --- 2026-12-27, version 0.3-4
 
 decostand(x) <- value and vegdist(x) <- value stopped with an error for external partitions, partitions obtained by a function and k = 1, they are now retained
