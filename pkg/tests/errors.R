@@ -131,3 +131,74 @@ r <- tryCatch(decostand(prt) <- NULL, warning = conditionMessage)
 stopifnot(grepl("not recomputed", r))
 suppressWarnings(decostand(prt) <- NULL)
 stopifnot(identical(partitioning(prt), cl), is.null(decostand(prt)))
+
+#	the same applies if standardization or dissimilarity are replaced
+quiet <- function (expr) suppressMessages(expr)
+x <- barmstein
+for (i in c("ward", "flexible", "pam", "wards")) {
+	prt <- VegsoupPartition(x, k = 3, method = i)
+	quiet(decostand(prt) <- c("hellinger", "standardize"))
+	quiet(vegdist(prt) <- "manhattan")
+	y <- x
+	decostand(y) <- c("hellinger", "standardize")
+	vegdist(y) <- "manhattan"
+	stopifnot(prt@partitioning.method == i)
+	stopifnot(identical(partitioning(prt),
+		partitioning(VegsoupPartition(y, k = 3, method = i))))
+}
+
+for (prt in list(VegsoupPartition(x, clustering = c(1, 1, 2, 2, 3, 3)),
+	VegsoupPartition(x, k = 1))) {
+	cl <- partitioning(prt)
+	m <- prt@partitioning.method
+	decostand(prt) <- "pa"
+	vegdist(prt) <- "manhattan"
+	stopifnot(identical(partitioning(prt), cl), prt@partitioning.method == m)
+	stopifnot(decostand(prt) == "pa", vegdist(prt) == "manhattan")
+}
+
+prt <- VegsoupPartition(x, k = 2, method = function (Xd, X, k) cutree(hclust(Xd), k))
+cl <- partitioning(prt)
+for (r in list(
+	tryCatch(decostand(prt) <- "pa", warning = conditionMessage),
+	tryCatch(vegdist(prt) <- "manhattan", warning = conditionMessage))) {
+	stopifnot(grepl("not recomputed", r))
+}
+suppressWarnings(decostand(prt) <- "pa")
+suppressWarnings(vegdist(prt) <- "manhattan")
+stopifnot(identical(partitioning(prt), cl))
+stopifnot(decostand(prt) == "pa", vegdist(prt) == "manhattan")
+
+#	nothing to do if the method is unchanged
+prt <- VegsoupPartition(x, k = 2)
+r <- tryCatch(vegdist(prt) <- vegdist(prt), message = conditionMessage)
+stopifnot(!grepl("recomputed", r))
+
+#	individual based fidelity depends on standardization
+prt <- VegsoupPartition(x, clustering = c(1, 1, 2, 2, 3, 3))
+fid <- fidelity(prt, method = "r.ind.g", verbose = FALSE)
+r <- tryCatch(decostand(fid) <- "pa", warning = conditionMessage)
+stopifnot(grepl("fidelity values", r))
+
+#	fidelity values are dropped if the partition is recomputed
+prt <- VegsoupPartition(x, k = 3, method = "ward")
+fid <- quiet(fidelity(prt, verbose = FALSE))
+r <- fid
+quiet(decostand(r) <- "pa")
+y <- x
+decostand(y) <- "pa"
+stopifnot(class(r) == "VegsoupPartition", decostand(r) == "pa")
+stopifnot(identical(partitioning(r),
+	partitioning(VegsoupPartition(y, k = 3, method = "ward"))))
+r <- fid
+quiet(vegdist(r) <- "manhattan")
+y <- x
+vegdist(y) <- "manhattan"
+stopifnot(class(r) == "VegsoupPartition", vegdist(r) == "manhattan")
+stopifnot(identical(partitioning(r),
+	partitioning(VegsoupPartition(y, k = 3, method = "ward"))))
+stopifnot(identical(partitioning(VegsoupPartition(fid, k = 2, method = "ward")),
+	partitioning(VegsoupPartition(x, k = 2, method = "ward"))))
+#	and can be calculated again
+fid <- quiet(fidelity(r, verbose = FALSE))
+stopifnot(inherits(fid, "VegsoupPartitionFidelity"))

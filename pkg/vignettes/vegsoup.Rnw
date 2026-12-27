@@ -683,7 +683,7 @@ KML(prt, "windsfeld.kml")
 \item The cover scale \verb@"braun.blanquet"@ distinguishes \verb@2m@, \verb@2a@ and \verb@2b@. Use \verb@"braun.blanquet2"@ if the data has the code \verb@2@.
 \item If abbreviations do not match the taxonomic reference list, \verb@SpeciesTaxonomy@ prints them and returns no valid object. Correct the raw data rather than using \verb@pmatch = TRUE@.
 \item Methods \verb@"kmeans"@ and \verb@"fanny"@ depend on random numbers. Use argument \verb@seed@ to make results reproducible.
-\item Replacing \verb@decostand@ or \verb@vegdist@ of a partitioned object recalculates the clusters with the same method, a message is given. Fidelity values have to be calculated again.
+\item Replacing \verb@decostand@ or \verb@vegdist@ of a partitioned object recalculates the clusters with the same method, a message is given. External partitions are retained. Fidelity values have to be calculated again.
 \item For testing, \verb@coenoflex@ simulates data sets of any size along two gradients.
 \end{itemize}
 

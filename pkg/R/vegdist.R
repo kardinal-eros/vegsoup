@@ -58,11 +58,9 @@ setReplaceMethod("vegdist",
 		if (method == -1)
 			stop("ambiguous distance method")
 		
-		if (method != x@partitioning.method) {
+		if (method != vegdist(x)) {
 			x@dist <- method
-			#	recompute
-			x <- VegsoupPartition(x, k = getK(x), method = x@partitioning.method)
-			message("recomputed partitioning")
+			x <- .recomputePartition(x)
 		}
 		return(x)
 	}

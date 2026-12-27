@@ -73,6 +73,10 @@ Compute a dissimilarity matrix as specified by \code{vegdist(x)} by internal cal
   If \code{vegdist} is rested using the replacement method \code{vegdist<-} for
   objects of classes \code{'VegsoupPartition'} and \code{'VegsoupPartitionFidelity'}
   the respective objects are recomputed as to honor the changed distance method.
+  External partitions, a single cluster and partitions obtained by a user
+  supplied function (with a warning) are retained. If the partition of an object
+  of class \code{'VegsoupPartitionFidelity'} is recomputed, the fidelity values
+  are dropped and an object of class \code{'VegsoupPartition'} is returned.
   %%  The argument \code{mode} controls if the distances are obtained for objects,
   %%  the plots (\emph{Q mode}) or variables, the species (\emph{R mode}).
 

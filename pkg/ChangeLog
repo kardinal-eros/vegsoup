@@ -18,6 +18,13 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-27, version 0.3-4
+
+decostand(x) <- value and vegdist(x) <- value stopped with an error for external partitions, partitions obtained by a function and k = 1, they are now retained
+decostand(x) <- value accepts more than one method for objects of class VegsoupPartition
+decostand(x) <- value, vegdist(x) <- value and VegsoupPartition stopped with an error for objects of class VegsoupPartitionFidelity, they now drop the fidelity values and return a VegsoupPartition
+vegdist(x) <- value does not recompute partitions if the distance method is unchanged
+
 --- 2026-12-27, version 0.3-3
 
 decostand(x) <- NULL recomputed partitions always with method "ward", it now uses the method of the object, external partitions are retained
