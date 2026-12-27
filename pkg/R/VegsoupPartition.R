@@ -269,6 +269,10 @@
 	}
 	
 	#	develop class VegsoupPartition from class Vegsoup
+	#	fidelity values don't apply to a new partition
+	if (inherits(obj, "VegsoupPartitionFidelity")) {
+		obj <- as(obj, "VegsoupPartition")
+	}
 	r <- new("VegsoupPartition", obj)
 	#	assign class slots
 	r@part <- G

@@ -42,8 +42,10 @@ setReplaceMethod("decostand",
 	m <- x@partitioning.method
 	if (m %in% c("ward", "flexible", "pam", "kmeans", "optpart",
 		"wards", "fanny", "FCM", "KM")) {
+		fidelity <- inherits(x, "VegsoupPartitionFidelity")
 		x <- VegsoupPartition(x, k = getK(x), method = m)
 		message("recomputed partitioning")
+		if (fidelity) message("dropped fidelity values, they have to be calculated again")
 	} else if (!m %in% c("", "external")) {
 		#	a single cluster and external partitions depend neither on
 		#	standardization nor on dissimilarity, but user supplied

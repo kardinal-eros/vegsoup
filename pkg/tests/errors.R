@@ -179,3 +179,26 @@ prt <- VegsoupPartition(x, clustering = c(1, 1, 2, 2, 3, 3))
 fid <- fidelity(prt, method = "r.ind.g", verbose = FALSE)
 r <- tryCatch(decostand(fid) <- "pa", warning = conditionMessage)
 stopifnot(grepl("fidelity values", r))
+
+#	fidelity values are dropped if the partition is recomputed
+prt <- VegsoupPartition(x, k = 3, method = "ward")
+fid <- quiet(fidelity(prt, verbose = FALSE))
+r <- fid
+quiet(decostand(r) <- "pa")
+y <- x
+decostand(y) <- "pa"
+stopifnot(class(r) == "VegsoupPartition", decostand(r) == "pa")
+stopifnot(identical(partitioning(r),
+	partitioning(VegsoupPartition(y, k = 3, method = "ward"))))
+r <- fid
+quiet(vegdist(r) <- "manhattan")
+y <- x
+vegdist(y) <- "manhattan"
+stopifnot(class(r) == "VegsoupPartition", vegdist(r) == "manhattan")
+stopifnot(identical(partitioning(r),
+	partitioning(VegsoupPartition(y, k = 3, method = "ward"))))
+stopifnot(identical(partitioning(VegsoupPartition(fid, k = 2, method = "ward")),
+	partitioning(VegsoupPartition(x, k = 2, method = "ward"))))
+#	and can be calculated again
+fid <- quiet(fidelity(r, verbose = FALSE))
+stopifnot(inherits(fid, "VegsoupPartitionFidelity"))

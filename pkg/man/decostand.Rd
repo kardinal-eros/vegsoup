@@ -88,6 +88,12 @@ measurements and the size structure of ecological communities.
   retained. Partitions obtained by a user supplied function are also retained,
   but a warning is given, because the function is not stored in the object.
 
+  If the partition of an object of class \emph{VegsoupPartitionFidelity} is
+  recomputed, the fidelity values are dropped and an object of class
+  \emph{VegsoupPartition} is returned. Use \code{\link{fidelity}} to calculate
+  them again. Setting \code{decostand(x) <- NULL} neither recomputes the
+  partition nor drops the values of such objects.
+
   Manipulation of the sites data has to be performed by modifying elements of
   \emph{slot 'sites'}, which is represented as \code{data.frame}. Use the
   extract and replace operators \code{\link[=Extract]{"$"}} and
