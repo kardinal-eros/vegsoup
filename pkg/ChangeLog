@@ -18,6 +18,11 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-27, version 0.3-3
+
+decostand(x) <- NULL recomputed partitions always with method "ward", it now uses the method of the object, external partitions are retained
+Latex with mode = 2 did not replace the times glyph (U+2715) in names of hybrids, pdflatex stopped with an error
+
 --- 2026-12-26, version 0.3-2
 
 optindval did not optimize, the best reassignment of each iteration was lost unless it was found for the last plot, partitions differ from earlier versions

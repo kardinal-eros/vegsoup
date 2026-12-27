@@ -19,6 +19,16 @@ if (requireNamespace("Hmisc", quietly = TRUE)) {
 		stopifnot(setequal(i$parameter, columns))
 	}
 
+	#	no times glyph is left, there is a hybrid in the data set
+	stopifnot(any(grepl("\u2715", taxon(fid), fixed = TRUE)))
+	tex <- readLines(file, encoding = "UTF-8")
+	stopifnot(!any(grepl("\u2715", tex, fixed = TRUE)))
+	stopifnot(any(grepl("$\\times$", tex, fixed = TRUE)))
+	#	the same for mode 1, where the hybrid can be in the footer
+	Latex(fid, file = file, footer.threshold = 3)
+	tex <- readLines(file, encoding = "UTF-8")
+	stopifnot(!any(grepl("\u2715", tex, fixed = TRUE)))
+
 	#	values of a character and a numeric column
 	x <- x[partitioning(fid) == 1, ]
 	y <- res$footer.sites[[1]]
