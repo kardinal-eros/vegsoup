@@ -18,6 +18,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-27, version 0.3-6
+
+new method differential, differential taxa according to Tsiripidis et al. (2009)
+
 --- 2026-12-27, version 0.3-5
 
 average and rectangles assigned results to the wrong clusters if plots are not in order of cluster numbers, e.g. for method "kmeans"
