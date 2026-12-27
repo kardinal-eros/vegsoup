@@ -1,6 +1,8 @@
 vegsoup
 ========
 
+[![R-CMD-check](https://github.com/kardinal-eros/vegsoup/actions/workflows/R-CMD-check.yaml/badge.svg?branch=master)](https://github.com/kardinal-eros/vegsoup/actions/workflows/R-CMD-check.yaml)
+
 R package with S4 classes and methods for phytosociology (vegetation-plot data).
 
 Development takes place in this repository. It was moved from
