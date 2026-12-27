@@ -25,7 +25,7 @@ setMethod("average",
 			res <- res / contingency(obj)
 			#	division by zero
 			res[is.na(res)] <- 0
-			colnames(res) <- unique(partitioning(obj))
+			colnames(res) <- sort(unique(partitioning(obj))) # as returned by aggregate()
 			rownames(res) <- colnames(obj)
 		}
 		return(res)

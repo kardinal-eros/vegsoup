@@ -36,8 +36,8 @@
   \code{fidelity(obj, method = "fisher")}. \code{Phi} and \code{Indval} are
   also faster implementations compared to \code{fidelity} without option
   \code{fast = TRUE}. All three methods do not return an \code{'VegsoupPartitionFidelity'}
-  object, but the requested statistic as a \code{"data.frame"}! Take \code{sqrt(Indval(x))}
-  to obtain comparable results with \code{fidelity(x, method = "IndVal.g")}.
+  object, but the requested statistic as a \code{"data.frame"}! \code{Indval(x)}
+  returns the same values as \code{fidelity(x, method = "IndVal.g")}.
 }
 
 \usage{

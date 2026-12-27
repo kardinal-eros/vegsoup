@@ -337,7 +337,7 @@
 	return(r)
 }
 
-#	G statsitic
+#	G statistic
 .g.s <- function (sav, gmv, group = NULL, ...) {
 
 #	observed frequencies
@@ -377,10 +377,10 @@
 			}
 		}
 		g <- 2 * g
-		q1 <- 1 + (1 / (6 * N))
-		q2 <- (N / n) + (N / (N - n)) - 1
-		q3 <- (N / Np) + (N / (N - Np)) - 1
-		q <- q1 * q2 * q3
+		#	Williams' correction
+		q1 <- (N / n) + (N / (N - n)) - 1
+		q2 <- (N / Np) + (N / (N - Np)) - 1
+		q <- 1 + (q1 * q2) / (6 * N)
 		
 		r[i] <- g / q
 	}
@@ -400,6 +400,8 @@
 		np <- sum(sav * (gmv == levels(gmv)[i]))
 		#	eq (13) Chytry et al 2002:82
 		r[i] <- (N * (abs(N * np - n * Np) - (N / 2))^2) / (n * Np * (N - n) * (N - Np))
+		#	not defined for species present in all plots
+		if (n == N) r[i] <- 0
 	}
 	if (!is.null(group)) r <- r[group]
 	return(r)
@@ -490,12 +492,9 @@
 
 #	constancy ratio as defined in Willner et al. 2009
 .cr.s <- function (sav, gmv, group = NULL, ...) {
-	sav[sav > 0] <- 1
-	cnst <- table(sav, gmv)
-	cnst[1,] <- colSums(cnst)
-	cnst <- round(apply(cnst, 2,
-		function (x) x[2] / x[1]) * 100, 0)
-	N <- length(sav)
+	cnst <- vapply(levels(gmv),
+		FUN = function (x) round(mean(sav[gmv == x] > 0) * 100, 0),
+		FUN.VALUE = numeric(1))
 	#	avoid ratios greater than 100
 	cnst[cnst > 0 & cnst < 1] <- 1
 		r <- vector("numeric", nlevels(gmv))

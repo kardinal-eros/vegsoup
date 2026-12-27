@@ -14,12 +14,12 @@ setMethod("rectangles",
 	if (missing(plot)) {
 		plot = TRUE	
 	}
-	p <- unique(partitioning(obj))
+	p <- sort(unique(partitioning(obj)))
 	d <- dim(obj)
 	
 	#	subsetting will issue a warning
 	#	this is harmless and not of interessent at this point
-	res <- suppressWarnings(t(sapply(sort(p), function(x) {
+	res <- suppressWarnings(t(sapply(p, function(x) {
 		dim(obj[partitioning(obj) == x, ])
 	})))
 	
