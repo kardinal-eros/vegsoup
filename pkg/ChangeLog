@@ -22,6 +22,7 @@ implement a more general method comparison frame work
 
 average and rectangles assigned results to the wrong clusters if plots are not in order of cluster numbers, e.g. for method "kmeans"
 fidelity with method "g" applied a wrong correction, values were too small by a factor that differs between species and clusters
+fidelity with methods "CR" and "TCR" follows the definition of Willner et al. (2009), the value of a cluster is divided by the highest value of all other clusters, values can be greater than 1
 fidelity with method "chi" returns 0, not Inf, and method "CR" does not stop with an error if a species is present in all plots
 abundant used the default threshold in the examples, because the argument was misspelled
 fixed typos in messages and help pages, also in LaTex tables and KML files

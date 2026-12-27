@@ -184,9 +184,29 @@ stopifnot(all.equal(chi["bb@hl", 1],
 #	not defined for species that are present in all plots
 stopifnot(chi["cc@hl", ] == 0)
 
-#	constancy ratio
-r <- round(100 * np / Np)
-stopifnot(equal(fid("CR"), r / apply(r, 1, max)))
+#	constancy ratio and total cover ratio, Willner et al. (2009)
+#	value of a cluster divided by the highest value of the other clusters,
+#	where constancy is at least 1 % and total cover at least 0.1 %
+#	constancy: 0 100 0, 100 50 20, 100 100 100, 33.3 0 80, 33.3 50 40
+stopifnot(equal(fid("CR"), ref(
+	0, 100 / 1, 0,
+	100 / 50, 50 / 100, 20 / 100,
+	1, 1, 1,
+	(100 / 3) / 80, 0, 80 / (100 / 3),
+	(100 / 3) / 50, 50 / 40, 40 / 50)))
+#	total cover: 0 15 0, 20 2.5 0.2, 1 1 1, 1 0 15, 1.33 1 2
+stopifnot(equal(fid("TCR"), ref(
+	0, 15 / 0.1, 0,
+	20 / 2.5, 2.5 / 20, 0.2 / 20,
+	1, 1, 1,
+	1 / 15, 0, 15 / 1,
+	(4 / 3) / 2, 1 / 2, 2 / (4 / 3))))
+#	zero if the highest constancy is below 20 % or the highest total cover below 1 %
+k <- factor(rep(1:2, c(6, 5)))
+stopifnot(vegsoup:::.cr.s(c(1, rep(0, 10)), k) == 0)
+stopifnot(all.equal(vegsoup:::.cr.s(c(rep(0, 6), 1, rep(0, 4)), k), c(0, 20)))
+stopifnot(vegsoup:::.tcr.ind.s(c(5, rep(0, 10)), k) == 0)
+stopifnot(all.equal(vegsoup:::.tcr.ind.s(c(12, rep(0, 10)), k), c(20, 0)))
 
 #	standardised phi of target cluster and all other plots
 phi <- function (x) {

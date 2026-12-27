@@ -490,34 +490,36 @@
 	return(r)
 }
 
-#	constancy ratio as defined in Willner et al. 2009
-.cr.s <- function (sav, gmv, group = NULL, ...) {
-	cnst <- vapply(levels(gmv),
-		FUN = function (x) round(mean(sav[gmv == x] > 0) * 100, 0),
+#	ratio between the value of each group and the highest value of all other groups
+#	floor: lowest value other than zero, limits ratios if a species is absent
+#	from all other groups
+#	low: all ratios are zero if the highest value is below
+.ratioGroups <- function (x, floor, low) {
+	x[is.na(x)] <- 0
+	if (max(x) < low) return(numeric(length(x)))
+	x[x > 0 & x < floor] <- floor
+	vapply(seq_along(x),
+		FUN = function (i) x[i] / max(floor, x[-i]),
 		FUN.VALUE = numeric(1))
-	#	avoid ratios greater than 100
-	cnst[cnst > 0 & cnst < 1] <- 1
-		r <- vector("numeric", nlevels(gmv))
-		#	avoid high values for species with low constancy
-		if (!all(cnst <= 20)) {
-			for (i in seq_len(nlevels(gmv))) {
-					r[i] <- cnst[i] / max(cnst)
-			}
-		}
+}
+
+#	constancy ratio as defined in Willner et al. 2009, constancy in percent
+.cr.s <- function (sav, gmv, group = NULL, ...) {
+	x <- vapply(levels(gmv),
+		FUN = function (x) mean(sav[gmv == x] > 0) * 100,
+		FUN.VALUE = numeric(1))
+	r <- .ratioGroups(unname(x), floor = 1, low = 20)
 	if (!is.null(group)) r <- r[group]
 	return(r)
 }
 
 #	total cover ratio as defined in Willner et al. 2009
+#	total cover is the average cover in percent including zeros
 .tcr.ind.s <- function (sav, gmv, group = NULL, ...) {
-	#	avoid ratios greater than 100
-	#	cnst[cnst > 0 & cnst < 1] <- 1
-	#	avoid high values for species with low cover
-#		if (!max(sav) < 1) {
-			r <- vapply(seq_len(nlevels(gmv)),
-				FUN = function (x) mean(sav[gmv == levels(gmv)[x]]) / max(sav),
-				FUN.VALUE = numeric(1))
-#		}
+	x <- vapply(levels(gmv),
+		FUN = function (x) mean(sav[gmv == x]),
+		FUN.VALUE = numeric(1))
+	r <- .ratioGroups(unname(x), floor = 0.1, low = 1)
 	if (!is.null(group)) r <- r[group]
 	return(r)
 }
