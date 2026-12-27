@@ -149,6 +149,7 @@ exportMethods(
 	"coordinates<-",
 	"decostand",
 	"decostand<-",
+	"differential",
 	"dim",
 	"disdiam",
 	"elevation",
