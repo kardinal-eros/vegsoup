@@ -42,7 +42,7 @@ jobs:
       - name: Install LaTeX packages
         run: |
           tlmgr update --self
-          tlmgr install natbib graphics amsmath tools hanging hyperref
+          tlmgr install natbib graphics amsmath tools hanging hyperref grfext
 
       # the package lives in the subdirectory pkg
       - uses: r-lib/actions/setup-r-dependencies@v2
