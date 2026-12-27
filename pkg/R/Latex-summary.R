@@ -163,8 +163,7 @@
 	#	times glyph in hybrid combinations	
 	tex <- sapply(tex, function (x) {
 			tmp <- x
-			#	replace \u00D7
-			tmp[, 1] <- gsub("\u00D7", "$\\times$", tmp[, 1], fixed = TRUE)
+			tmp[, 1] <- .latexTimes(tmp[, 1])
 			#	make taxa having cons >= a user defined constancy threshold
 			#	check first if we have a singleton
 			if (any(tmp[, 5] < 100)) {
@@ -176,8 +175,7 @@
 	
 	footer.species <- sapply(footer.species, function (x) {
 			tmp <- x
-			#	replace \u00D7
-			tmp[, 2] <- gsub("\u00D7", "$\\times$", tmp[, 2], fixed = TRUE)
+			tmp[, 2] <- .latexTimes(tmp[, 2])
 			tmp
 			}, simplify = FALSE)
 		

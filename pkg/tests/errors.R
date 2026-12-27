@@ -101,3 +101,33 @@ stopifnot(all(b[, , "hl"] == a[rownames(b), colnames(b), "hl"]))
 #	there is nothing to accumulate with a single layer
 decostand(x) <- "cap"
 stopifnot(all.equal(unname(as.matrix(x)), unname(as.matrix(barmstein)[, colnames(x)])))
+
+#	removing standardization recomputes with the same method
+x <- barmstein
+decostand(x) <- "pa"
+y <- x
+decostand(y) <- NULL
+for (i in c("ward", "flexible", "pam", "wards")) {
+	prt <- VegsoupPartition(x, k = 3, method = i)
+	decostand(prt) <- NULL
+	stopifnot(is.null(decostand(prt)), prt@partitioning.method == i)
+	stopifnot(identical(partitioning(prt),
+		partitioning(VegsoupPartition(y, k = 3, method = i))))
+}
+
+#	external partitions and a single cluster remain as they are
+prt <- VegsoupPartition(x, clustering = c(1, 1, 2, 2, 3, 3))
+cl <- partitioning(prt)
+decostand(prt) <- NULL
+stopifnot(identical(partitioning(prt), cl), prt@partitioning.method == "external")
+prt <- VegsoupPartition(x, k = 1)
+decostand(prt) <- NULL
+stopifnot(getK(prt) == 1)
+
+#	functions are not stored, thus partitions can't be recomputed
+prt <- VegsoupPartition(x, k = 2, method = function (Xd, X, k) cutree(hclust(Xd), k))
+cl <- partitioning(prt)
+r <- tryCatch(decostand(prt) <- NULL, warning = conditionMessage)
+stopifnot(grepl("not recomputed", r))
+suppressWarnings(decostand(prt) <- NULL)
+stopifnot(identical(partitioning(prt), cl), is.null(decostand(prt)))
