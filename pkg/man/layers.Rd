@@ -121,7 +121,7 @@ layers(x)
 # assign wl to sl, tl1 and tl2
 # see ?windsfeld for details
 x1 <- layers(x, aggregate = "layer",
-				collapse = c("hl", "ml", "wl", "wl", "wl"),
+				collapse = c("ml", "hl", "wl", "wl", "wl"),
 				verbose = TRUE)
 layers(x1)
 # check dimension of data set

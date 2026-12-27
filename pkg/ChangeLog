@@ -18,6 +18,14 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-27, version 0.3-7
+
+data set windsfeld imported again from repository vegsoup-data, with current names of taxa, altitudes were replaced by those of the digital elevation model of Austria
+in windsfeld, precision.horizontal is now accuracy and syntaxon.abbr is association.abbr, precision.vertical was dropped, new variables alliance, location, observer, soil and others
+order of layers of windsfeld is now tl1, tl2, sl, hl, ml
+added script data-raw/windsfeld.R
+example of layers interchanged the herb and moss layer
+
 --- 2026-12-27, version 0.3-5
 
 average and rectangles assigned results to the wrong clusters if plots are not in order of cluster numbers, e.g. for method "kmeans"

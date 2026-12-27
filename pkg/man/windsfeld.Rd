@@ -20,12 +20,31 @@ A \code{\link{Vegsoup}} object
 Species abundances were estimated adopting the nine-point Braun-Blanquet scale
 (see \code{\link{Coverscale}}). Taxonomy of vascular plants agrees with Fischer
 et al. (2008), lichens with \enc{Türk}{Tuerk} & Hafellner 2010 and bryophytes
-with \enc{Köckinger}{Koeckinger} et al. (2012). On sample plot (wf60 to wf70)
+with \enc{Köckinger}{Koeckinger} et al. (2012). On sample plots wf60 to wf70
 no cryptogams were recorded. The data set has five layers \code{hl}, \code{ml},
 \code{sl}, \code{tl1} and  \code{tl2}, where hl means herb layer, ml moos
 layer, sl shrub layer and tl1 lower tree layer and tl2 upper tree layer,
-respectively. The sites data contains e.\,g. information about stand heights,
-cover of layers, snow cover. Precise sampling locations are provided.
+respectively. Precise sampling locations are provided.
+
+The sites data contains, among others, the variables:
+\describe{
+  \item{\code{altitude}}{altitude (m), obtained from the locations of plots with
+  the digital elevation model of Austria (resolution 10 m, see \code{\link{elevation}}),
+  not measured in the field}
+  \item{\code{accuracy}}{horizontal accuracy of the location (m)}
+  \item{\code{expo}, \code{slope}}{aspect and slope (degrees)}
+  \item{\code{cov}, \code{tcov1}, \code{tcov2}, \code{scov}, \code{hcov}, \code{mcov}}{cover (\%)
+  of all layers, the two tree layers, the shrub, the herb and the moss layer}
+  \item{\code{htl1}, \code{htl2}, \code{hsl}, \code{hhl1}, \code{hhl2}}{heights of layers (m)}
+  \item{\code{plsx}, \code{plsy}}{edge lengths of plots (m)}
+  \item{\code{snowmelt}}{time of snowmelt}
+  \item{\code{alliance}, \code{alliance.code}}{alliance and its code}
+  \item{\code{association.abbr}}{abbreviated name of the association or community}
+  \item{\code{soil}, \code{soil.depth}, \code{soil.comment}}{notes on soils, in German}
+}
+
+The data set is maintained in the repository
+\url{https://github.com/kardinal-eros/vegsoup-data}, folder \file{windsfeld dta}.
 }
 
 \usage{

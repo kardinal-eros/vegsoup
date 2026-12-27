@@ -1,5 +1,5 @@
 Package: vegsoup
-Version: 0.3-5
+Version: 0.3-7
 Date: 2026-12-27
 Title: Classes and Methods for Phytosociology
 Authors@R: c(person("Roland", "Kaiser", role = c("aut", "cre"),
