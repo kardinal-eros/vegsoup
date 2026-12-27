@@ -61,25 +61,31 @@ stackCoordinates <- function (dsn, layer, schema, round = TRUE, verbose = TRUE, 
 	coords <- terra::crds(pt, df = FALSE)
 	coords <- as.data.frame(coords)
 
+	# attributes as vectors, pt[[ ]] returns a data.frame
+	attr.values <- as.data.frame(pt)
+	plot <- as.character(attr.values[[schema[1]]])
+	if (length(schema) == 2)
+		elevation <- as.numeric(as.character(attr.values[[schema[2]]]))
+
 	# build df depending on presence of Z and schema length
 	if (!withz && length(schema) == 1) {
 		df <- data.frame(
 			coords,
-			plot = as.character(pt[[schema[1]]]),
+			plot = plot,
 			stringsAsFactors = FALSE
 		)
 	} else if (!withz && length(schema) == 2) {
 		df <- data.frame(
 			coords,
-			elevation = as.numeric(as.character(pt[[schema[2]]])),
-			plot      = as.character(pt[[schema[1]]]),
+			elevation = elevation,
+			plot      = plot,
 			stringsAsFactors = FALSE
 		)
 	} else if (withz && length(schema) == 1) {
 		df <- data.frame(
 			coords[, 1:2, drop = FALSE],
 			elevation = coords[, 3],
-			plot      = as.character(pt[[schema[1]]]),
+			plot      = plot,
 			stringsAsFactors = FALSE
 		)
 	} else { # withz & length(schema) == 2
@@ -90,8 +96,8 @@ stackCoordinates <- function (dsn, layer, schema, round = TRUE, verbose = TRUE, 
 		)
 		df <- data.frame(
 			coords,
-			elevation = as.numeric(as.character(pt[[schema[2]]])),
-			plot      = as.character(pt[[schema[1]]]),
+			elevation = elevation,
+			plot      = plot,
 			stringsAsFactors = FALSE
 		)
 	}

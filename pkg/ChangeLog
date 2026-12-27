@@ -22,6 +22,7 @@ implement a more general method comparison frame work
 
 decostand(x) <- NULL recomputed partitions always with method "ward", it now uses the method of the object, external partitions are retained
 Latex with mode = 2 did not replace the times glyph (U+2715) in names of hybrids, pdflatex stopped with an error
+stackCoordinates returned a single, wrong plot name for all points with current versions of terra
 
 --- 2026-12-26, version 0.3-2
 
