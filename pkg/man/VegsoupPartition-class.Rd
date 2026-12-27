@@ -106,6 +106,11 @@
 	  Optimize partition by maximizing mean silhouette width of partitions.
 	  See \code{\link{optsil}}.
 	}
+	\item{opttdv}{
+	  \code{signature(x = "VegsoupPartition")}:
+	  Optimize partition by maximizing the total differential value.
+	  See \code{\link{opttdv}}.
+	}
 %% 6
   \bold{ 6) Table Summaries }
 	\item{contingency}{

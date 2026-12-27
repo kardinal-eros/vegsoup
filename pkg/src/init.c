@@ -18,6 +18,10 @@ void F77_NAME(optindval)(double *veg, int *numplt, int *numspc, int *clusid,
 	double *indcls, int *clstab, int *maxcls, double *sumind, int *maxitr,
 	int *minsiz, double *sums, int *numitr, int *tmpclu);
 
+void F77_NAME(opttdv)(int *pa, int *numplt, int *numspc, int *clusid,
+	int *numcls, int *maxitr, int *minsiz, int *numitr, double *tdv, int *cnt,
+	int *clssiz);
+
 void F77_NAME(tabdev)(double *tab, int *nrow, int *ncol, int *mu, int *ntypes,
 	double *devian, double *totdev, double *pval, int *nitr, double *relsum,
 	double *colsum, double *spcsum, int *pclass, int *tclass);
@@ -26,6 +30,7 @@ static const R_FortranMethodDef FortranEntries[] = {
 	{"optpart",   (DL_FUNC) &F77_NAME(optpart),   17},
 	{"optsil",    (DL_FUNC) &F77_NAME(optsil),    13},
 	{"optindval", (DL_FUNC) &F77_NAME(optindval), 17},
+	{"opttdv",    (DL_FUNC) &F77_NAME(opttdv),    11},
 	{"tabdev",    (DL_FUNC) &F77_NAME(tabdev),    14},
 	{NULL, NULL, 0}
 };

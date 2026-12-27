@@ -102,6 +102,44 @@ setMethod("optindval",
 	}
 )
 
+#	optimise partitioning by the Total Differential Value of Monteiro-Henriques (2025)
+setGeneric("opttdv",
+	function (x, maxitr = 100, minsiz = 5, verbose = FALSE, ...)
+		standardGeneric("opttdv")
+)
+
+setMethod("opttdv",
+	signature(x = "VegsoupPartition"),
+	function (x, maxitr = 100, minsiz = 5, verbose = FALSE, ...) {
+		k <- getK(x)
+		if (k == 1) stop("meaningless with k = ", k)
+		#	partitions must not become empty
+		if (minsiz < 1) stop("minsiz must be at least 1")
+
+		n <- names(x@part) # save names
+		m <- as.logical(x)
+		p <- as.integer(.clustify(partitioning(x)))
+
+		cpu.time <- system.time( {
+			r <- .opttdv(m, p, maxitr = maxitr, minsiz = minsiz)
+		} )
+
+		#	modify object
+		x@part <- r$clustering
+		names(x@part) <- n
+
+		if (verbose) {
+			cat("\n time to optimise species matrix of", ncell(x), "cells",
+				"and", k, "partitions:",
+				cpu.time[3], "sec")
+			cat("\n number of iterations performed:", r$numitr)
+			cat("\n total differential value:", mean(.tdv(m, p)), "before and",
+				r$tdv, "after optimisation\n")
+		}
+		return(x)
+	}
+)
+
 #	optimise partitioning using Attila Lengyel's REMOS method
 #	code below as provided in electronic supplement for the paper
 #	Lengyel, A., Roberts, D.W., Botta-Dukát, Z. Comparison of silhouette-based
