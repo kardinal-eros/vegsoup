@@ -36,6 +36,24 @@ setReplaceMethod("decostand",
 	}
 )
 
+#	recompute partitioning with the method of the object,
+#	needed if standardization or dissimilarity changes
+.recomputePartition <- function (x) {
+	m <- x@partitioning.method
+	if (m %in% c("ward", "flexible", "pam", "kmeans", "optpart",
+		"wards", "fanny", "FCM", "KM")) {
+		x <- VegsoupPartition(x, k = getK(x), method = m)
+		message("recomputed partitioning")
+	} else if (!m %in% c("", "external")) {
+		#	a single cluster and external partitions depend neither on
+		#	standardization nor on dissimilarity, but user supplied
+		#	functions are not stored
+		warning("partitioning was obtained by a function",
+			" and is not recomputed", call. = FALSE)
+	}
+	return(x)
+}
+
 setReplaceMethod("decostand",
 	signature(x = "VegsoupPartition", value = "character"),
 	function (x, value) {
@@ -45,17 +63,13 @@ setReplaceMethod("decostand",
 			"wisconsin", "cap") # cap is defined in vegan
 		value <- match.arg(value, METHODS, several.ok = TRUE)
 
-		#	recompute partitioning
-		if (is.null(decostand(x))) {
+		if (!identical(value, decostand(x))) {
 			x@decostand <- new("decostand", method = value)
-				x <- VegsoupPartition(x, k = getK(x), method = x@partitioning.method)
-				message("recomputed partitioning")
-		} else {
-			if (value != decostand(x)) {
-				x@decostand <- new("decostand", method = value)
-				x <- VegsoupPartition(x, k = getK(x), method = x@partitioning.method)
-				message("recomputed partitioning")
-			}
+			x <- .recomputePartition(x)
+			#	individual based indices use standardized abundances
+			if (inherits(x, "VegsoupPartitionFidelity") &&
+				x@fidelity.method %in% c("r.ind", "r.ind.g", "s.ind", "s.ind.g", "TCR"))
+				warning("fidelity values are not recalculated", call. = FALSE)
 		}
 		return(x)
 	}
@@ -74,18 +88,7 @@ setReplaceMethod("decostand",
 	function (x, value) {
 		if (!is.null(decostand(x))) {	
 			x@decostand <- new("decostand", method = NULL)
-			m <- x@partitioning.method
-			#	recompute with the same method
-			if (m %in% c("ward", "flexible", "pam", "kmeans", "optpart",
-				"wards", "fanny", "FCM", "KM")) {
-				x <- VegsoupPartition(x, k = getK(x), method = m)
-				message("recomputed partitioning")
-			} else if (!m %in% c("", "external")) {
-				#	a single cluster and external partitions don't depend on
-				#	standardization, but user supplied functions are not stored
-				warning("partitioning was obtained by a function",
-					" and is not recomputed", call. = FALSE)
-			}
+			x <- .recomputePartition(x)
 		}
 		return(x)
 	}

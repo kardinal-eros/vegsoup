@@ -83,7 +83,10 @@ measurements and the size structure of ecological communities.
   If the decostand method is redefined for an object of class
   \emph{VegsoupPartion} the object will be subject to revaluation as to honor
   the newly assigned decostand method. In this way it is possible to compare
-  different standardizations with the same partitioning method.
+  different standardizations with the same partitioning method. External
+  partitions and a single cluster do not depend on standardization and are
+  retained. Partitions obtained by a user supplied function are also retained,
+  but a warning is given, because the function is not stored in the object.
 
   Manipulation of the sites data has to be performed by modifying elements of
   \emph{slot 'sites'}, which is represented as \code{data.frame}. Use the
