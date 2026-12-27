@@ -71,7 +71,7 @@ if (which(sel) == 4) {
 	Y <- taxonomy(new("Taxonomy", data = y))
 }
 
-#	check unique abbrevations
+#	check unique abbreviations
 if (length(unique(Y$abbr)) != nrow(Y)) {
 	stop("abbr has to be unique")
 } else {
@@ -82,7 +82,7 @@ test1 <- match(unique(X$abbr), Y$abbr)
 
 if (any(is.na(test1))) {
 	test1 <- unique(X$abbr)[is.na(test1)]
-	cat(paste("the following abbrevation(s) used in",
+	cat(paste("the following abbreviation(s) used in",
 	cmb[1,sel],
 	"were not found in supplied reference list",
 	cmb[2,sel],
@@ -111,7 +111,7 @@ if (test2 > 0) {
 		print(X[duplicated(X[ ,c(1:4)]), ])
 	}
 	X <- X[!duplicated(X[, c(1:4)]), ]
-	warning("\nremoved duplicted species:\n\n")
+	warning("\nremoved duplicated species:\n\n")
 } else {
 	if (verbose) {
 		cat("\nno duplicates found")
@@ -122,7 +122,7 @@ Y <- Y[as.character(unique(X$abbr)), ]
 
 if (any(is.na(Y[, 1]))) {
 	test3 <- as.character(unique(X$abbr))[is.na(Y[, 1])]
-	cat("\nnot found the following abbrevation(s) in supplied reference list\n")
+	cat("\nnot found the following abbreviation(s) in supplied reference list\n")
 	print(test3)
 	#	to do!
 	#	implement pmatch as above

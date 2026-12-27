@@ -49,7 +49,7 @@
 	if (M != "FUN") {
 		if (!missing(clustering) | match.arg(method) == "external") {
 			if (missing(clustering))
-				message("selected method external but clustering is misssing")
+				message("selected method external but clustering is missing")
 
 			M <- method <- "external"
 			
@@ -119,7 +119,7 @@
 					#	, ...)
 			}, pam = {
 				P <- pam(Xd, k = k, diss = TRUE)
-					#	as above, exept do.swap = FALSE
+					#	as above, except do.swap = FALSE
 					#	, ...)
 			}, optpart = {
 				# OPTPART/FLEX, initialize with flexible beta												
@@ -131,7 +131,7 @@
 
 				G <- cutree(P, k)
 				P <- .optpart(G, Xd)
-					#	shoud accept: maxitr = 100, mininc = 0.001, maxdmu = 1
+					#	should accept: maxitr = 100, mininc = 0.001, maxdmu = 1
 					#	, ...)
 			}, kmeans = {
 				if (verbose) cat("kmeans doesn't use distance matrices, ignore", vegdist(obj))
@@ -249,7 +249,7 @@
 	}	
 	#	if method returns singleton try to refine clustering
 	#	using optimal sil widths (polish = TRUE)
-	#	may comsume significant cpu time!	
+	#	may consume significant cpu time!	
 	out.G <- any(as.vector(table(G)) == 1)
 	
 	if (verbose) {

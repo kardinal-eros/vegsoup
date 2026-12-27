@@ -41,9 +41,9 @@ setMethod("show",
 		tmp <- tmp[ c("plot", "taxon", "layer", "cov") ]
 		tmp <- tmp[order(tmp$taxon, tmp$layer), ]
 		tmp <- apply(tmp[, -1], 1,
-			function (x) paste(x[1], " (", x[2], ") ", x[3], sep = "", collpase = ", "))
+			function (x) paste(x[1], " (", x[2], ") ", x[3], sep = ""))
 		res <- paste(res,
-		"\nspecies list     :", paste(tmp, collapse = ""))
+		"\nspecies list     :", paste(tmp, collapse = ", "))
 	}
 		
 	res
@@ -181,7 +181,7 @@ setMethod("summary",
 		cat("\n\nOptimClass 1 (fisher test threshold: ", threshold(object), "):\n", sep = "")
 		print(res$optimclass1)
 
-		cat("\nOptimClass 2 (occurence threshold: ",
+		cat("\nOptimClass 2 (occurrence threshold: ",
 			oc.threshold, "):\n", sep = "")
 		print(res$optimclass2)
 		

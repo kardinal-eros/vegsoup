@@ -61,7 +61,7 @@ Form row and column sums or means for the the species matrix based on presence/a
 }
 
 \details{
-Note, the default behaviour (argument \code{typeof} is missing) operates on a presence/absence version of the species matrix as can be obtained by \code{as.logical(x)} or \code{as.matrix(x, typeof = "logical")}. On this basis \code{colSums} returns the number of occurences of a species in the data set. The \code{rowSums} method returns the number of species with duplicated occurences of species on different layers if there is more than one layer and at least a single species occuring in more than one layer! In this case correct species richness can be obtained with method \code{richness(obj, "sample")}.
+Note, the default behaviour (argument \code{typeof} is missing) operates on a presence/absence version of the species matrix as can be obtained by \code{as.logical(x)} or \code{as.matrix(x, typeof = "logical")}. On this basis \code{colSums} returns the number of occurrences of a species in the data set. The \code{rowSums} method returns the number of species with duplicated occurrences of species on different layers if there is more than one layer and at least a single species occurring in more than one layer! In this case correct species richness can be obtained with method \code{richness(obj, "sample")}.
 
 The \code{colSums}
 }
@@ -92,7 +92,7 @@ richness(x, "sample")
 #   sums of abundances per plot according to coverscale(x)
 rowSums(x, typeof = "numeric")
 
-# number of occurences for each species (typeof = "logical")
+# number of occurrences for each species (typeof = "logical")
 colSums(x)
 
 # sums of abundances for each species including layer replication

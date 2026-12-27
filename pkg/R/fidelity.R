@@ -32,7 +32,7 @@
 		colnames(dm) <- group
 	}
 
-	#	warning! shoud not happen
+	#	warning! should not happen
 	dm[is.na(dm)] <- 0
 
 	#	Latex method needs rownames for indexing

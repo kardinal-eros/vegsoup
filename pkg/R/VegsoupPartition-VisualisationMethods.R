@@ -9,7 +9,7 @@
 #	tmp <- 
 	#cat(class(tmp))
 	ord <- capscale(as.logical(x) ~ 1, data = sites(x))
-	#	number of axes shown in plot, default to frist 3
+	#	number of axes shown in plot, default to first 3
 	axs <- matrix(c(1,2,1,3,2,3), 3,2, byrow = TRUE)
 	
 	#	ordisplom like display

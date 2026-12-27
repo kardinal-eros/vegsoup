@@ -136,7 +136,7 @@ setMethod("show",
 			length(unique(object$variable)))
 		cat("\nnumber of sites	 :",
 			length(unique(object$plot)))
-		cat("\nshow only frist 6 rows\n\n")
+		cat("\nshow only first 6 rows\n\n")
 		print(head(object@data, n = 6L))
 	}
 )

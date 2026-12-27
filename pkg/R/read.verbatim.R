@@ -64,7 +64,7 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 	#	find empty lines
 	el <- sapply(txt, nchar, USE.NAMES = FALSE)
 	
-	#	find also uncomplete lines not representing data
+	#	find also incomplete lines not representing data
 	#	for example, lines consisting only of spaces
 	ul <- el < median(el) & el != 0
 	
@@ -130,13 +130,13 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 	t.m[] <- unlist(vals)
 	t.m <- t(t.m)
 	
-	#	search for the beginning of the block of occurences values
+	#	search for the beginning of the block of occurrence values
 	#	crude and prone to error!
 	a <- apply(t.m, 2, function (x) length(grep("[[:alpha:]]", x))) 
 	d <- apply(t.m, 2, function (x) length(grep("[[:punct:]]", x)))
 	jj <- which(c(d - a) > 0)[1]
 	
-	#	layer assigments at the end of taxa string
+	#	layer assignments at the end of taxa string
 	if (with.layers) {
 		jat <- which(apply(t.m, 2, function (x) all(x == at)))
 		if (length(jat) == 0) stop("could not resolve layer with symbol ", at, call. = FALSE)
@@ -219,7 +219,7 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 	
 	#	the header
 	
-	#	test if any header data exept plot names are present
+	#	test if any header data except plot names are present
 	test <- length(h.txt)
 	if (test < 2) {
 		if (verbose) cat("no header data found, just plot names")
@@ -300,8 +300,8 @@ read.verbatim <- function (file, colnames, layers, replace = c("|", "-", "_"), s
 		
 		#	header blocking variable
 		for (i in seq_along(par)) {
-			#	assume that the frist element is not empty
-			#	last will be assigend at i == 1 and recycled
+			#	assume that the first element is not empty
+			#	last will be assigned at i == 1 and recycled
 			if (par[i] == "") par[i] <- last else last <- par[i]
 		}
 		
@@ -447,7 +447,7 @@ read.verbatim.append <- function (x, file, mode = c("plots", "species", "layers"
 		}
 	}
 	
-	#	more structred, uses given abundance, but no layers
+	#	more structured, uses given abundance, but no layers
 	if (mode == "plots") {
 		cn <- .trim(unlist(lapply(txt, "[[", 1)))
 		xx <- .trim(unlist(lapply(txt, "[[", 2)))
@@ -489,7 +489,7 @@ read.verbatim.append <- function (x, file, mode = c("plots", "species", "layers"
 	return(x)
 }
 
-#	accesor to get header data from VegsoupVerbatim objects
+#	accessor to get header data from VegsoupVerbatim objects
 header <- function (x) {
 	stopifnot(inherits(x, "VegsoupVerbatim"))
 	r <- data.frame(attributes(x)[- c(1:2, length(attributes(x)))])

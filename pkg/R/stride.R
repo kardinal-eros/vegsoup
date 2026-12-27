@@ -107,7 +107,7 @@ plotStride <- function (x) {
 	lines(xx[-1], bars[,2], type = "b",
 		pch = 16, col = 2, lwd = 2, cex = 1)
 	axis(4, col = 1, lwd = 1)	
-	#	sum of all differnences
+	#	sum of all differences
 	plot.window(xlim = range(xx),
 		ylim = range(apply(x$diff.stat, 2, sum)))
 	lines(xx, apply(x$diff.stat, 2, sum),

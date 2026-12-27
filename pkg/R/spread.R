@@ -1,4 +1,4 @@
-#	list occurences of species in partitions
+#	list occurrences of species in partitions
 setGeneric("spread",
 	function (obj, condensed = FALSE)
 		standardGeneric("spread")

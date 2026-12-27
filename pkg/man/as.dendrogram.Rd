@@ -102,7 +102,7 @@ x$label <- LETTERS[partitioning(x)]
 plot(as.dendrogram(x, labels = "label"))
 
 # reorder slot 'partition' with a dendrogram
-# see the differnce using a constancy table
+# see the difference using a constancy table
 head(constancy(x))
 
 xx <- reorder(x, as.dendrogram(x))

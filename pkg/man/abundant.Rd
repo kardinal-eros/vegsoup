@@ -11,7 +11,7 @@ Return Abundant Species According to a Threshold Value.
 }
 \description{
 Return species meeting the abundance threshold given by argument 
-\code{treshold} applied to \code{constancy(obj)} along with median abundance 
+\code{threshold} applied to \code{constancy(obj)} along with median abundance 
 (see \code{\link{quantile}}).
 }
 \usage{
@@ -53,8 +53,8 @@ data(barmstein)
 x <- barmstein
 
 abundant(x) # with default values
-abundant(x, treshold = 50) # treshold set to 50% constancy
-abundant(x, treshold = 75, layers = TRUE) # include layers
+abundant(x, threshold = 50) # threshold set to 50% constancy
+abundant(x, threshold = 75, layers = TRUE) # include layers
 
 x <- VegsoupPartition(barmstein, k = 2)
 abundant(x) # threshold applied over all partitions

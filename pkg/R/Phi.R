@@ -1,5 +1,5 @@
 #	standardised Phi statistic
-#	depreciated, maybe usefull to speed up things where fidelity() is too slow
+#	depreciated, maybe useful to speed up things where fidelity() is too slow
 #	preferred method is fidelity(obj, func = "r.g")
 
 setGeneric("Phi",

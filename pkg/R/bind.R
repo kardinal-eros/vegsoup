@@ -85,7 +85,7 @@ setMethod("bind",
 	}
 )
 
-".bind.VegsoupPartiton" <- function (..., deparse.level = 1) {
+".bind.VegsoupPartition" <- function (..., deparse.level = 1) {
 	allargs <- list(...)
 	n <- length(allargs)
 	k <- sapply(allargs, getK)
@@ -94,7 +94,7 @@ setMethod("bind",
 	s <- sapply(allargs, decostand)
 	
 	if (length(unique(d)) != 1)
-		warning("differnt values for vegdist")
+		warning("different values for vegdist")
 	#	vector to add to partition
 	a <- cumsum(k)
 	a <- c(0, a[-n])
@@ -120,6 +120,6 @@ setMethod("bind",
 setMethod("bind",
 	signature(... = "VegsoupPartition"),
 	function (..., deparse.level = 1) { # add na.action argument
-		.bind.VegsoupPartiton(..., deparse.level = 1)
+		.bind.VegsoupPartition(..., deparse.level = 1)
 	}
 )	

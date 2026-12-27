@@ -80,7 +80,7 @@ As opposed to \emph{partition analysis} (\code{Partana}) \code{Tabdev} is a meth
 	estimated deviance \code{"deviance"} and probability (\code{pval}).
   }
   \item{ totdev }{
-	total tabele deviance.
+	total table deviance.
   }
 
   \code{Disdiam} returns an S3 object of class \code{"disdiam"}, a list with two

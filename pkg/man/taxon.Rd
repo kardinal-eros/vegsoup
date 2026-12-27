@@ -61,7 +61,7 @@
   length 1 or more.
   
 %%The design of package vegsoup with regard to layer replication is to encode
-%%species and layer in a collpased string that is then used as column names in
+%%species and layer in a collapsed string that is then used as column names in
 %%a species matrix. This so avoids the creation of multi dimensional arrays.
 }
 \value{

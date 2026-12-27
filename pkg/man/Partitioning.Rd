@@ -80,7 +80,7 @@ x <- VegsoupPartition(barmstein, k = 2)
 # number of partitions
 getK(x)
 
-# vector of assigments
+# vector of assignments
 partitioning(x)
 
 # number of samples per partition

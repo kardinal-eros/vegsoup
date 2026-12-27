@@ -36,7 +36,7 @@ stackSpecies <- function (x, file, sep = ";", dec = ",", schema = c("abbr", "lay
 	#	first guess of starting point of taxa block	
 	j1 <- max(sapply(schema, function (y) which(y == n)))
 			
-	#	do we have other colums except schema, e.g. comment?	
+	#	do we have other columns except schema, e.g. comment?	
 	test <- sapply(discard, function (y) any(y == n))
 	if (any(test)) {
 		j0 <- unlist(sapply(discard, function (y) which(y == n)))

@@ -40,7 +40,7 @@
 	else {
 	#	'collapse' not of correct length
 		stopifnot(length(collapse) <= length(layers(obj)))
-	#	'collapse' statisfies basic assuptions
+	#	'collapse' satisfies basic assumptions
 		stopifnot(length(collapse) == length(layers(obj)))
 		L <- collapse
 	}
@@ -77,7 +77,7 @@
 		L <- L[!nas, ]
 		#	if we loose dimension
 		if (!is.matrix(L)) L <- t(L)
-		#	drop all occurences on these layers
+		#	drop all occurrences on these layers
 		X <- X[!X$layer %in% ld, ]
 	
 		if (length(rownames(obj@sites)) > length(unique(X$plot))) {

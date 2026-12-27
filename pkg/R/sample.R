@@ -1,6 +1,6 @@
 setGeneric("sample")
 
-#	sample data, usally without replacement
+#	sample data, usually without replacement
 #if (!isGeneric("sample")) {
 #setGeneric("sample", function (x, size, replace = FALSE, prob = NULL)
 #	standardGeneric("sample"))
@@ -51,7 +51,7 @@ setMethod("hcr",
 		stop("size can never exceed number of plots")
 	}
 	
-	#	return mean, variance and sample indices for permuations
+	#	return mean, variance and sample indices for permutations
 	if (fast) {
 		s <- mclapply(seq_len(nperm), function (x) {
 				i <- sample(x = N, size = size, ...)
@@ -92,7 +92,7 @@ setMethod("hcr",
 			r <- do.call("bind", r)
 			p <- p[match(rownames(r), names(p))]
 			r <- VegsoupPartition(r, method = "external", clustering = p)
-			#	tweek method
+			#	tweak method
 			r@partitioning.method <- x@partitioning.method
 			return(r)
 	}

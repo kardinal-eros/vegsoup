@@ -24,7 +24,7 @@
   }
 }
 \value{
-a vector of indictor values.
+a vector of indicator values.
 }
 \author{
   Implemented for vegsoup from function \code{isamic} by \emph{David W. Roberts}

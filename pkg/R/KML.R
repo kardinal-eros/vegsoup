@@ -39,7 +39,7 @@
 
 	img <- paste(
 		"<a href=\"", website.url, "\"", ">",
-		"<img title=\"Klick for Gallery\" src=\"", thumbnail.url, "\"", " width=\"400\" >",
+		"<img title=\"Click for Gallery\" src=\"", thumbnail.url, "\"", " width=\"400\" >",
 		"</a>", sep = "")
 	
 	x <- coordinates(x)[as.character(plot), ]
@@ -239,7 +239,7 @@ end.kml <- c(
 	#	add gallery
 	paste(
 		"<![CDATA[<a href=\"", paste(website.url.path, x[4], sep = ""), "\"", ">",
-		"<img title=\"Klick for Gallery\" src=\"",
+		"<img title=\"Click for Gallery\" src=\"",
 		paste(thumbnail.url.path, x[4], sep = ""), "\"", " width=\"400\" >",
 		"</a>]]>", sep = ""),	
 #	"</description>",
@@ -257,12 +257,12 @@ end.kml <- c(
 		
 if (max(partitioning(x)) > 10) {
 	if (max(partitioning(x)) < 26) {
-		message("numbered styled KML ouput is currently limited to 10 groups",
+		message("numbered styled KML output is currently limited to 10 groups",
 			"\nuse alphabet as alternative to numbers")
 		paddle.file <- LETTERS[unique(partitioning(x))]
 		paddle.identifier <- LETTERS[partitioning(x)]
 		} else {
-			stop("styled KML ouput is currently limited to 26 groups (letter coding)")
+			stop("styled KML output is currently limited to 26 groups (letter coding)")
 		}
 	} else {	
 		paddle.file <- unique(partitioning(x))

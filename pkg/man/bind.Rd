@@ -70,7 +70,7 @@ xb <- do.call("bind", ss)
 # note, ordering is changed
 ( r0 <- rownames(x) )
 ( rb <- rownames(xb) )
-# restore the orignal order
+# restore the original order
 rownames(xb[match(r0, rb), ])
 
 # bind VegsoupPartition objects

@@ -79,13 +79,13 @@ x[ , sample(ncol(x), size = 10) ]
 # note, sample may result in an object that holds less then 'size' species
 # because of layer replication
 
-# remove species with equal or less than three occurences,
+# remove species with equal or less than three occurrences,
 # exact if there is no layer replication
 x[, colSums(x) >= 3]
 
 any(colSums(x[, colSums(x) >= 3]) < 3)
 
-# assigment using object slots
+# assignment using object slots
 rownames(x)
 sites(x) <- sites(x)[ sample(nrow(x)), ]
 rownames(x)

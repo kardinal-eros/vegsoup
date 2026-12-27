@@ -207,7 +207,7 @@ Indval(prt)
 FisherTest(prt)
 Phi(prt)
 
-#	test to compare nummerical stability of implementation
+#	test to compare numerical stability of implementation
 x <- coenoflex()
 i.prt <- VegsoupPartition(x, k = 2)
 

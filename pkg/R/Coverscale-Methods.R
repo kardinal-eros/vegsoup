@@ -21,7 +21,7 @@
 
 Coverscale <- function (name, codes, lims) {
 	if (missing(name)) {
-		cat("buitin coverscales are:\n",
+		cat("builtin coverscales are:\n",
 		paste(names(.COVERSCALES), collapse = "\n"))
 	}
 	else {

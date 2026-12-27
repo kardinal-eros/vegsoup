@@ -44,7 +44,7 @@ Function \code{quicklook} opens a browser window and plots pushpins of plot cent
 
   \code{ellipsoidhull} adds ellipses to the current plot. The function returns
   a list of objects of class \code{"ellipsoid"} for all partitions having 3
-  ore more points (plots), otherwise a matrix of ploting coordinates
+  or more points (plots), otherwise a matrix of plotting coordinates
   representing each plot location. See
   \code{\link[cluster:ellipsoidhull]{ellipsoidhull}} for details.
   

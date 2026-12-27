@@ -143,7 +143,7 @@ x <- barmstein
 s <- species(species(x))	# returns a data.frame
 t <- taxonomy(taxonomy(x))  # returns a data.frame
 
-# using the new() inititialization method
+# using the new() initialization method
 st0 <- new("SpeciesTaxonomy")
 slotNames(st0)              # see slots names
 st0@species <- species(s)   # species method for class data.frame, returns a 'Species' object
@@ -168,7 +168,7 @@ obj1 <- obj2 <- obj3 <- obj
 # specific genus
 ( taxonomy(obj2) <- taxonomy(obj2)[grep("Carex", taxonomy(obj)$taxon), ] )
 
-# get a subset of species, e.g. those occuring in the shrub layer 'sl'
+# get a subset of species, e.g. those occurring in the shrub layer 'sl'
 i <- species(obj3)$layer == "sl"
 ( species(obj3) <- species(obj3)[i, ] )
 

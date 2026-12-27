@@ -12,7 +12,7 @@
 	test <- apply(ft, 2, function (x) any(x <= 0.05))
 	
 	if (!all(test)) {
-		message(paste("Not a single species beeing significant for cluster",
+		message(paste("Not a single species being significant for cluster",
 			as.vector(which(!test))))
 	}
 	

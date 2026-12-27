@@ -10,7 +10,7 @@
 \title{ Coverscale Class }
 
 \description{
-Contains the defintion for a cover scale (abundance scale) associated with an \code{Vegsoup*} object.
+Contains the definition for a cover scale (abundance scale) associated with an \code{Vegsoup*} object.
 }
 \section{Objects from the Class}{
   Objects can be created by calls to the function \code{\link{Coverscale}} or

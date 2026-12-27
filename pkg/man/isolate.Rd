@@ -6,7 +6,7 @@
 \alias{isolate}
 \alias{isolate,VegsoupPartition-method}
 
-\title{ Manually Modifiy Partitions }
+\title{ Manually Modify Partitions }
 
 \description{
 The function provides means to manually modify the partitioning vector.

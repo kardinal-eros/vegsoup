@@ -500,7 +500,7 @@ optimized using the below set of methods.
 
 \section{ Spatial methods }{
 
-Methods from spatial packges.
+Methods from spatial packages.
 
  \describe{
   \item{ \code{\link{spTransform}} }{

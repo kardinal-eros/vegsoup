@@ -55,7 +55,7 @@ Simply return the layer for each observation in \emph{slot species}.
 data(barmstein)
 x <- barmstein
 
-# check the number of occurences per layer
+# check the number of occurrences per layer
 table(layer(x))
 
 # alternative

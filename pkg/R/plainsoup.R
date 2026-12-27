@@ -1,6 +1,6 @@
 plainsoup <- function (m, coverscale, layer = "0l", verbose = TRUE) {
 	if (missing(coverscale)) {
-		stop("please supply appropiate cover scale of data")
+		stop("please supply appropriate cover scale of data")
 	} else {
 		if (is.character(coverscale) & !inherits(coverscale, "Coverscale")) {
 			coverscale <- Coverscale(coverscale)	
