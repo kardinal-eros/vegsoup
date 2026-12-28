@@ -75,10 +75,15 @@
   order also reorders the blocks of layers.
 
   The order of layers is from top to bottom when an object is created, combined
-  or its layers are collapsed: tree layer (\code{"tl"}, or \code{"tl1"} above
-  \code{"tl2"} and so on), combined woody layers (\code{"wl"}), shrub layer
-  (\code{"sl"}), herb layer (\code{"hl"}) and moss layer (\code{"ml"}). Any of
-  these may have a number. If an object has a layer with another name the order
+  or its layers are collapsed: tree layer (\code{"tl"}), combined woody layers
+  (\code{"wl"}), shrub layer (\code{"sl"}), crop layer (\code{"cl"}), herb layer
+  (\code{"hl"}), field layer below crops (\code{"fl"}), natant plants
+  (\code{"nl"}), submerged plants (\code{"ul"}), moss or cryptogam layer
+  (\code{"ml"}) and lichen layer (\code{"ll"}). Any of these may have a number,
+  e.g. \code{"tl0"} for emergent trees above \code{"tl1"}, \code{"tl2"} and
+  \code{"tl3"}, or \code{"sl1"} above \code{"sl2"}. The notation of Mucina et al.
+  (2000) is also known: \code{"E3"}, \code{"E2"}, \code{"E1"}, \code{"E1n"}
+  (natant), \code{"E1s"} (submerged) and \code{"E0"}. If an object has a layer with another name the order
   is not known. Layers are then ordered as they appear in the data and the first
   one is supposed to be the uppermost.
  

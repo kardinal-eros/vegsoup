@@ -15,6 +15,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-29, version 0.3-23
+
+the defined order of layers includes the names used in vegsoup-data: crop layer (cl), field layer (fl), natant plants (nl), submerged plants (ul) and lichen layer (ll), and the notation E3, E2, E1, E0 of Mucina et al. (2000)
+
 --- 2026-12-28, version 0.3-22
 
 the order of vegetation layers is defined in a single place: tree layer (tl, tl1, tl2, ...), combined woody layers (wl), shrub layer (sl), herb layer (hl) and moss layer (ml), Vegsoup(), bind() and layers() use this order from top to bottom, before layers were ordered as they appear in the data, columns of the species matrix change accordingly, use layers<- for another order, the data sets are changed accordingly

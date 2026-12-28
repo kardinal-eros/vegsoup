@@ -7,6 +7,11 @@ quiet <- function (x) suppressMessages(suppressWarnings(x))
 f <- vegsoup:::.orderLayers
 stopifnot(identical(f(c("ml", "hl", "tl2", "sl", "tl1")), c("tl1", "tl2", "sl", "hl", "ml")))
 stopifnot(identical(f(c("hl", "wl", "tl10", "tl2")), c("tl2", "tl10", "wl", "hl")))
+l <- c("tl0", "tl1", "tl2", "tl3", "sl1", "sl2", "hl", "nl", "ul", "ml", "ll")
+stopifnot(identical(f(rev(l)), l), identical(f(sort(l)), l))
+stopifnot(identical(f(c("fl", "cl")), c("cl", "fl")))
+l <- c("E3", "E2", "E1", "E1n", "E1s", "E0")
+stopifnot(identical(f(rev(l)), l))
 #	other names keep their order
 stopifnot(identical(f(c("hl", "x", "tl")), c("hl", "x", "tl")), identical(f("0l"), "0l"))
 
