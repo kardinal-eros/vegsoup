@@ -23,6 +23,25 @@
 	))
 }
 
+# apply the methods of vegan::decostand, except for "cap"
+.standardize <- function (m, stand) {
+	if (length(stand) < 2) {
+		if (stand == "wisconsin") {
+			stand <- c("max", "total")
+			m <- vegan::decostand(m, "max", 2)
+			m <- vegan::decostand(m, "total", 1)
+		} else {
+			m <- vegan::decostand(m, stand)
+		}
+	} else {
+		for (i in stand) {
+			m <- vegan::decostand(m, i)
+		}
+	}
+	attributes(m)$decostand <- stand
+	return(m)
+}
+
 # return species matrix
 setMethod("as.numeric",
 	signature(x = "Vegsoup"),
@@ -47,22 +66,7 @@ setMethod("as.numeric",
 		m <- .cast(x, "numeric")
 
 		# standardize if needed
-		if (!is.null(stand)) {
-			if (length(stand) < 2) {
-				if (stand == "wisconsin") {
-					stand <- c("max", "total")
-					m <- vegan::decostand(m, "max", 2)
-					m <- vegan::decostand(m, "total", 1)
-				} else {
-					m <- vegan::decostand(m, stand)
-				}
-			} else {
-				for (i in stand) {
-					m <- vegan::decostand(m, i)
-				}
-			}
-			attributes(m)$decostand <- stand
-		}
+		if (!is.null(stand)) m <- .standardize(m, stand)
 
 		if (mode == "R") m <- t(m)
 
