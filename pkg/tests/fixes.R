@@ -151,3 +151,12 @@ h <- quiet({
 })
 stopifnot(length(h) == 4,
 	inherits(ellipsoidhull(coordinates(p)[, 1:2]), "ellipsoid"))
+
+#	SpeciesTaxonomy: argument skip drops additional columns
+s <- data.frame(plot = "a", abbr = c("x", "y"), layer = "hl", cov = "1", note = "n")
+z <- data.frame(abbr = c("x", "y"), taxon = c("X", "Y"), family = "F")
+st <- function (...) {
+	r <- SpeciesTaxonomy(s, z, ...)
+	c(ncol(species(species(r))), ncol(taxonomy(taxonomy(r))))
+}
+stopifnot(st() == c(5, 3), st(skip = TRUE) == c(4, 2))
