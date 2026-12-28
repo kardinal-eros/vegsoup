@@ -278,10 +278,10 @@
 .murdoch <- function (comm, type, minval = 0, minplt = 10) {
 	type <- as.logical(.clustify(type))
 	n <- apply(comm > minval, 2, sum)
-	subcomm <- comm[, n >= minplt]
+	subcomm <- comm[, n >= minplt, drop = FALSE]
 	n <- n[n >= minplt]
-	pres <- apply(subcomm[type, ] > 0, 2, sum)
-	abs <- apply(subcomm[!type, ] > 0, 2, sum)
+	pres <- apply(subcomm[type, , drop = FALSE] > 0, 2, sum)
+	abs <- apply(subcomm[!type, , drop = FALSE] > 0, 2, sum)
 	intype <- sum(type)
 	outtype <- nrow(comm) - intype
 

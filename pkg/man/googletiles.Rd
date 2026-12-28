@@ -43,7 +43,7 @@ A numeric of length 1 and in the range of 0 and 1. See \sQuote{Details}.
 A character serving as separator if \code{xyz} is a single string composed of more than one snippets of URL requests. See \sQuote{Details}.
 }
   \item{ style }{
-URL protocol style. Currently only google maps API (\code{'google'}) or OpenStreetMap API (\code{'osm'}). Note, the latter currently fails, use \code{tile2latlng} instead.
+URL protocol style. Currently only google maps API (\code{'google'}) or OpenStreetMap API (\code{'osm'}).
 }
 }
 \details{
@@ -91,6 +91,10 @@ xyz <- "x=17547&s=&y=11516&z=15,x=17548&s=&y=11516&z=15"
 
 # center coordinates of two tiles
 str2latlng(xyz, offset = 0.5)
+
+# the same protocol for OpenStreetMap: zoom/x/y
+str2latlng("16/35144/22834", style = "osm")
+str2latlng("https://tile.openstreetmap.org/16/35144/22834.png", style = "osm")
 
 # upper left coordinate
 tile2latlng(17547, 11516, 15, offset = 0)

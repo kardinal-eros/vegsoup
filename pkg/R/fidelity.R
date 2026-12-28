@@ -102,7 +102,7 @@
 	for (i in seq_len(nsps)) {	
 		for (k in seq_len(ngps)) {	
 			sdmb <- sort(dmb[,i,k])
-			dmlower[i, k] <- sdmb[(alpha / 2.0) * nboot]
+			dmlower[i, k] <- sdmb[max(1, (alpha / 2.0) * nboot)]
 			dmupper[i, k] <- sdmb[(1 - (alpha / 2.0)) * nboot]
 		}
 	}

@@ -48,9 +48,12 @@ Set or query the dissimilarity measure of an object (\code{vegdist}) and compute
 	Not used. The method \code{vegdist(x)} only queries the measure, whereas
 	\code{vegan::vegdist} is called by \code{as.dist(x)}.
   }
-  \item{ toolong, trace }{
-	Not used, the defaults of \code{\link[vegan]{distconnected}} apply, i.e.
-	dissimilarities of 1 and above are regarded as missing.
+  \item{ toolong }{
+	dissimilarities equal to or above this value are regarded as missing. Defaults
+	to 1, see \code{\link[vegan]{distconnected}}.
+  }
+  \item{ trace }{
+	logical. Print a summary of the connected groups, the default.
   }
 }
 \details{
@@ -75,8 +78,8 @@ Set or query the dissimilarity measure of an object (\code{vegdist}) and compute
   Values are those of \code{vegan::vegdist}, they are not rescaled. Measures such as
   \code{"euclidean"} and \code{"manhattan"} have no upper limit. Choose
   a measure bounded by 1, e.g. \code{"bray"} or \code{"jaccard"}, for methods that
-  need dissimilarities, e.g. \code{\link{compspec}}, \code{distconnected} and
-  \code{\link{nndist}}.
+  need dissimilarities, e.g. \code{\link{compspec}}, and for \code{distconnected}
+  unless \code{toolong} is set to a suitable value.
 
   Dissimilarities of plots only are available. Use
   \code{vegan::vegdist(as.matrix(x, mode = "R"))} to compare species.

@@ -28,14 +28,13 @@
 	\file{partitions.kml}, is written to the working directory.
   }
   \item{ add.label }{
-	logical. Label pushpins with the names of plots. Only used for objects of class
-	\code{"VegsoupPartition"}, where it defaults to \code{FALSE}. Otherwise labels
-	are always present.
+	logical. Label pushpins with the names of plots. Defaults to
+	\code{FALSE} for objects of class \code{"VegsoupPartition"} and to
+	\code{TRUE} otherwise.
   }
   \item{ thumbnail.url.path }{
 	A URL that serves a key photograph of the plot, the name of the plot is
-	appended. Only used for objects of class \code{"VegsoupPartition"}, otherwise
-	the default server applies.
+	appended.
   }
   \item{ website.url.path }{
 	As above, but a URL that serves a photo gallery of the plot.
@@ -73,6 +72,9 @@ data(barmstein)
 
 f <- tempfile(fileext = ".kml")
 KML(barmstein, filename = f)
+
+# without labels
+KML(barmstein, filename = f, add.label = FALSE)
 
 # the same file can be read with package sf
 if ("KML" \%in\% sf::st_drivers()$name) sf::st_read(f)

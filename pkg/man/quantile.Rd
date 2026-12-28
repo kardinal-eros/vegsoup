@@ -34,7 +34,7 @@ Returns sample quantiles corresponding to the given probabilities for each speci
 	Not used.
   }  
   \item{ type }{
-	Not used, algorithm 7 is applied. See \code{\link[stats:quantile]{quantile}}.
+	integer between 1 and 9, selects the algorithm. See \code{\link[stats:quantile]{quantile}}.
   }
   \item{ coverscale }{
 	logical. Return codes of the original scale instead of numbers. Only applies if

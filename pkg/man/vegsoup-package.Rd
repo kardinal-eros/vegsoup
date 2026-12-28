@@ -614,6 +614,9 @@ with the following methods.
   \item{ \code{\link{quicklook}} }{
     open a browser window and plot pushpins of plot coordinates
   }
+  \item{ \code{\link{ellipsoidhull}} }{
+    add ellipsoid hulls of partitions to a map
+  }
   \item{ \code{\link{rectangles}} }{
     plot a box according to the number of species and plots of each partition
   }

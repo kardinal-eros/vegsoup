@@ -69,7 +69,7 @@ shapeSpecies <- function (obj) {
 	names(res) <- c("plot", "abbr", layers(obj))
 
 	res$plot <- rep(rownames(obj), richness(obj, "sample"))
-	res$abbr <- unlist(sapply(rownames(obj), function (x) {
+	res$abbr <- unlist(lapply(rownames(obj), function (x) {
 		taxonomy(obj[rownames(obj) == x, ])$abbr}))
 	#	slow
 	for (i in seq_len(nrow(res))) {

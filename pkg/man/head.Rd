@@ -54,8 +54,7 @@
 	  \code{n} rows of the \emph{sites data frame}.
 	}
 	\item{ \code{signature(obj = "VegsoupPartition")} }{
-	  Same as for class \verb{Vegsoup}, but argument \code{choice} can not be
-	  abbreviated. Use \code{\link{typical}} to obtain typical plots of each
+	  Same as for class \verb{Vegsoup}. Use \code{\link{typical}} to obtain typical plots of each
 	  partition.
 	}
   }

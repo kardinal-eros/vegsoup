@@ -63,8 +63,8 @@ The latter have a special meaning in all methods, since they assign species to v
     Can be one of \code{"character"}, \code{"numeric"} or \code{"logical"}.
   }
   \item{ \dots }{
-    Arguments \code{typeof} and \code{mode} in case of \code{as.matrix}. Both
-    have to be named, unnamed arguments are ignored. Not used by the other
+    Arguments \code{typeof} and \code{mode} in case of \code{as.matrix}. Unnamed
+    arguments are taken in this order. Not used by the other
     methods.
   }
 }
@@ -82,7 +82,7 @@ See also \code{\link{as.data.frame}} for passing data to model-fitting and plott
 
 Note, the behavior of the \code{as.numeric} and two related \code{as.*} methods is rather untypical, in the way that they do not return vectors but also matrices (see below)!  
 The idea here is to simplify the writing of code.  
-Certainly, the \code{as.vector} method returns a vector of length \code{ncell(x)}, where the storage mode is given by argument \code{mode}, one of \code{"numeric"}, \code{"logical"} or \code{"character"}. It has to be supplied.  
+Certainly, the \code{as.vector} method returns a vector of length \code{ncell(x)}, where the storage mode is given by argument \code{mode}, one of \code{"numeric"}, \code{"logical"} or \code{"character"}. Defaults to \code{"numeric"}.  
 Let's recall the above mentioned \code{as.*} methods as \code{as.matrix} calls these internally:  
 
 \code{as.numeric} returns a matrix of mode \code{"numeric"} with species abundances coded by \code{coverscale(obj)@lims}.  

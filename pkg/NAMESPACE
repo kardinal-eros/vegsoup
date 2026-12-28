@@ -155,6 +155,7 @@ exportMethods(
 	"dim",
 	"disdiam",
 	"elevation",
+	"ellipsoidhull",
 	"ext",
 	"extract",
 	"fill",

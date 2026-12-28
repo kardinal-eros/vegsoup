@@ -27,22 +27,28 @@ instantsoup <- function (folder, sep = ";", dec = ",", coverscale) {
 	}
 
 	if (length(grep("wide", files[x.file])) > 0) {
-		x <- stackSpecies(file = paths[x.file])		
+		x <- stackSpecies(file = paths[x.file], sep = sep, dec = dec)		
 	} else {
 		x <- species(paths[x.file],	sep = sep, dec = dec)[,1:4]
 	}
 
 	if (length(grep("wide", files[y.file])) > 0) {
-		y <- stackSites(file = paths[y.file])
+		y <- stackSites(file = paths[y.file], sep = sep, dec = dec)
 	} else {
 		y <- sites(paths[y.file], sep = sep, dec = dec)
 	}
 
+	if (length(z.file) > 1) {
+		stop("found more than one file for taxonomy", call. = FALSE)
+	}
 	if (length(z.file) == 0) {
+		if (!file.exists(z)) {
+			stop("need a file for taxonomy", call. = FALSE)
+		}
 		xz <- SpeciesTaxonomy(x = x,
 		file.y = z)
 	} else {
-		z <- taxonomy(z,sep = sep, dec = dec)
+		z <- taxonomy(paths[z.file], sep = sep, dec = dec)
 		xz <- SpeciesTaxonomy(x, z)	
 	}
 

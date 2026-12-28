@@ -168,9 +168,8 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
   mentioned. Defaults for \code{sep} and \code{dec} passed to \code{read.csv}
   are set according to \code{read.csv2}!
 
-  Currently \code{instantsoup} does not use the taxonomic reference list in the
-  folder, but looks for a file on the computer of the author and fails otherwise.
-  See \sQuote{Examples} how to read the three files instead.
+  \code{instantsoup} expects a single file each with \code{"species"},
+  \code{"sites"} and \code{"taxonomy"} in its name.
 
   Function \code{coenoflex} is named after package \emph{coenoflex} by David W.
   Roberts, that is not available any more.
@@ -236,6 +235,9 @@ w <- function (x, file) {
 w(species(species(barmstein)), "species.csv")
 w(cbind(plot = rownames(barmstein), sites(barmstein)), "sites wide.csv")
 w(taxonomy(taxonomy(barmstein)), "taxonomy.csv")
+( x <- instantsoup(folder) )
+
+# the same in single steps
 # columns are separated by semicolons, decimals are commas
 X <- species(file.path(folder, "species.csv"), sep = ";", dec = ",")
 Y <- stackSites(file = file.path(folder, "sites wide.csv"))

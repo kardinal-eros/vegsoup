@@ -15,7 +15,7 @@ function was taken from package \pkg{optpart}.
 }
 
 \usage{
-\S4method{murdoch}{VegsoupPartition}(x, minplt, type, ...)
+\S4method{murdoch}{VegsoupPartition}(x, minplt, ...)
 }
 
 \arguments{
@@ -23,12 +23,8 @@ function was taken from package \pkg{optpart}.
 	\code{'VegsoupPartition'} object.
   }
   \item{ minplt }{
-	integer. Minimum number of plots a species has to occur in, defaults to 1.
-	Higher values are only possible if all species comply. Drop rare species
-	before, see \sQuote{Examples}.
-  }
-  \item{ type }{
-	not used, must be missing.
+	integer. Minimum number of plots a species has to occur in, defaults to 1. The
+	values of rarer species are \code{NA}.
   }
   \item{ \dots }{
 	not used.
@@ -51,7 +47,8 @@ function was taken from package \pkg{optpart}.
 \value{
   a list with an S3 object of class \code{"murdoch"} for each partition, and the
   matrices \code{murdoch} and \code{pval} with species as rows and partitions as
-  columns. There are \code{plot} and \code{summary} methods for the S3 objects.
+  columns. Species with less than \code{minplt} occurrences are not contained in
+  the former and \code{NA} in the latter. There are \code{plot} and \code{summary} methods for the S3 objects.
 }
 
 \references{
@@ -73,11 +70,10 @@ function was taken from package \pkg{optpart}.
 require(vegsoup)
 
 data(windsfeld)
-# drop rare species
-x <- windsfeld[ , colSums(windsfeld) >= 5]
-x <- VegsoupPartition(x, k = 3)
+x <- VegsoupPartition(windsfeld, k = 3)
 
-m <- murdoch(x)
+# rare species are not evaluated
+m <- murdoch(x, minplt = 5)
 head(m$murdoch)
 head(m$pval)
 

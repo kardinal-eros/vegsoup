@@ -19,7 +19,7 @@ setGeneric("quantile",
 	xx[ xx == 0 ] <- NA
 	tmp <- aggregate(xx,
 		by = list(partitioning(x)),
-		FUN = function (x) stats::quantile(x, probs = probs, na.rm = TRUE), simplify = FALSE) # , ...
+		FUN = function (x) stats::quantile(x, probs = probs, na.rm = TRUE, type = type), simplify = FALSE) # , ...
 	part <- tmp[ , 1 ]
 	tmp <- tmp[ , -1 ]
 	res <- array(0, dim = c(dim(tmp)[ 2 ], dim(tmp)[ 1 ], length(probs)),

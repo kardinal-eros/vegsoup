@@ -60,7 +60,7 @@ setMethod("nndist",
 	signature(X = "Vegsoup"),
 	function (X, ...) {
 		d <- as.matrix(as.dist(X))
-		diag(d) <- 1
+		diag(d) <- Inf
 		nn <- apply(d, 1, which.min)
 		diag(d) <- 0
 		res <- apply(cbind(nn, seq_len(ncol(d))), 1,

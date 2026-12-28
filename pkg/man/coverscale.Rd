@@ -119,14 +119,13 @@ possible:
   \item to \code{"pa"} from any other scale.
   \item from the extended to the original Braun-Blanquet scale, see
 	\code{\link{BraunBlanquetReduce}}.
-  \item from a continuous scale to an ordinal one. The mean cover values
+  \item from any other scale to an ordinal one. The mean cover values
 	(\emph{slot 'lims'}) of the ordinal scale serve as the lower bounds of its
 	classes, lower values are assigned to the first class. Values must not
-	exceed 100. This is useful, for example, for
+	exceed 100. Codes of an ordinal scale are first translated to their mean
+	cover, details are lost if the new scale has fewer or other classes. This is useful, for example, for
 	\code{\link{write.verbatim}} or \code{\link{Latex}}.
 }
-Transformations between other ordinal scales are not implemented. Create the
-object with a suitable scale in this case, see \code{\link{Vegsoup}}.
 }
 
 \value{
@@ -201,6 +200,11 @@ coverscale(x2) <- Coverscale("braun.blanquet2")
 identical(coverscale(x1), coverscale(x2))
 table(species(x)$cov)
 table(species(x1)$cov)
+
+# to the scale of Domin
+x3 <- x
+coverscale(x3) <- "domin"
+table(species(x)$cov, species(x3)$cov)
 
 # presence/absence
 coverscale(x1) <- "pa"

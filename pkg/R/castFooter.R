@@ -102,14 +102,12 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 				a <- rep(abundance, length(s))
 			} else {
 				if (abundance.first) {
-					sa <- sapply(pa, function (x) .separateFirst(x, schema[ 3 ]))
-					p <- unlist(sapply(sa, function (x) x[ ,2] ))
-					a <- unlist(sapply(sa, function (x) x[ ,1] ))		
+					sa <- .separateFirst(unlist(pa), schema[ 3 ])
 				} else {
-					sa <- sapply(pa, function (x) .separateLast(x, schema[ 3 ]))
-					p <- unlist(sapply(sa, function (x) x[ ,2] ))
-					a <- unlist(sapply(sa, function (x) x[ ,1] ))		
+					sa <- .separateLast(unlist(pa), schema[ 3 ])
 				}
+				p <- sa[ ,2]
+				a <- sa[ ,1]
 			}
 		}
 		
@@ -139,35 +137,24 @@ castFooter <- function (file, schema = c(":", "," , " "), species.first = FALSE,
 		# species (and abundance)
 		sa <- .trim(sapply(xx, "[[", 2))
 		sa <- strsplit(sa, schema[ 2 ], fixed = TRUE)
-		sa <- sapply(sa, function (y) {
-				sapply(y, function (z) {
-					.trim(z)
-				}, USE.NAMES = FALSE)
-			}, USE.NAMES = FALSE)
+		sa <- lapply(sa, .trim)
 		# expand plot vector
-		if (length(p) == 1) {
-			p <- rep(p, times = sum(sapply(sa, length)))
-		} else {
-			p <- rep(p, times = sapply(sa, length))
-		}
+		p <- rep(p, times = sapply(sa, length))
 		#	cast string to values and species
 		if (is.na(abundance.first)) {
 			s <- unlist(sa)
 			a <- rep(abundance, length(s))
 		} else {
 			if (abundance.first) {	
-				sa <- sapply(sa, function (x) .separateFirst(x, schema[ 3 ]))
+				sa <- .separateFirst(unlist(sa), schema[ 3 ])
 			} else {
-				sa <- sapply(sa, function (x) .separateLast(x, schema[ 3 ]))
-				s <- unlist(sapply(sa, function (x) x[ ,2] ))
-				a <- unlist(sapply(sa, function (x) x[ ,1] ))		
+				sa <- .separateLast(unlist(sa), schema[ 3 ])
 			}
+			s <- sa[ ,2]
+			a <- sa[ ,1]
 		}		
 	}
 	
-	#	single relevee
-	if (is.list(x))	x <- do.call("rbind", x) else x <- t(x)
-
 	if (layers) {
 		#	message("new implementation")
 		x <- strsplit(s, at)

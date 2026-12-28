@@ -121,7 +121,13 @@ as.matrix.Vegsoup <- function(x, ...) {
 	dots$do.NULL <- NULL
 	dots$prefix <- NULL
 
-	# our optional controls (accepted via ...)
+	# our optional controls (accepted via ...), either named or in this order
+	args <- c("typeof", "mode")
+	n <- names(dots) %||% character(length(dots))
+	args <- setdiff(args, c(n, if ("type" %in% n) "typeof"))
+	i <- which(n == "")
+	i <- i[seq_len(min(length(i), length(args)))]
+	names(dots)[i] <- args[seq_along(i)]
 	typeof <- dots$typeof %||% dots$type %||% "numeric"
 	dots$typeof <- NULL
 	dots$type <- NULL
@@ -151,14 +157,14 @@ setAs(from = "Vegsoup", to = "matrix",
 setMethod("as.vector",
 	signature(x = "Vegsoup"),
 	function (x, mode) {
-		if (missing(mode)) mode <- "numeric"
+		if (missing(mode) || mode == "any") mode <- "numeric"
 		as.vector(as.matrix(x, typeof = mode))
 	}
 )
 
 # ensure that base functions calling as.vector() work
 as.vector.Vegsoup <- function (x, mode) {
-	if (missing(mode)) mode <- "numeric"
+	if (missing(mode) || mode == "any") mode <- "numeric"
 	as.vector(as.matrix(x, typeof = mode))
 }
 

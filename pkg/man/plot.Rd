@@ -63,8 +63,8 @@ partitions in ordination space, or display the results of
 	\item{\code{signature(x = "VegsoupPartition", y = "missing")}}{
 	  Matrix of plots for the first three axes of an ordination with
 	  \code{\link[vegan:dbrda]{capscale}}, below and above the diagonal. The
-	  ordination uses presence/absence of species and Euclidean distances and
-	  disregards \code{vegdist(x)} and \code{decostand(x)}. Plots are connected to
+	  ordination uses presence/absence of species and the measure set by
+	  \code{vegdist(x)}, it disregards \code{decostand(x)}. Plots are connected to
 	  the centroids of their partitions, grey ellipses give their 95 \% confidence
 	  regions.
 	}

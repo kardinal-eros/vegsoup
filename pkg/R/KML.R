@@ -2,26 +2,17 @@
 .KMLVegsoup <- function (x, filename, add.label, thumbnail.url.path, website.url.path, ...) {
 
 	#	function to format cdata tag in kml
-	.placemark <- function (y, x, website.url.path, thumbnail.url.path) { # add.label
+	.placemark <- function (y, x) {
 		
 	plot <- unique(y[, 1])
 	table <- y[, -1]	
-	
-	if (missing(website.url.path)) {
-		website.url.path <-
-			"http://sabotag.hausdernatur.at/vegsoup/albums/"
-	}
-	if (missing(thumbnail.url.path)) {
-		thumbnail.url.path <-
-			"http://sabotag.hausdernatur.at/vegsoup/thumbnails/"
-	}
 		
 	website.url <- paste(website.url.path, plot, sep = "")
 	thumbnail.url <- paste(thumbnail.url.path, plot, sep = "")
 	
 	begin.placemark <- c(
 		"<Placemark>",
-		"<name>", plot, "</name>")
+		if (add.label) c("<name>", plot, "</name>"))
 	
 	end.placemark <- c(
 		"</Placemark>"
@@ -97,6 +88,14 @@
 	if (missing(add.label)) {
 		add.label = TRUE
 	}
+	if (missing(website.url.path)) {
+		website.url.path <-
+			"http://sabotag.hausdernatur.at/vegsoup/albums/"
+	}
+	if (missing(thumbnail.url.path)) {
+		thumbnail.url.path <-
+			"http://sabotag.hausdernatur.at/vegsoup/thumbnails/"
+	}
 	
 	if (missing(filename)) {
 		filename <- paste(getwd(), "/plots.kml", sep = "")
@@ -128,7 +127,7 @@
 	sl <- sl[, c(1,5,3,4)]
 	sl <- split(sl, sl$plot)
 	
-	placemark <- unlist(sapply(sl, function (y) .placemark(y, x)))
+	placemark <- unlist(lapply(sl, .placemark, x = x))
 	
 	res <- 	c(
 		begin.kml,

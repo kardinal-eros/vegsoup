@@ -58,14 +58,16 @@ str2latlng <- function (xyz, offset = 0.5, sep = ",", style = c("google", "osm")
 		xyz <- as.numeric(gsub("[[:alpha:]]", "", gsub("[[:punct:]]", "", xyz)))		
 	}
 	if (style == "osm") {
-		#	how to test?
-		xyz <- strsplit(xyz, "/", fixed = TRUE)[[1]][c(2,3,1)]
+		#	z/x/y, might be preceded by the address of the server
+		xyz <- sub("\\.[[:alnum:]]+$", "", xyz)
+		xyz <- rev(strsplit(xyz, "/", fixed = TRUE)[[1]])[c(2,1,3)]
+		xyz <- as.numeric(xyz)
 	}
 		
 	res <- tile2latlng(xyz[1], xyz[2], xyz[3], offset = offset)
 	
 	#	tile dimension in meters to calculate uncertainty
-	res[3] <- floor(256 * abs(156543.034 * cos(res[1]) / (2 ^ xyz[3])))
+	res[3] <- floor(256 * abs(156543.034 * cos(res[1] * pi / 180) / (2 ^ xyz[3])))
 	res[3] <- round(res[3] * sqrt(2) / 2, 0) # half diagonal
 	res[4] <- xyz[3]
 	names(res) <- c("latitude", "longitude", "precision", "zoom")

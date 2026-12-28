@@ -223,8 +223,6 @@ The print method for objects of class \code{VegsoupVerbatim} uses \code{as.data.
 \note{
 It is hard to avoid typos when editing mono spaced table structures, especially when there are a lot of rows and columns. The human eye easily gets impaired by the overwhelming number of values. The \code{read.verbatim} function will report any instance that is not valid and diagnostic messages are printed to the console to aid the user in correcting the input file. The probability of typos increases if there are columns of spaces separating columns of data.
 
-\code{castFooter} currently fails for plots followed by species with preceding abundance values (\code{species.first = FALSE} and \code{abundance.first = TRUE}), these are the defaults.
-
 Leading zeros in \code{colnames} if it can be coerced to \code{as.numeric}, as well as in the header block as a whole, are not preserved but are subject to a call to \code{\link{type.convert}}!
 }
 
@@ -274,6 +272,12 @@ richness(x2)
 X <- bind(x1, x2)
 X
 richness(X)
+
+# a footer arranged by plots with preceding abundance values
+file <- tempfile()
+writeLines(c("30: 1 Empetrum hermaphroditum, + Arabis ciliata",
+             "31: + Luzula campestris"), file)
+castFooter(file)
 
 #   additional sites data including coordinates as a tab delimited file
 file <- system.file("extdata", "Erschbamer1992Tab4Locations.txt",

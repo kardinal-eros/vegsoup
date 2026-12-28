@@ -39,12 +39,10 @@ The methods take a sample of the specified size from the elements of \code{x} us
 	being sampled.
   }
   \item{ nperm }{
-	the number of random subsets. Class \code{VegsoupPartition} always uses the
-	default.
+	the number of random subsets.
   }
   \item{ fast }{
-	logical. Accelerate computations using package \pkg{parallel}. Not used for
-	class \code{VegsoupPartition}.
+	logical. Accelerate computations using package \pkg{parallel}.
   }
   \item{ \dots }{
 	additional arguments passed to \code{\link[base]{sample}}.
@@ -52,17 +50,13 @@ The methods take a sample of the specified size from the elements of \code{x} us
 }
 
 \details{
-See \code{\link[base]{sample}} for details. If \code{replace = TRUE} plots drawn repeatedly are contained only once, thus the object has less than \code{size} plots. Method \code{hcr} returns \emph{the most representative} subsample of specified size by selecting from \code{nperm} independent subsets the one that has the highest mean dissimilarity and the lowest variance of dissimilarities (Lengyel et al. 2011).
+See \code{\link[base]{sample}} for details. If \code{replace = TRUE} plots drawn repeatedly are contained only once, thus the object has less than \code{size} plots. Method \code{hcr} returns \emph{the most representative} subsample of specified size by selecting from \code{nperm} independent subsets the one that has the highest mean dissimilarity and the lowest variance of dissimilarities (Lengyel et al. 2011). Subsets are ranked by both criteria, the one with the lowest sum of ranks is returned.
 }
 
 \value{
   An object of the same class as the input object.
 }
 \author{ Roland Kaiser, method \code{hcr} was written as a re-implementation of function \code{hcr} in package \pkg{vegclust} by Miquel De \enc{Cáceres}{Caceres} that is capable of forking parallel processes. }
-
-\section{Warning}{
-Currently \code{hcr} ranks subsets by the mean only and in opposite directions, therefore all of them are ranked equal and the first one is returned. The result is an ordinary random sample. Use \code{vegclust::hcr(as.dist(x), nout, nsampl)} for heterogeneity-constrained resampling.
-}
 
 \references{
 Lengyel, A., \enc{Chytrý}{Chytry}, M., \enc{Tichý}{Tichy}, L. (2011). Heterogeneity-constrained random resampling of phytosociological databases. Journal of Vegetation Science 22: 175-183.
@@ -91,6 +85,10 @@ p <- VegsoupPartition(x, clustering = sample(2, nrow(x), replace = TRUE))
 pp <- hcr(p, size = min(table(partitioning(p))))
 
 summary(lm(richness(pp, "sa") ~ partitioning(pp)))
+
+# average dissimilarity compared with ordinary random samples
+mean(as.dist(hcr(x, size = 20)))
+mean(replicate(20, mean(as.dist(sample(x, size = 20)))))
 
 # compare run times
 \dontrun{

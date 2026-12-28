@@ -69,7 +69,7 @@ setMethod("hcr",
 	#	vector of means
 	m <- sapply(s, "[[", 1)
 	#	vector of variances
-	v <- sapply(s, "[[", 1)
+	v <- sapply(s, "[[", 2)
 	#	matrix of selected random samples for each permutation
 	s <- sapply(s, "[[", 3)
 	#	rank by decreasing mean and increasing variances
@@ -87,7 +87,8 @@ setMethod("hcr",
 			k <- getK(x)
 			p <- partitioning(x)
 			r <- sapply(seq_len(k), function (i) {
-				hcr(as(partition(x, i), "Vegsoup"), size = size, ...)
+				hcr(as(partition(x, i), "Vegsoup"), size = size,
+					nperm = nperm, fast = fast, ...)
 			} )
 			r <- do.call("bind", r)
 			p <- p[match(rownames(r), names(p))]

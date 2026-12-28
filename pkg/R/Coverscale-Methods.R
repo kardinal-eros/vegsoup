@@ -173,10 +173,6 @@ setReplaceMethod("coverscale",
 			x@coverscale <- value
 		}
 
-		if ( (oo & !bb) & (oo | co) & !ss & !pa ) {
-			#	not implemented yet
-		}
-			
 		if ( (oo & bb) & !ss & !pa ) {
 			r <- species(x) #! slot data
 			for (i in c("2m", "2a", "2b")) {
@@ -189,18 +185,22 @@ setReplaceMethod("coverscale",
 		}					
 		
 		if ( (oo | co) & !ss & !bb & !pa ) {
-			xx <- as.numeric(species(x)$cov) # we store characters
+			xx <- species(x)$cov # we store characters
+			if (oo) {
+				xx <- coverscale(x)@lims[match(xx, coverscale(x)@codes)]
+			}
+			xx <- as.numeric(xx)
 
 			if (max(xx) > 100) stop("highest cover value is bigger than 100")
 
 			#	move lowest value into range
-			xx[xx < value@lims[1]] <- value@lims[1]
+			xx[xx < min(value@lims)] <- min(value@lims)
 								
-			x@species$cov <- as.character(
-				cut(xx, 
-					breaks = c(value@lims, 100),
-					labels = value@codes,
-					include.lowest = TRUE, right = FALSE))
+			#	mean covers of classes are not unique, or not sorted, in some scales,
+			#	the first code is used
+			lims <- sort(unique(value@lims))
+			xx <- lims[findInterval(xx, lims)]
+			x@species$cov <- value@codes[match(xx, value@lims)]
 					
 			x@coverscale <- value
 

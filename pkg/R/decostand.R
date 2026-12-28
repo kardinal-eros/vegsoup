@@ -43,6 +43,10 @@ setReplaceMethod("decostand",
 	if (m %in% c("ward", "flexible", "pam", "kmeans", "optpart",
 		"wards", "fanny", "FCM", "KM")) {
 		fidelity <- inherits(x, "VegsoupPartitionFidelity")
+		if (m == "fanny") {
+			#	memberships of the former partitioning
+			x@sites <- x@sites[, !names(x@sites) %in% paste0("M", seq_len(getK(x)))]
+		}
 		x <- VegsoupPartition(x, k = getK(x), method = m)
 		message("recomputed partitioning")
 		if (fidelity) message("dropped fidelity values, they have to be calculated again")

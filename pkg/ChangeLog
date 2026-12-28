@@ -15,6 +15,24 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-28, version 0.3-15
+
+results change:
+hcr() selects the subset with high mean and low variance of dissimilarities, was an ordinary random sample
+outlier(type = "mccune") compares with mean and standard deviation of all plots, reported almost all plots before
+nndist() is correct for distances above 1
+str2latlng() precision, latitude was not converted to radians
+seriation() of partitions uses arguments method and mode, partitions with two plots keep their order
+plot() of partitions uses the measure of vegdist(x), was always euclidean
+unnamed arguments typeof and mode of as.matrix() are no longer ignored
+code "2" of cover scale "londo2" is 20 percent, was 2 percent
+errors fixed:
+instantsoup() reads the taxonomy file of the folder, castFooter() with default arguments, shapeSpecies() for a single plot, str2latlng(style = "osm"), murdoch() with minplt > 1, isolate() for singletons, as.vector() without mode, fidelity() with few bootstrap samples, coverscale<- between ordinal scales, ellipsoidhull() (now exported), file names of Latex(recursive = TRUE)
+arguments passed on that had no effect:
+coldiss(), distconnected(), quantile(type), hcr() for partitions, KML(), head() for partitions, summary() of OptimStride
+getK() of OptimStride if k is given as variable, logical index in partition(), memberships of fanny are not duplicated, template loads multicol and graphicx
+argument type of murdoch() removed, it could not be used
+
 --- 2026-12-28, version 0.3-14
 
 all help pages compared with the code, wrong and outdated statements corrected, missing arguments and values described, typos fixed

@@ -28,6 +28,7 @@
 	
 	res <- vector("list", length = getK(obj))
 	files <- c()
+	prefix <- file
 	
 	for (i in seq_len(getK(obj))) {
 		#	obj = prt; i = 2
@@ -42,7 +43,7 @@
 	
 		i.tex <- cbind(splitAbbr(i.part)[c("taxon", "layer")], i.tex)
 		#	tex valid files
-		file <- paste(file, "species", i, ".tex", sep = "")
+		file <- paste(prefix, "species", i, ".tex", sep = "")
 		files <- c(files, file)
 		caption <- paste("Sample table of Cluster", i)
 	
@@ -64,9 +65,9 @@
 		colheads = col.heads) 
 	}
 	
-	con <- file(paste(file, "species.tex", sep = ""))
+	con <- file(paste(prefix, "species.tex", sep = ""))
 		writeLines(paste("\\input{",
-				gsub(file, "", files, fixed = TRUE),
+				basename(files),
 				"}", sep = ""), con)
 	close(con)
 	

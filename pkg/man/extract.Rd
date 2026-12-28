@@ -44,7 +44,8 @@
   }
   \item{ value }{
     \code{integer}. Number(s) of the partitions to select. Partitions given as
-    negative numbers are dropped. Logical indices are not supported.
+    negative numbers are dropped. A logical vector needs a value for each
+    partition.
   }
 }
 
