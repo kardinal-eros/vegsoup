@@ -18,6 +18,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-28, version 0.3-13
+
+new function predstride, compares the gain in prediction of species lists by each further partition with that of random data, gives an upper limit for the number of partitions
+
 --- 2026-12-28, version 0.3-12
 
 remos is much faster, the algorithms were rewritten in Fortran

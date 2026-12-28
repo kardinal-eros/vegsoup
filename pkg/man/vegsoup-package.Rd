@@ -174,6 +174,9 @@ contains information on how a data set could be partitioned.
   \item{ \code{\link{OptimStride}} }{
     compute a series of clusterings by different methods and quantify their quality
   }
+  \item{ \code{\link{predstride}} }{
+    compare the gain by each further partition with that of random data
+  }
   \item{ \code{\link{stride}} }{
     number of faithful species for each partition
   }
