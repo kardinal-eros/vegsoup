@@ -533,6 +533,9 @@ work for unpartitioned objects as well (constancy and contingency).
   \item{ \code{\link{confusion}, \link{accuracy}} }{
      compare two partitionings of the same data set
   }
+  \item{ \code{\link[=predict.VegsoupPartition]{predict}} }{
+     assign new plots to existing partitions
+  }
   \item{ \code{\link{as.table}} }{
      tabulate partitions against a variable of the sites data
   }
