@@ -60,3 +60,66 @@ x <- VegsoupPartition(windsfeld, k = 3)
 o <- optindval(x, maxitr = 10)
 stopifnot(criterion(o, partitioning(o)) > criterion(x, partitioning(x)))
 stopifnot(table(partitioning(o)) >= pmin(5, table(partitioning(x))))
+
+#	sum of silhouette widths, the criterion of optsil, in plain R
+#	differs from cluster::silhouette for clusters of a single plot
+criterion <- function (d, p) {
+	s <- 1 - as.matrix(d)
+	diag(s) <- NA
+	k <- max(p)
+	m <- sapply(seq_len(k), function (j) {
+		rowMeans(s[, p == j, drop = FALSE], na.rm = TRUE)
+	})
+	m[is.nan(m)] <- 0
+	i <- cbind(seq_along(p), p)
+	a <- 1 - m[i]
+	m[i] <- 0
+	b <- 1 - apply(m, 1, max)
+	r <- (b - a) / pmax(a, b)
+	r[b == 1] <- 0
+	return(sum(r))
+}
+
+#	the best of all possible reassignments of a single plot
+best <- function (d, p) {
+	r <- criterion(d, p)
+	b <- p
+	for (i in seq_along(p)) {
+		for (j in setdiff(seq_len(max(p)), p[i])) {
+			q <- p
+			q[i] <- j
+			s <- criterion(d, q)
+			if (s > r + 1e-10) {
+				r <- s
+				b <- q
+			}
+		}
+	}
+	return(b)
+}
+
+#	each iteration of optsil carries out the best move, until there is none
+x <- windsfeld[c(1:15, 40:54, 80:94), ]
+vegdist(x) <- "bray"
+d <- as.dist(x)
+f <- vegsoup:::.optsil
+for (k in 2:4) {
+	p <- rep(seq_len(k), length.out = nrow(x))
+	stopifnot(f(p, d, maxitr = 1)$clustering == best(d, p))
+	n <- 0
+	q <- p
+	repeat {
+		b <- best(d, q)
+		if (all(b == q)) break
+		q <- b
+		n <- n + 1
+	}
+	o <- f(p, d)
+	stopifnot(n > 0, o$numitr == n)
+	stopifnot(o$clustering == as.integer(factor(q)))
+	stopifnot(all.equal(o$sils[n], criterion(d, q) / nrow(x)))
+}
+x <- VegsoupPartition(x, k = 3, method = "flexible")
+o <- optsil(x)
+stopifnot(identical(names(partitioning(o)), rownames(x)))
+stopifnot(criterion(d, partitioning(o)) >= criterion(d, partitioning(x)))

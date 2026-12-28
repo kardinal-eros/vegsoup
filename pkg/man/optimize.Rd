@@ -91,7 +91,7 @@ Roberts, D. 2015 Vegetation classification by two new iterative reallocation opt
 }
 
 \note{
-\code{optsil} and \code{optindval} can be very slow when applied to big data sets! \code{optsil} is usually faster. \code{remos(x, method = 2)} is the most time efficient algorithm.
+\code{optindval} can be very slow when applied to big data sets! \code{optsil} is much faster.
 }
 
 \examples{
