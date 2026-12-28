@@ -46,13 +46,13 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
     \code{'VegsoupPartition'} object.
   }
   \item{ maxitr }{
-    integer. The maximum number of iterations to perform. For \code{optpred} an iteration visits all plots.
+    integer. The maximum number of iterations to perform. For \code{optpred} an iteration visits all plots. For \code{remos} the first iteration only evaluates the partitioning of \code{x}, there is no limit by default.
   }
   \item{ verbose }{
 	logical. Print elapsed CPU time.
   } 
   \item{ lim }{
-    integer. A threshold of silhouette width for misclassified objects. It is basically close to zero but can be changed to any value between -1 and 0.
+    numeric. A threshold of silhouette width for misclassified objects. It is basically close to zero but can be changed to any value between -1 and 0.
   }
   \item{ method }{
     integer. 1 for REMOS1, 2 for REMOS2, defaults to 2.
@@ -62,8 +62,8 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
   }
   \item{ \dots }{
     arguments passed to \code{\link{as.dist}} (\code{optsil}) or
-    \code{link{as.matrix}} (\code{optindval}), not used by \code{opttdv}
-    and \code{optpred}.
+    \code{link{as.matrix}} (\code{optindval}), not used by \code{opttdv},
+    \code{optpred} and \code{remos}.
   }
 }
 
@@ -77,7 +77,7 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
 
 \code{optpred} maximizes how well the partitions predict the species list of a plot that is left out. The probability of a species is its frequency in the partition of the plot, calculated without the plot itself. It is shrunken towards the frequency in the whole data set, so that single occurrences in small partitions count little. The strength of the shrinkage is estimated from the data. The criterion is the sum of the log-likelihoods of presences and absences of all species in all plots. Plots are visited in turn and moved to the partition that increases the criterion most, until no plot moves. The result is a local optimum. It may depend on the partitioning of \code{x} and on the order of plots, and partitions may be dissolved. Cover values and the dissimilarity set by \code{\link{vegdist}} are not used, and layers count as species of their own. The criterion is not suited to choose the number of partitions: it usually increases with \code{k}, also for data without any groups, because plots are assigned by their own species lists. If species richness differs strongly between plots, partitions may reflect richness. The idea to form groups that best predict binary properties goes back to the maximal predictive classification of Gower (1974), who counted correct predictions instead of using probabilities. The method was written for \pkg{vegsoup}.
 
-\code{remos} interfaces the REMOS1 and REMOS2 algorithms according to Lengyel et al. 2021.
+\code{remos} implements the REMOS1 and REMOS2 algorithms of Lengyel et al. (2021). In each iteration REMOS1 moves the plot with the lowest silhouette width to its neighbour partition, REMOS2 moves all plots with a silhouette width below \code{lim}. The algorithms end if there are no such plots, or if a partitioning is met again. The result is the partitioning with the fewest negative silhouette widths of all iterations, and among those the one with the lowest absolute sum of negative silhouette widths. Partitions may vanish. Up to version 0.3-11 the partitioning following the best one was returned if the algorithm ended in a loop.
 }
 
 \value{

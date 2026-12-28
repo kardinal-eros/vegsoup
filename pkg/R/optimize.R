@@ -206,64 +206,39 @@ setMethod("optpred",
 )
 
 #	optimise partitioning using Attila Lengyel's REMOS method
-#	code below as provided in electronic supplement for the paper
 #	Lengyel, A., Roberts, D.W., Botta-Dukát, Z. Comparison of silhouette-based
 #	reallocation methods for vegetation classification. Journal of Vegetation
-#	Science. Appendix S1 – R code for the REMOS algorithms
-#	renamed arguments symbols
-#	max.iter > maxitr as in optsil and optpart, SIl > S, #	neig > neighbor
-#	gr_new > G, parts > k, fin1 > r1, fin2 > r2, gr_final > r, result > r
+#	Science. The R code of Appendix S1 is used as reference in tests/remos.R
+.remos <- function (dist, x, lim = -0.001, method = 2, maxitr = Inf) {
+	method <- as.integer(match.arg(as.character(method), c("1", "2")))
+	if (!inherits(dist, "dist")) stop("dist must be an object of class dist")
+	if (anyNA(dist)) stop("dist must not contain missing values")
+	if (maxitr < 1) stop("maxitr must be at least 1")
 
-.remos <- function(d, gr, lim = -0.001, method = c(1,2), maxitr = Inf)  {
+	x <- as.integer(.clustify(x))
+	n <- length(x)
+	k <- max(x)
+	if (attr(dist, "Size") != n) stop("dist and partitions do not match")
 
-	#	test method argument
-	METHOD <- c("1", "2")
-	method <- match.arg(toupper(method), METHOD)
-
-	G <- gr
-	o <- -1
-	z <- 1
-	dw <- 1
-	w <- u <- y <- vector("numeric")
-	W <- matrix(NA, nrow = length(gr), ncol = 0)
-	parts <- vector("numeric")
-	
-	while (o < lim) {
-		S <- cluster::silhouette(G, d)
-		#	clustering <- S[ , 1]
-		neighbor <- S[ , 2]
-		width <- S[ , 3]
-		W <- cbind(W, width)
-		if (method == 1) {
-			worst <- which.min(width)
-		}
-		if (method == 2) {
-			worst <- which(width < lim)
-		}
-		if (z > 1) {
-			dw <- as.vector(colSums( (W - width)^2 )[ -z ])
-		}
-		o <- min(width)
-		if (o < lim) {
-			G[ worst ] <- neighbor[ worst ]
-		}
-		y[ z ]<- o
-		u[ z ]<- sum(width < 0)
-		w[ z ]<- abs(sum(width[ width < 0 ]))
-		parts <- cbind(parts, G)
-		if (any(dw == 0)) { o <- lim + 1 }
-		if (z == maxitr) { o <- lim + 1 }
-		z <- z + 1
-	}
-	
-	r1 <- u == min(u)
-	r2 <- w == min(w[ r1 ]) & r1
-	r <- parts[, r2 ]
-	
-	#	return.partitions == TRUE
-	r <- list(clustering = r, parts, y, u, w)
-	
-	return(r)
+	r <- .Fortran(F_remos,
+			dis = as.double(as.matrix(dist)),
+			clustering = x,
+			numplt = n,
+			numclu = k,
+			lim = as.double(lim),
+			method = method,
+			maxitr = as.integer(min(maxitr, .Machine$integer.max)),
+			numitr = 0L,
+			bstitr = 0L, # iteration of the partition returned
+			numneg = 0L, # number of negative silhouette widths
+			sumneg = 0, # and their absolute sum
+			sumdis = double(k * n),
+			clssiz = integer(k),
+			width = double(n),
+			neighb = integer(n),
+			curid = integer(n),
+			oldid = integer(n))
+	return(r[c("clustering", "numitr", "bstitr", "numneg", "sumneg")])
 }
 
 if (!isGeneric("remos")) {
@@ -279,42 +254,31 @@ setMethod("remos",
 		if (k == 1) stop("meaningless with k = ", k)
 		
 		n <- names(x@part) # save names
-		cl <- match.call() # catch call, not used at the moment
-
-		if (any(names(cl) == "mode")) {
-			if (cl$mode == "R") {
-				stop("\n method not defined for R mode", call. = FALSE)
-			}
-		}
-		
 		cpu.time <- system.time( {
 			r <- .remos(
-					d = as.dist(x), gr = partitioning(x),
-					#as.dist(x, ...), partitioning(x),
+					as.dist(x), partitioning(x),
 					lim = lim,
 					method = method,
 					maxitr = maxitr)
-			i <- r$numitr # iterations
 		} )
 		
 		#	modify object
-		x@part <- as.integer(r$clustering)
+		x@part <- as.integer(factor(r$clustering))
 		names(x@part) <- n
 		
 		#	test if we have to change slot k
 		kk <- length(unique(partitioning(x)))
 		if (k != kk) {
 			x@k <- kk
-			#	good language
-			message(ifelse(k > kk, "decreased ", "increased "),
-				"number of partitions from ", k, " to ", kk)
+			message("decreased number of partitions from ", k, " to ", kk)
 		}
 		
 		if (verbose) {
 			cat("\n time to optimise species matrix of", ncell(x), "cells",
 				"and", k, "partitions:",
 				cpu.time[3], "sec")
-			cat("\n number of iterations performed:", i)
+			cat("\n number of iterations performed:", r$numitr)
+			cat("\n negative silhouette widths:", r$numneg, "\n")
 		}
 		return(x)
 	}

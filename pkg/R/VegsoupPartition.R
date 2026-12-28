@@ -256,7 +256,7 @@
 		if (out.G) message("single member groups detected!")
 	} 
 	if (out.G && polish) {
-		if (verbose) cat("\n... try to resolve using function remos")
+		if (verbose) cat("\n... try to resolve using function optsil")
 		G.opt <- .optsil(G, Xd, k^2)$clustering
 		names(G.opt) <- rownames(obj)
 		if (any(as.vector(table(G.opt)) == 1)) {
