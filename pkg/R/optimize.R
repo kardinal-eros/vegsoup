@@ -140,6 +140,71 @@ setMethod("opttdv",
 	}
 )
 
+#	optimise partitioning by leave-one-out prediction of species lists
+#	x: presence/absence matrix, plots in rows
+#	p: integer vector of partitions, 1 to k
+.optpred <- function (x, p, maxitr = 100) {
+	k <- max(p)
+	r <- .Fortran(F_optpred,
+			pa = as.integer(t(x)), # species in rows
+			numplt = nrow(x),
+			numspc = ncol(x),
+			clustering = as.integer(p),
+			numcls = as.integer(k),
+			maxitr = as.integer(maxitr),
+			numitr = 0L,
+			start = 0,
+			score = 0,
+			shrink = 0,
+			cnt = integer(k * ncol(x)),
+			clssiz = integer(k),
+			spctot = integer(ncol(x)),
+			clsscr = double(k))
+	return(r[c("clustering", "start", "score", "shrink", "numitr")])
+}
+
+setGeneric("optpred",
+	function (x, maxitr = 100, verbose = FALSE, ...)
+		standardGeneric("optpred")
+)
+
+setMethod("optpred",
+	signature(x = "VegsoupPartition"),
+	function (x, maxitr = 100, verbose = FALSE, ...) {
+		k <- getK(x)
+		if (k == 1) stop("meaningless with k = ", k)
+
+		n <- names(x@part) # save names
+		m <- as.logical(x)
+		p <- as.integer(.clustify(partitioning(x)))
+
+		cpu.time <- system.time( {
+			r <- .optpred(m, p, maxitr = maxitr)
+		} )
+
+		#	modify object
+		x@part <- as.integer(factor(r$clustering))
+		names(x@part) <- n
+
+		#	test if we have to change slot k
+		kk <- length(unique(partitioning(x)))
+		if (k != kk) {
+			x@k <- kk
+			message("decreased number of partitions from ", k, " to ", kk)
+		}
+
+		if (verbose) {
+			cat("\n time to optimise species matrix of", ncell(x), "cells",
+				"and", k, "partitions:",
+				cpu.time[3], "sec")
+			cat("\n number of iterations performed:", r$numitr)
+			cat("\n log-likelihood of plots left out:", r$start, "before and",
+				r$score, "after optimisation\n")
+		}
+		return(x)
+	}
+)
+
 #	optimise partitioning using Attila Lengyel's REMOS method
 #	code below as provided in electronic supplement for the paper
 #	Lengyel, A., Roberts, D.W., Botta-Dukát, Z. Comparison of silhouette-based

@@ -1,0 +1,194 @@
+! Optimise the leave-one-out prediction of species lists by a partition.
+! Written for vegsoup.
+! Plots are visited in turn, each is moved to the cluster that increases the
+! total score most, until no plot moves.
+!
+! The score is the log-likelihood of presences and absences of all species in
+! all plots. The probability of a species is its frequency in the cluster of
+! the plot, calculated without the plot itself and shrunken towards the
+! frequency in the whole data set. The shrinkage counts as many plots as given
+! by shrink, which is chosen from a grid as to maximise the score.
+!
+      subroutine optpred(pa,numplt,numspc,clusid,numcls,maxitr,       &
+                         numitr,start,score,shrink,cnt,clssiz,spctot,clsscr)
+
+      implicit none
+
+!* passed in/out
+
+      integer numplt
+      integer numspc
+      integer numcls
+      integer pa(numspc,numplt)
+      integer clusid(numplt)
+      integer maxitr
+      integer numitr
+      double precision start
+      double precision score
+      double precision shrink
+
+!* scratch arrays, occurrences in clusters and number of plots in clusters,
+!* occurrences in the data set and scores of clusters
+
+      integer cnt(numspc,numcls)
+      integer clssiz(numcls)
+      integer spctot(numspc)
+      double precision clsscr(numcls)
+
+!* local, improvements smaller than eps are rounding errors
+
+      double precision, parameter :: eps = 1.0d-9
+      double precision best
+      double precision scrfrm,scrto
+      double precision bstfrm,bstto
+      integer i,j,k
+      integer mvefrm
+      integer moveto
+      integer nummve
+
+      cnt = 0
+      clssiz = 0
+      do i=1,numplt
+        j = clusid(i)
+        clssiz(j) = clssiz(j) + 1
+        cnt(:,j) = cnt(:,j) + pa(:,i)
+      end do
+      spctot = sum(cnt,dim=2)
+
+      numitr = 0
+      call tunshr(cnt,clssiz,spctot,numplt,numspc,numcls,clsscr,      &
+                  shrink,score)
+      start = score
+
+      do k=1,maxitr
+        nummve = 0
+        do i=1,numplt
+          call rchkusr()
+          mvefrm = clusid(i)
+          moveto = mvefrm
+          best = eps
+          bstfrm = 0.0d0
+          bstto = 0.0d0
+
+          cnt(:,mvefrm) = cnt(:,mvefrm) - pa(:,i)
+          clssiz(mvefrm) = clssiz(mvefrm) - 1
+          call scrcls(cnt(1,mvefrm),clssiz(mvefrm),spctot,numplt,     &
+                      numspc,shrink,scrfrm)
+
+          do j=1,numcls
+            if (j .eq. mvefrm) cycle
+            cnt(:,j) = cnt(:,j) + pa(:,i)
+            call scrcls(cnt(1,j),clssiz(j)+1,spctot,numplt,numspc,    &
+                        shrink,scrto)
+            cnt(:,j) = cnt(:,j) - pa(:,i)
+            if (scrfrm + scrto - clsscr(mvefrm) - clsscr(j) .gt. best) then
+              best = scrfrm + scrto - clsscr(mvefrm) - clsscr(j)
+              bstfrm = scrfrm
+              bstto = scrto
+              moveto = j
+            endif
+          end do
+
+          cnt(:,moveto) = cnt(:,moveto) + pa(:,i)
+          clssiz(moveto) = clssiz(moveto) + 1
+          if (moveto .ne. mvefrm) then
+            clusid(i) = moveto
+            clsscr(mvefrm) = bstfrm
+            clsscr(moveto) = bstto
+            nummve = nummve + 1
+          endif
+        end do
+
+        if (nummve .eq. 0) return
+        numitr = k
+        call tunshr(cnt,clssiz,spctot,numplt,numspc,numcls,clsscr,    &
+                    shrink,score)
+      end do
+
+      return
+
+      end
+
+!********************* tunshr ****************************
+! choose the shrinkage and calculate the scores of all clusters
+
+      subroutine tunshr(cnt,clssiz,spctot,numplt,numspc,numcls,       &
+                        clsscr,shrink,score)
+
+      implicit none
+
+      integer numplt,numspc,numcls
+      integer cnt(numspc,numcls)
+      integer clssiz(numcls)
+      integer spctot(numspc)
+      double precision clsscr(numcls)
+      double precision shrink
+      double precision score
+
+      integer, parameter :: numgrd = 13
+      double precision, parameter :: grid(numgrd) = (/ 0.25d0, 0.5d0, &
+        1.0d0, 1.5d0, 2.0d0, 3.0d0, 4.0d0, 6.0d0, 8.0d0, 12.0d0,      &
+        20.0d0, 40.0d0, 100.0d0 /)
+      double precision total
+      integer i,j
+
+      do i=1,numgrd
+        do j=1,numcls
+          call scrcls(cnt(1,j),clssiz(j),spctot,numplt,numspc,        &
+                      grid(i),clsscr(j))
+        end do
+        total = sum(clsscr)
+        if (i .eq. 1 .or. total .gt. score) then
+          score = total
+          shrink = grid(i)
+        endif
+      end do
+
+      do j=1,numcls
+        call scrcls(cnt(1,j),clssiz(j),spctot,numplt,numspc,shrink,   &
+                    clsscr(j))
+      end do
+
+      return
+
+      end
+
+!********************* scrcls ****************************
+! score of a single cluster, each of its plots left out in turn
+
+      subroutine scrcls(cnt,num,spctot,numplt,numspc,shrink,score)
+
+      implicit none
+
+      integer numplt,numspc
+      integer cnt(numspc)
+      integer num
+      integer spctot(numspc)
+      double precision shrink
+      double precision score
+      double precision frq
+      double precision den
+      integer s
+
+      score = 0.0d0
+      if (num .eq. 0) return
+      den = dble(num - 1) + shrink
+
+      do s=1,numspc
+!       plots with the species
+        if (cnt(s) .gt. 0) then
+          frq = (dble(spctot(s)) - 0.5d0) / dble(numplt)
+          score = score + dble(cnt(s)) *                              &
+                  log((dble(cnt(s) - 1) + shrink * frq) / den)
+        endif
+!       plots without the species
+        if (cnt(s) .lt. num) then
+          frq = (dble(spctot(s)) + 0.5d0) / dble(numplt)
+          score = score + dble(num - cnt(s)) *                        &
+                  log(1.0d0 - (dble(cnt(s)) + shrink * frq) / den)
+        endif
+      end do
+
+      return
+
+      end

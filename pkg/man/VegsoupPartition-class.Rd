@@ -111,6 +111,11 @@
 	  Optimize partition by maximizing the total differential value.
 	  See \code{\link{opttdv}}.
 	}
+	\item{optpred}{
+	  \code{signature(x = "VegsoupPartition")}:
+	  Optimize partition by maximizing the prediction of species lists of plots that are left out.
+	  See \code{\link{optpred}}.
+	}
 %% 6
   \bold{ 6) Table Summaries }
 	\item{contingency}{

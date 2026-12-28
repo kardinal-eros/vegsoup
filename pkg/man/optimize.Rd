@@ -15,6 +15,10 @@
 \alias{opttdv-methods}
 \alias{opttdv,VegsoupPartition-method}
 
+\alias{optpred}
+\alias{optpred-methods}
+\alias{optpred,VegsoupPartition-method}
+
 \alias{remos}
 \alias{remos-methods}
 \alias{remos,VegsoupPartition-method}
@@ -22,7 +26,7 @@
 \title{ Optimize Partitioning }
 
 \description{
-Modify the partitioning of an object as to optimize silhouette widths (distance based methods) or Dufrene and Legendre's indicator value (original data) or the total differential value (presence/absence).
+Modify the partitioning of an object as to optimize silhouette widths (distance based methods) or Dufrene and Legendre's indicator value (original data) or the total differential value or the prediction of species lists (both presence/absence).
 }
 
 \usage{
@@ -32,6 +36,8 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
 
 \S4method{opttdv}{VegsoupPartition}(x, maxitr = 100, minsiz = 5, verbose = FALSE, ...)
 
+\S4method{optpred}{VegsoupPartition}(x, maxitr = 100, verbose = FALSE, ...)
+
 \S4method{remos}{VegsoupPartition}(x, lim = -0.001, method = 2, maxitr = Inf, verbose = FALSE, ...)
 }
 
@@ -40,7 +46,7 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
     \code{'VegsoupPartition'} object.
   }
   \item{ maxitr }{
-    integer. The maximum number of iterations to perform.
+    integer. The maximum number of iterations to perform. For \code{optpred} an iteration visits all plots.
   }
   \item{ verbose }{
 	logical. Print elapsed CPU time.
@@ -56,7 +62,8 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
   }
   \item{ \dots }{
     arguments passed to \code{\link{as.dist}} (\code{optsil}) or
-    \code{link{as.matrix}} (\code{optindval}), not used by \code{opttdv}.
+    \code{link{as.matrix}} (\code{optindval}), not used by \code{opttdv}
+    and \code{optpred}.
   }
 }
 
@@ -67,6 +74,8 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
 \code{optindval} uses the procedure of the same name by David W. Roberts, taken from package \pkg{optpart}. This method maximizes the Dufrene and Legendre's indicator value (Indval).
 
 \code{opttdv} maximizes the total differential value (TDV) of Monteiro-Henriques (2025), see \code{\link{tdv}}. Each iteration carries out the best of all reassignments of a single plot, until there is no improvement (hill climbing). The result is a local optimum and depends on the partitioning of \code{x}. High values are often obtained by separating a few outlying plots from all others. It is therefore advisable to start from a meaningful partitioning and to set \code{minsiz} not too low. Partitions smaller than \code{minsiz} are left as they are or grow, they are not dissolved. The method was written for \pkg{vegsoup}. Package \pkg{diffval} by the author of the method has more optimization algorithms, among them random starts.
+
+\code{optpred} maximizes how well the partitions predict the species list of a plot that is left out. The probability of a species is its frequency in the partition of the plot, calculated without the plot itself. It is shrunken towards the frequency in the whole data set, so that single occurrences in small partitions count little. The strength of the shrinkage is estimated from the data. The criterion is the sum of the log-likelihoods of presences and absences of all species in all plots. Plots are visited in turn and moved to the partition that increases the criterion most, until no plot moves. The result is a local optimum. It may depend on the partitioning of \code{x} and on the order of plots, and partitions may be dissolved. Cover values and the dissimilarity set by \code{\link{vegdist}} are not used, and layers count as species of their own. The criterion is not suited to choose the number of partitions: it usually increases with \code{k}, also for data without any groups, because plots are assigned by their own species lists. If species richness differs strongly between plots, partitions may reflect richness. The method was written for \pkg{vegsoup}.
 
 \code{remos} interfaces the REMOS1 and REMOS2 algorithms according to Lengyel et al. 2021.
 }
@@ -106,6 +115,9 @@ confusion(xs, xi)
 
 xt <- opttdv(x, verbose = TRUE)
 confusion(x, xt)
+
+xp <- optpred(x, verbose = TRUE)
+confusion(x, xp)
 
 xr <- remos(x, verbose = TRUE)
 confusion(xs, xr)

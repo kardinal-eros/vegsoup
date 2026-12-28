@@ -18,6 +18,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-28, version 0.3-11
+
+new method optpred, optimises a partition by how well it predicts the species list of plots that are left out
+
 --- 2026-12-28, version 0.3-10
 
 optsil is much faster, the Fortran code was rewritten and gives the same results

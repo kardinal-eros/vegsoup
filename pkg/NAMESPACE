@@ -198,6 +198,7 @@ exportMethods(
 	"optindval",
 	"optsil",
 	"opttdv",
+	"optpred",
 	"outlier",
 	"over",
 	"partana",
