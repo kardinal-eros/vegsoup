@@ -17,8 +17,11 @@ implement a more general method comparison frame work
 
 --- 2026-12-28, version 0.3-22
 
-decostand method "cap" is much faster, the values are unchanged
-decostand method "cap" gives a warning if layers with the usual names are not ordered from the lowest to the uppermost, sums were calculated in the wrong direction without notice, e.g. for the default order of data set windsfeld
+the order of vegetation layers is defined in a single place: tree layer (tl, tl1, tl2, ...), combined woody layers (wl), shrub layer (sl), herb layer (hl) and moss layer (ml), Vegsoup(), bind() and layers() use this order from top to bottom, before layers were ordered as they appear in the data, columns of the species matrix change accordingly, use layers<- for another order, the data sets are changed accordingly
+layers with other names keep the order in which they appear, the first one is supposed to be the uppermost
+decostand method "cap" is much faster and does not depend on the order given by layers<-, sums ran in the wrong direction without notice if the uppermost layer was not the last one, e.g. for data set windsfeld
+decostand method "cap" follows the original definition (De Caceres et al. 2013, function CAP of package vegclust), sums continue in all layers below the lowest one where a species was observed, as.numeric(x) has additional columns for these layers, results change
+contingency() and average() with mode = "R" interchanged the names of layers if these were not in alphabetical order, e.g. for data set windsfeld
 
 --- 2026-12-28, version 0.3-21
 

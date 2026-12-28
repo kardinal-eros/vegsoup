@@ -40,9 +40,7 @@ setMethod("seriation",
 	if (!method %in% c("dca", "packed")) {
 	#	distance matrices
 	Id <- as.dist(obj)
-	#	as.dist lost argument mode = "R", generic is missing ... argument,
-	#	as.matrix has a dots ... argument, we use this option!
-	Jd <- vegan::vegdist(as.matrix(obj, mode = "R"),
+	Jd <- vegan::vegdist(t(.asNumericObserved(obj)),
 		method = vegdist(obj))	
 	#Jd <- as.dist(obj, "logical", mode = "R")	
 	}
@@ -54,10 +52,11 @@ setMethod("seriation",
 		if (is.list(use)) {	
 			tmp <- scores(use, choices = 1, display = "sites")
 			i <- order(tmp)
+			#	standardization may add columns
 			j <- try(order(scores(use, choices = 1, 
-				  display = "species")))
+				  display = "species")[colnames(obj)]))
 			if (inherits(j, "try-error")) {
-				j <- order(wascores(tmp, obj))
+				j <- order(wascores(tmp, .asNumericObserved(obj)))
 			}
 		}
 		else {

@@ -3,7 +3,7 @@
 mode <- match.arg(as.character(mode), c("0","1"))
 alternative <-  match.arg(as.character(alternative), c("greater","less","two.sided"))
 
-X <- as.matrix(obj)
+X <- .asNumericObserved(obj)
 
 n.species <- ncol(X)
 n.sites <- nrow(X)  

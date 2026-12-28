@@ -9,8 +9,8 @@ setMethod("average",
 		cl <- match.call()
 		if (any(names(cl) == "mode")) {
 			if (cl$mode == "R") {
-				res <- t(aggregate(as.matrix(obj, ...),
-					by = list(splitAbbr(obj)$layer),
+				res <- t(aggregate(as.matrix(obj, ...)[colnames(obj), , drop = FALSE],
+					by = list(factor(splitAbbr(obj)$layer, levels = layers(obj))),
 					FUN = sum)[, -1])
 				res <- res / contingency(obj, ...)
 				#	division by zero
@@ -20,7 +20,7 @@ setMethod("average",
 				stop("omit mode argument for standard behaviour")
 			}
 		} else {
-			res <- t(aggregate(as.matrix(obj, ...),
+			res <- t(aggregate(as.matrix(obj, ...)[, colnames(obj), drop = FALSE],
 				by = list(partitioning(obj)), FUN = sum))[-1, ]
 			res <- res / contingency(obj)
 			#	division by zero

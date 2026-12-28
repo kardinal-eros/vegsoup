@@ -142,8 +142,9 @@ setReplaceMethod("species",
 		
 		obj@species <- value
 		
-		#	if we loose layers
-		obj@layers <- unique(value$layer)
+		#	if we loose layers, or get other ones
+		l <- unique(value$layer)
+		obj@layers <- if (all(l %in% obj@layers)) obj@layers[obj@layers %in% l] else .orderLayers(l)
 		
 		#	at least we need to subset taxonomy
 		value <- taxonomy(obj)[taxonomy(obj)$abbr %in% unique(abbr(obj)), ]
