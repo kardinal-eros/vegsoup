@@ -15,6 +15,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-28, version 0.3-19
+
+the default method of VegsoupPartition() is "flexible" (flexible beta, beta = -0.25), was "ward", use method = "ward" to obtain former results
+
 --- 2026-12-28, version 0.3-18
 
 the default of vegdist(x) is "bray", was "euclidean", this changes the result of VegsoupPartition() and all other methods that use dissimilarities if vegdist(x) was not set, use vegdist(x) <- "euclidean" to obtain former results, the data sets are changed accordingly
