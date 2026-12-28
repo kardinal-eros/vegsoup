@@ -37,7 +37,7 @@
 	\code{"all"}.
   }
   \item{ oc.threshold }{
-	numeric. Printed as the threshold of OptimClass 2.
+	numeric. The threshold of OptimClass 2, see \code{\link{optimclass2}}.
   }
   \item{ \dots }{
 	not used.

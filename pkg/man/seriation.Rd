@@ -31,15 +31,16 @@ The method rearranges the species matrix according to ordination coordinates, cl
 	species. Both are reordered if missing.
   }
   \item{ \dots }{
-	Currently not used.
+	Arguments passed to \code{\link[vegan:decorana]{decorana}} if
+	\code{method = "dca"}.
   }
 }
 \details{
-For objects of class \verb{Vegsoup} the default method \code{"dca"} uses function \code{\link[vegan:decorana]{decorana}} in \pkg{vegan} with default settings. Method \code{"hclust"} uses \code{\link{hclust}} with argument \code{method = "ward"} (Ward's criterion for squared distances, now called \code{"ward.D"}), \code{"ward"} calls \code{\link[cluster:agnes]{agnes}} with argument \code{method = "ward"} and \code{"flexible"} invokes \code{agnes} with arguments \code{method = "flexible"} and \code{par.method = c(0.625, 0.625, 1 - 2 * 0.625, 0)}. Finally, method \code{"packed"} simply performs ordering by row and column sums, i.e. the number of species of plots and the number of occurrences of species.
+For objects of class \verb{Vegsoup} the default method \code{"dca"} uses function \code{\link[vegan:decorana]{decorana}} in \pkg{vegan} with default settings, see also \code{\dots}. Method \code{"hclust"} uses \code{\link{hclust}} with argument \code{method = "ward.D"} (Ward's criterion for squared distances), \code{"ward"} calls \code{\link[cluster:agnes]{agnes}} with argument \code{method = "ward"} and \code{"flexible"} invokes \code{agnes} with arguments \code{method = "flexible"} and \code{par.method = c(0.625, 0.625, 1 - 2 * 0.625, 0)}. Finally, method \code{"packed"} simply performs ordering by row and column sums, i.e. the number of species of plots and the number of occurrences of species.
 
 Clustering is based on the dissimilarity measure given by \code{\link{vegdist}(obj)}. Any standardization set by \code{\link{decostand}} applies to all methods except \code{"packed"}. If \code{decorana} fails the order is not changed.
 
-The method defined for class \code{"VegsoupPartition"} equals separate calls to subsets defined by \code{partitioning(obj)}, same as a call to objects of class \verb{Vegsoup}, followed by final combination of all subsets into a single object. Only plots are ordered within each partition, always by method \code{"dca"}. Arguments \code{method} and \code{mode} are not used. Partitions are arranged by their numbers, see \code{\link{reorder}} to change them. The order of species is determined by the order they appear in the plots.
+The method defined for class \code{"VegsoupPartition"} equals separate calls to subsets defined by \code{partitioning(obj)}, same as a call to objects of class \verb{Vegsoup}, followed by final combination of all subsets into a single object. Only plots are ordered within each partition by the given \code{method}. They are not ordered if \code{mode = "R"}, or if a partition has less than 3 plots. Partitions are arranged by their numbers, see \code{\link{reorder}} to change them. The order of species is determined by the order they appear in the plots.
 
 Use \code{\link[vegsoup]{Extract}} to reorder plots by explicit indexing.
 }
@@ -76,10 +77,11 @@ require(Matrix)
 # zero are printed as dots and decimals are truncated to 0
 t(as(seriation(x, "dca"), "sparseMatrix"))
 
-# order plots within partitions
+# order plots within partitions, by default with method "dca"
 data(windsfeld)
 y <- seriation(VegsoupPartition(windsfeld, k = 4))
 partitioning(y)
+rownames(seriation(y, method = "flexible"))
 }
 \keyword{ methods }
 

@@ -73,8 +73,7 @@
 \note{
   \code{shapeSpecies} will change the order of taxa based on
   \code{taxonomy(obj)}. The order of plots equals that of the input object.
-  The same is true for the order of layer columns. The object needs at least two
-  plots.
+  The same is true for the order of layer columns.
 }
 
 \author{ Roland Kaiser }
@@ -101,6 +100,9 @@ r
 
 # identical to the original data
 nrow(r) == nrow(species(x))
+
+# a single plot
+shapeSpecies(x[1, ])
 
 # selected plots
 shapeSpecies(x[1:2, ])[1:10, ]

@@ -6,30 +6,31 @@ setGeneric("murdoch",
 )
 setMethod("murdoch",
 	signature(x = "VegsoupPartition"),
-	function (x, minplt, type, ...) {
+	function (x, minplt, ...) {
 
 		if (getK(x) == 1)
 			stop("meaningless with k = ", getK(x))
 		if (missing(minplt))
 			minplt <- 1
-		if (missing(type))
-			part <- partitioning(x)
-			
+		part <- partitioning(x)
+
 		if (any(table(part) == 1)) {
 			stop("singleton present")
 		}	
 		ks <- getK(x)
-		res <- matrix(0, nrow = dim(x)[2], ncol = ks)
+		#	species with less than minplt occurrences are not evaluated
+		res <- matrix(NA_real_, nrow = dim(x)[2], ncol = ks)
 		dimnames(res) <- list(colnames(x), 1:ks)
-		pval <- matrix(0, nrow = dim(x)[2], ncol = ks)
+		pval <- matrix(NA_real_, nrow = dim(x)[2], ncol = ks)
 		dimnames(pval) <- list(colnames(x), 1:ks)
 		res.ls <- vector("list", length = ks)
 		names(res.ls) <- 1:ks
 		for (i in seq_len(ks)) {
 			res.ls[[i]] <- .murdoch(as.logical(x),
 				part == i, minplt = minplt)
-			res[,i] <- res.ls[[i]]$murdoch
-			pval[,i] <- round(res.ls[[i]]$pval, 3)
+			j <- names(res.ls[[i]]$nplots)
+			res[j, i] <- res.ls[[i]]$murdoch
+			pval[j, i] <- round(res.ls[[i]]$pval, 3)
 		}
 		return(c(res.ls, list(murdoch = res, pval = pval)))
 	}

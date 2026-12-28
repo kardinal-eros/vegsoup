@@ -13,7 +13,7 @@ setMethod("accuracy",
 
 	if (getK(obj1) != getK(obj2)) {
 		stop("Numbers of k differ for obj1 (", getK(obj1), ") ",
-			"and obj2 (", getK(obj1), ")!", sep = "")
+			"and obj2 (", getK(obj2), ")!", sep = "")
 	}
 	#	this is a slightly modified copy of function crosstable.statistics in package polytomous
 

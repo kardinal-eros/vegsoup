@@ -80,6 +80,6 @@ setGeneric("distconnected",
 setMethod("distconnected",
 	signature(dis = "Vegsoup"),
 	function (dis, toolong = 1, trace = TRUE) {
-		vegan::distconnected(as.dist(dis))
+		vegan::distconnected(as.dist(dis), toolong = toolong, trace = trace)
 	}
 )

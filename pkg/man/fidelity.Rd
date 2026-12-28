@@ -67,8 +67,8 @@
   }
   \item{ nboot }{
 	integer. Number of bootstrap samples to calculate confidence limits, none by default.
-	At least \code{2 / alpha} samples are necessary, i.e. 40 for the default of
-	\code{alpha}.
+	At least \code{2 / alpha} samples are recommended, i.e. 40 for the default of
+	\code{alpha}, otherwise the lower limit is the minimum of the samples.
   }
   \item{ alpha }{
 	numeric. Significance level of confidence limits.

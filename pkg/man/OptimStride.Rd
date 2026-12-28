@@ -65,9 +65,7 @@ OptimStride(x, k, ft.threshold = 1e-3, alternative = "greater",
 	\code{VegsoupOptimstride} object.
   }
   \item{ k }{
-	maximum number of partitions, all from 2 to \code{k} are computed. Supply a
-	number, not the name of a variable, if you want to use \code{getK} or
-	\code{plot} afterwards.
+	maximum number of partitions, all from 2 to \code{k} are computed.
   }
   \item{ ft.threshold }{
 	threshold value of the Fisher test, a species is faithful to a partition if

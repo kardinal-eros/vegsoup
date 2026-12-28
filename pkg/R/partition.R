@@ -65,6 +65,10 @@ setGeneric("partition",
 setMethod("partition",
 	signature(x = "VegsoupPartition"),
 	function (x, value) {
+			if (is.logical(value)) {
+				stopifnot(length(value) == getK(x))
+				value <- which(value)
+			}
 			if (all(value < 0)) { # drop
 				stopifnot(!any(abs(value) > getK(x)))
 				i <- !partitioning(x) %in% abs(value)

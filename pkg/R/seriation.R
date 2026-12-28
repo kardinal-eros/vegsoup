@@ -19,17 +19,35 @@ setMethod("seriation",
 		mode <- match.arg(toupper(mode), MODES)
 	}
 	
-	if (method != "dca" | method != "packed") {
+	ij <- .seriationOrder(obj, method, ...)
+	if (!missing(mode)) {
+		if (mode == "R") {
+			res <- obj[, ij$j]
+		}
+		if (mode == "Q") {
+			res <- obj[ij$i, ]
+		}
+	}
+	else {
+		res <- obj[ij$i, ij$j]
+	}
+	return(res)
+	}
+)
+
+#	names of plots (i) and species (j) in the order of the selected method
+.seriationOrder <- function (obj, method, ...) {
+	if (!method %in% c("dca", "packed")) {
 	#	distance matrices
-	Id <- as.dist(obj, "logical")
+	Id <- as.dist(obj)
 	#	as.dist lost argument mode = "R", generic is missing ... argument,
 	#	as.matrix has a dots ... argument, we use this option!
-	Jd <- vegan::vegdist(as.matrix(obj, "logical", mode = "R"),
+	Jd <- vegan::vegdist(as.matrix(obj, mode = "R"),
 		method = vegdist(obj))	
 	#Jd <- as.dist(obj, "logical", mode = "R")	
 	}
 	switch(method, dca = {
-		use <- try(decorana(obj), silent = TRUE, ...) # as.matrix dispatch
+		use <- try(decorana(obj, ...), silent = TRUE) # as.matrix dispatch
 		if (inherits(use, "try-error")) {
 			use <- NULL
 		}	
@@ -48,9 +66,9 @@ setMethod("seriation",
 		}
 		}, hclust = {
 			i <- hclust(Id,
-				method = "ward")$order
+				method = "ward.D")$order
 			j <- hclust(Jd,
-				method = "ward")$order
+				method = "ward.D")$order
 		}, ward = {
 			i <- agnes(Id, diss = TRUE,
 				method = "ward")$order
@@ -68,29 +86,23 @@ setMethod("seriation",
 			j  <- order(colSums(obj), decreasing = TRUE)
 		}
 	)
-	if (!missing(mode)) {
-		if (mode == "R") {
-			res <- obj[, j]	
-		}
-		if (mode == "Q") {
-			res <- obj[i, ]
-		}
-	}
-	else {	
-		res <- obj[i, j]
-	}
-	
-	return(res)
-	
-	}
-)
+	return(list(i = rownames(obj)[i], j = colnames(obj)[j]))
+}
 
 setMethod("seriation",
 	signature(obj = "VegsoupPartition"),
 	function (obj, method, mode, ...) {
-		res <- sapply(seq_len(getK(obj)), function (x) partition(obj, x))
-		res <- sapply(res, function (x) seriation(as(x, "Vegsoup"), ...))		
-		res <- obj[ unlist(sapply(res, rownames)), ]
+		if (missing(method)) method <- "dca"
+		no.mode <- missing(mode)
+		res <- lapply(seq_len(getK(obj)), function (i) {
+			x <- as(partition(obj, i), "Vegsoup")
+			#	nothing to order
+			if (nrow(x) < 3) return(rownames(x))
+			if (no.mode) x <- seriation(x, method, ...)
+			else x <- seriation(x, method, mode, ...)
+			rownames(x)
+		})
+		res <- obj[ unlist(res), ]
 		
 		return(res)
 	}

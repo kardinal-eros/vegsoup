@@ -24,7 +24,9 @@ setMethod("outlier",
 			message("outlier type McCune")
 			vegdist(obj) <- "bray"
 			d <- as.matrix(as.dist(obj))		
-			res <- apply(d, 1, mean) >= apply(d, 1, sd) * 2
+			#	average dissimilarity to all other plots
+			m <- rowSums(d) / (nrow(d) - 1)
+			res <- m > mean(m) + 2 * sd(m)
 		}	
 		
 		if (type == "wildi") {

@@ -141,7 +141,9 @@
 	}
 	\item{\code{Latex(obj, recursive = TRUE)}}{
 	  a vegetation table with single plots for each partition, each in a separate
-	  file. Argument \code{file} is the first part of the file names. Arguments in
+	  file. Argument \code{file} is the first part of the file names, it is
+	  followed by \file{species1.tex} and so on. The file ending in
+	  \file{species.tex} inputs all tables. Arguments in
 	  \code{\dots} are passed to \code{\link{seriation}}.
 	}
 	\item{\code{Latex(obj, choice = "sites")}}{
@@ -160,9 +162,9 @@
   be supplied with \code{\dots}.
 
   Package \pkg{Hmisc} needs to be installed. The tables use the \acronym{LaTeX}
-  packages longtable and booktabs. These are loaded by the template. Package
-  multicol is needed in addition if species are listed in a footer with several
-  columns, and package graphicx for vegetation tables with single plots.
+  packages longtable and booktabs, multicol if species are listed in a footer with
+  several columns, and graphicx for vegetation tables with single plots. All of
+  them are loaded by the template.
 }
 \value{
   Besides writing the file, for \code{choice = "species"} and

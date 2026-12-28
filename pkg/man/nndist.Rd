@@ -26,11 +26,9 @@
 }
 
 \details{
-  Dissimilarities are obtained by \code{\link{as.dist}(X)}. The method requires a
-  measure with a maximum of 1, e.g. \code{"bray"} or \code{"jaccard"}. Do not use
-  it with unbounded distances such as \code{"euclidean"}, the default of
-  \code{\link{Vegsoup}}: plots without a neighbor closer than 1 are reported as
-  their own nearest neighbor.
+  Dissimilarities are obtained by \code{\link{as.dist}(X)}. All
+  measures are possible, also those without an upper limit such as
+  \code{"euclidean"}, the default of \code{\link{Vegsoup}}.
 
   If several plots are equally close the first one is returned.
 }

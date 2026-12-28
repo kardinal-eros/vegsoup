@@ -41,18 +41,15 @@ The method returns two plots corresponding to an unordered and an ordered colore
 	\code{"R"}, setting up a \emph{R mode} analysis.
   }
   \item{ \dots }{
-	Arguments passed to \code{as.dist}.
+	Argument \code{mode}, either \code{"Q"} (the default) to compare plots, or
+	\code{"R"} to compare species.
   }
 }
 
 \details{
 If \code{colors} is a single integer, the argument determines the number of colors to be used with \code{\link{cm.colors}}. If \code{colors} is vector of colors longer than 1 those colors will be used. The function uses \code{\link[gclus]{dmat.color}} and \code{\link[gclus:order.single]{order.single}} in package \pkg{gclus}.
 
-The dissimilarities are those returned by \code{\link{as.dist}(obj)} for the measure set by \code{\link{vegdist}}. Plots are ordered by \code{\link{seriation}}.
-}
-
-\note{
-Currently arguments \code{colors}, \code{byrank}, \code{diag}, \code{ordered.only} and \code{translate} are not passed on by the method and have no effect. The defaults apply.
+The dissimilarities are those returned by \code{\link{as.dist}(obj)} for the measure set by \code{\link{vegdist}}, or the same measure for species if \code{mode = "R"}. Plots, or species, are ordered by \code{\link{seriation}}.
 }
 
 \author{ Roland Kaiser, implemented for vegsoup inspired by code in \code{colldiss.R} by \emph{\enc{François}{Francois} Gillet} supplied with the book Numerical Ecology with R (Borcard et al. 2011)
@@ -78,6 +75,13 @@ coldiss(x)
 
 # order plots by a hierarchical clustering
 coldiss(x, method = "hclust")
+
+# only the ordered matrix, more colors of equal intervals, annotated
+coldiss(x, colors = 8, byrank = FALSE, diag = TRUE, ordered.only = TRUE)
+coldiss(x, colors = heat.colors(5))
+
+# compare species
+coldiss(x[, 1:20], mode = "R", diag = TRUE, translate = TRUE, ordered.only = TRUE)
 
 # a larger data set, all layers combined
 data(windsfeld)

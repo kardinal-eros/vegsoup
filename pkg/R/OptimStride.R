@@ -76,6 +76,7 @@ OptimStride <- function (x, k, ft.threshold = 1e-3, alternative = "greater", met
 		indicators = ri,
 		settings = list(call = match.call(),
 			args = c(as.list(match.call())[-c(1,2)])))
+	os$settings$args$k <- k
 	os$settings$args$method <- M
 	os$settings$args$ft.threshold <- ft.threshold
 	os$settings$args$alternative <- alternative

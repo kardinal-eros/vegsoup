@@ -21,8 +21,7 @@ Move one or more plots to a new partition.
     \code{VegsoupPartition} object.
   }
   \item{ plot }{
-    character. The name(s) of the plot(s) to force into a new partition. Any other
-    type is silently ignored and \code{x} is returned unchanged.
+    character. The name(s) of the plot(s) to force into a new partition.
   }
   \item{ \dots }{
     Currently not used.
@@ -30,10 +29,11 @@ Move one or more plots to a new partition.
 }
 
 \details{
-The number of partitions \code{getK(x)} is increased by one. All plots given are
+All plots given are
 moved to a single new partition, which gets the highest number. Call the
-method repeatedly to obtain a partition for each of them. The partitions the plots
-belonged to must not become empty, i.e. at least one other plot has to remain.
+method repeatedly to obtain a partition for each of them. If a partition loses
+all its plots it is dropped and the remaining ones are renumbered. Otherwise the
+number of partitions \code{getK(x)} is increased by one.
 
 Use \code{VegsoupPartition(x, clustering = value)} with a modified copy of
 \code{\link{partitioning}(x)} for any other changes.

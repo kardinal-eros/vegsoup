@@ -103,5 +103,5 @@
 	}
 	
 .latexVegsoupPartitionSitesRecursive <- function (obj, choice = "sites", recursive = TRUE, file, ...) {
-	#	to do!
+	stop("not implemented for choice = \"sites\", use recursive = FALSE", call. = FALSE)
 }

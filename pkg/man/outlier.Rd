@@ -38,16 +38,9 @@
    \eqn{(1 - r) / 2}, where \eqn{r} is the correlation of square root transformed
    species covers of two plots, it takes values between 0 and 1.
 
-   Type \code{"mccune"}, the default, is based on the Bray-Curtis dissimilarities of a plot
-   to all plots and was meant to find plots with an average dissimilarity more than two
-   standard deviations above the mean of all plots (McCune & Grace 2002), see
-   \sQuote{Warning}.
-}
-
-\section{Warning}{
-   Type \code{"mccune"} compares the average dissimilarity of a plot with twice the
-   standard deviation of the dissimilarities of the same plot. Therefore usually many or
-   even all plots are reported as outliers. Prefer type \code{"wildi"}.
+   Type \code{"mccune"}, the default, uses the average Bray-Curtis dissimilarity of a plot
+   to all other plots. Outliers are plots with an average more than two standard
+   deviations above the mean of the averages of all plots (McCune & Grace 2002).
 }
 
 \value{
@@ -73,16 +66,20 @@ Wildi, O. 2013. Data Analysis in Vegetation Ecology. 2nd ed. Wiley-Blackwell, Ch
 \examples{
 require(vegsoup)
 
+data(windsfeld)
 data(barmstein)
 x <- barmstein
 
+# average dissimilarity to all other plots
+which(outlier(windsfeld))
+
+# nearest neighbour criterion
 ( o2 <- outlier(x, type = "wildi") )
 
 # access nearest neighbour distances 
 attr(o2, "distances")
 
 # argument thresh triggers type "wildi"
-data(windsfeld)
 x <- windsfeld
 hist(attr(outlier(x, thresh = 0.3), "distances"),
      xlab = "nearest neighbour distance", main = "")

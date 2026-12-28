@@ -4,8 +4,9 @@
 
 ".coldiss" <- function (obj, colors, byrank = TRUE, diag = FALSE, method = "packed", ordered.only = FALSE, translate = FALSE, ...) { 
 
-	cl <- match.call()
-	
+	#	R-mode compares species
+	mode <- match.arg(toupper(c(list(...)$mode, "Q")[1]), c("Q", "R"))
+
 	if (missing(colors)) {
 		cr <- cm.colors(4)
 	} else {
@@ -21,10 +22,10 @@
 		use.seriation = TRUE
 	}
 	
-	D <- as.dist(obj, ...)
+	D <- vegan::vegdist(as.matrix(obj, mode = mode), method = vegdist(obj))
 	D.labels <- attributes(D)$Labels
 	
-	if (translate & any(names(cl) == "mode")) {
+	if (translate & mode == "R") {
 		D.labels <- splitAbbr(obj)[D.labels, ]$taxon
 		op1 <- par(xpd = NA)
 		on.exit(par(op1), add = TRUE)
@@ -35,7 +36,11 @@
 		colors = cr)
 	
 	if (use.seriation) {
-		D.order <- match(rownames(seriation(obj, method = method)), rownames(obj))
+		if (mode == "Q") {
+			D.order <- match(rownames(seriation(obj, method = method, mode = "Q")), rownames(obj))
+		} else {
+			D.order <- match(.seriationOrder(obj, method = method)$j, colnames(obj))
+		}
 	} else {
 		D.order <- order.single(1 - D)	
 	}
@@ -91,5 +96,8 @@ setGeneric("coldiss",
 #}
 setMethod("coldiss",
 	signature(obj = "Vegsoup"),
-	function (obj, colors, byrank = TRUE, diag = FALSE, method = "dca", ordered.only = FALSE, translate = FALSE, ...) .coldiss(obj, method = method, ...)
+	function (obj, colors, byrank = TRUE, diag = FALSE, method = "dca", ordered.only = FALSE, translate = FALSE, ...) {
+		.coldiss(obj, colors = colors, byrank = byrank, diag = diag, method = method,
+			ordered.only = ordered.only, translate = translate, ...)
+	}
 )

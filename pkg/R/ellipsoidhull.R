@@ -1,37 +1,25 @@
-#	ellipsoidellipsoidhull around partitions
+#	ellipsoid hulls around partitions, added to a plot of coordinates
 ".ellipsoidhull" <- function (x, ...) {
-	#	x <- prt
-	cl <- match.call()
-	
 	res <- vector("list", length = getK(x))
+	names(res) <- seq_len(getK(x))
+	xy <- as.matrix(coordinates(x))[, 1:2, drop = FALSE]
+
 	for (i in seq_len(getK(x))) {
-		xy <- as.matrix(coordinates(x)[partitioning(x) == i,])
-		if (nrow(xy) >= 3) {
-			res[[i]] <- cluster::ellipsoidhull(x = xy, ...)
+		xyi <- xy[partitioning(x) == i, , drop = FALSE]
+		#	there is no hull for less than 3 plots
+		if (nrow(xyi) >= 3) {
+			res[[i]] <- cluster::ellipsoidhull(x = xyi, ...)
 		} else {
-			if (ncol(xy) > 1) {
-				res[[i]] <- xy.coords(x = xy[, 1], y = xy[, 2])
-			} else {
-				res[[i]] <- xy.coords(x = t(xy)[, 1], y = t(xy)[, 2])
-			}
+			res[[i]] <- xy.coords(x = xyi[, 1], y = xyi[, 2])
 		}
 	}
-	
-	points(coordinates(x))
-	
-	if (any(names(cl) == "col")) {
-		#stopifnot()
-} 
-#
-sapply(res, function (x) {
-	if (inherits(x, "ellipsoid")) {
-		lines(predict(x), ...) # col = col)
-	} else {
-		points(x, ...) # col = col, cex = 2)
-	}
-	})
 
-return(invisible(cl))
+	points(xy)
+	for (i in res) {
+		if (inherits(i, "ellipsoid")) lines(predict(i)) else points(i, cex = 2)
+	}
+
+	return(invisible(res))
 }
 
 #	cluster defines:
@@ -49,5 +37,6 @@ setMethod("ellipsoidhull",
 	signature(x = "VegsoupPartition"),
 	function (x, tol = 0.01, maxit = 5000, ret.wt = FALSE,
 	ret.sqdist = FALSE, ret.pr = FALSE)
-	.ellipsoidhull(x, tol, maxit, ret.wt, ret.sqdist, ret.pr)
+	.ellipsoidhull(x, tol = tol, maxit = maxit, ret.wt = ret.wt,
+		ret.sqdist = ret.sqdist, ret.pr = ret.pr)
 )
