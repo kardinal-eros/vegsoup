@@ -126,7 +126,7 @@
         length = length + 1
         if (length .eq. power) then
           oldid = curid
-          if (power .lt. huge(power) / 2) power = 2 * power
+          if (power .le. huge(power) - power) power = 2 * power
           length = 0
         endif
       end do
