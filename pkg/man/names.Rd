@@ -4,22 +4,17 @@
 
 \alias{rownames}
 \alias{rownames,Vegsoup-method}
-\alias{rownames,Vegsoup,missing,missing-method}
 
 \alias{rownames<-}
-\alias{rownames<-,Vegsoup-method}
-\alias{rownames<-,VegsoupPartition-method}
 \alias{rownames<-,Vegsoup,integer-method}
 \alias{rownames<-,Vegsoup,character-method}
 \alias{rownames<-,VegsoupPartition,integer-method}
 \alias{rownames<-,VegsoupPartition,character-method}
-\alias{rownames<-,Vegsoup,missing,missing-method}
 
 \alias{row.names}
 \alias{row.names,Vegsoup-method}
 
 \alias{row.names<-}
-\alias{row.names<-,Vegsoup-method}
 \alias{row.names<-,Vegsoup,integer-method}
 \alias{row.names<-,Vegsoup,character-method}
 
@@ -33,18 +28,13 @@
 \alias{names,Vegsoup-method}
 
 \alias{names<-}
-\alias{names<-,Vegsoup-method}
 \alias{names<-,Vegsoup,character-method}
 
 \alias{$}
 \alias{$,Vegsoup-method}
-\alias{$,character-method}
-\alias{$,Vegsoup,character-method}
 
 \alias{$<-}
 \alias{$<-,Vegsoup-method}
-\alias{$<-,character,ANY-method}
-\alias{$<-,Vegsoup,character-method}
 
 \title{ Row and Column Names of \code{Vegsoup*} objects }
 
@@ -53,7 +43,7 @@ Retrieve the row or column names of the species matrix (see \code{\link[vegsoup]
 }
 
 \usage{
-## slot 'species'
+## species matrix
 
 \S4method{dimnames}{Vegsoup}(x)
 
@@ -61,20 +51,19 @@ Retrieve the row or column names of the species matrix (see \code{\link[vegsoup]
 
 \S4method{colnames}{Vegsoup}(x, do.NULL = TRUE, prefix = "col", ...)
 
-\S4method{rownames}{Vegsoup}(x) <- value
+\S4method{rownames}{Vegsoup,character}(x) <- value
+
+## sites data
 
 \S4method{row.names}{Vegsoup}(x)
 
+\S4method{row.names}{Vegsoup,character}(x) <- value
+
 \S4method{names}{Vegsoup}(x)
 
+\S4method{names}{Vegsoup,character}(x) <- value
+
 \S4method{$}{Vegsoup}(x, name)
-
-## slot 'sites'
-\S4method{row.names}{Vegsoup}(x) <- value
-
-\S4method{names}{Vegsoup}(x) <- value
-
-\S4method{row.names}{Vegsoup}(x) <- value
 
 \S4method{$}{Vegsoup}(x, name) <- value
 }
@@ -96,15 +85,21 @@ Retrieve the row or column names of the species matrix (see \code{\link[vegsoup]
     not used.
   }
   \item{ value }{
-    character or integer vector of the same length as \code{rownames(x)}, or \code{NULL}.
+    character or integer vector of length \code{nrow(x)} for \code{rownames} and
+    \code{row.names}, a character vector of the same length as \code{names(x)} for
+    \code{names}. For \code{$} a vector with a value for each plot, or \code{NULL}
+    to remove the variable.
   }
 }
 
 \details{
-Function \code{dimnames} returns \code{dimnames(as.matrix(x))}. Correspondingly, \code{colnames} equals \code{dimnames(as.matrix(x))[ [2] ]}. This applies only to the species matrix which is of class \code{matrix}. Note, function \code{names} if called on an object of class \code{matrix} will return \code{NULL} in base \R. Therefore the \code{names} method is only defined for the sites slot and equals \code{names(sites(x))}. As both, the species matrix and the sites data frame, have the same number of rows (plots) in exactly the same order, the \code{\link[base]{rownames}} and \code{\link[base]{row.names}} methods  return identical values for both data partitions (matrices and data.frames respectively).
+Function \code{dimnames} returns \code{dimnames(as.matrix(x))}. Correspondingly, \code{colnames} equals \code{dimnames(as.matrix(x))[[2]]}. This applies only to the species matrix which is of class \code{matrix}. Note, function \code{names} if called on an object of class \code{matrix} will return \code{NULL} in base \R. Therefore the \code{names} method is only defined for the sites slot and equals \code{names(sites(x))}. As both, the species matrix and the sites data frame, have the same number of rows (plots) in exactly the same order, the \code{\link[base]{rownames}} and \code{\link[base]{row.names}} methods  return identical values for both data partitions (matrices and data.frames respectively).
 
-The \code{"$"} operator can be used to access columns of the sites slot which is of class \code{data.frame} by name and has also functions to get or set the names of the object. Indexing of the species matrix can be done using indices specifying elements to extract. See \sQuote{Examples}.
+The \code{"$"} operator can be used to access columns of the sites slot which is of class \code{data.frame} by name and to modify or add columns. Use \code{\link[vegsoup]{Extract}} to select plots and species.
+}
 
+\value{
+Character vectors, a list of these for \code{dimnames}, or the values of a sites variable for \code{$}. \code{$} returns \code{NULL} if there is no such variable. The replacement functions return the modified object.
 }
 
 \note{
@@ -115,8 +110,7 @@ The \code{"$"} operator can be used to access columns of the sites slot which is
 \author{ Roland Kaiser }
 
 \seealso{
-\code{\link{taxon}
-}
+\code{\link{taxon}}, \code{\link{sites}}, \code{\link{as.matrix}}
 }
 
 \examples{
@@ -145,11 +139,14 @@ if (any(names(x) == "rock")) {
    x$rock <- sqrt(x$rock)
 }
 
-# return plot names
-rownames(x)
+# add and remove a variable
+x$high <- x$elevation > 810
+names(x)
+x$high <- NULL
 
 # assign new rownames
 rownames(x) <- paste("new", rownames(x), sep = ".")
+rownames(x)
 }
 \keyword{ methods }
 

@@ -20,25 +20,23 @@ Identifies samples (plots) that typify partitions based on dissimilarity.
 	An object inheriting from class \code{VegsoupPartition}. 
   }
   \item{ k }{
-	integer. Number of typal species/clusters to identify. Defaults to 1.
+	integer. Number of typical plots to identify for each partition. Defaults to 1.
   }
   \item{ \dots }{
-	currently not used.
-	%additional arguments passed to \code{\link{as.dist}}. 
+	arguments passed to \code{\link{as.dist}}.
   }
 }
 \details{
-Typical calculates two versions of typal species. Silhouette analysis returns \code{k} samples with the largest positive silhouette width for each partition. Partana analysis returns the \code{k} samples with the highest mean similarity to the partition.
+\code{typical} selects plots by two criteria. Silhouette analysis returns \code{k} samples with the largest positive silhouette width for each partition. Partana analysis returns the \code{k} samples with the highest mean similarity to the partition. Dissimilarities are those set by \code{\link{vegdist}(obj)}.
 }
 \value{
-Returns a \code{list} with two components
+Returns a \code{list} with two components, or \code{NULL} if there is only a single partition.
 \item{ partana }{
 A \code{data.frame} with the partitions as rows and typical samples as columns.
 }
 \item{ silhouette }{
 A \code{data.frame} as above.
 }
-
 }
 
 \author{
@@ -46,16 +44,23 @@ A \code{data.frame} as above.
 }
 
 \seealso{
-\code{\link{as.dist}}
+\code{\link{as.dist}}, \code{\link{silhouette}}, \code{\link{partana}}
 }
 
 \examples{
 require(vegsoup)
 
-data(barmstein)
-x <- VegsoupPartition(barmstein, k = 2)
+data(windsfeld)
+vegdist(windsfeld) <- "bray"
+x <- VegsoupPartition(windsfeld, k = 3)
 
 typical(x)
+
+# three plots of each partition
+(y <- typical(x, k = 3)$silhouette)
+
+# species list of the most typical plot of partition 1
+relevee(x, as.character(y[1, 1]))$species
 }
 
 \keyword{ methods }

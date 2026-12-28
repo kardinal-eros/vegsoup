@@ -9,19 +9,16 @@
 \alias{rowSums}
 \alias{rowSums,Vegsoup-method}
 
-\alias{rowSums}
-\alias{rowSums,Vegsoup-method}
-
 \alias{rowMeans}
 \alias{rowMeans,Vegsoup-method}
 
 \alias{colMeans}
 \alias{colMeans,Vegsoup-method}
 
-\title{ Row and Column Sums for Objects of Class VegsoupData* }
+\title{ Row and Column Sums for Objects of Class Vegsoup* }
 
 \description{
-Form row and column sums or means for the the species matrix based on presence/absence and numeric matrices.
+Form row and column sums or means for the species matrix based on presence/absence and numeric matrices.
 }
 
 \usage{
@@ -36,38 +33,32 @@ Form row and column sums or means for the the species matrix based on presence/a
 
 \arguments{
   \item{ x }{
-	An \code{Vegsoup*} object.
+	A \code{Vegsoup*} object.
   }
-  \item{ na.rm }{
-	logical. Should missing values (including NaN) be omitted from the
-	calculations?
-  }
-  \item{ dims }{
-	Not used.
+  \item{ na.rm, dims }{
+	Not used. There are no missing values in a species matrix.
   }
   \item{ typeof }{
 	The mode of the species matrix to compute values from, defaults to
 	\code{"logical"} for \code{rowSums} and \code{colSums}. See
 	\code{\link{as.matrix}} for details about argument \code{'typeof'}. The
 	\code{rowMeans} and \code{colMeans} methods use \code{typeof = "numeric"}
-	as the default and \code{typeof = "character"} is not supported by neither
+	as the default. \code{typeof = "character"} is not supported by any
 	of the functions.
   }
   \item{ \dots }{
-	Arguments passed to \code{\link[base:rowSums]{rowSums}},
-	\code{\link[base:rowSums]{rowSums}}, \code{\link[base:colSums]{colSums}}
-	and \code{\link[base:colMeans]{colMeans}}, respectively.
+	Arguments passed to the functions of the same name in package \pkg{base}.
   }
 }
 
 \details{
 Note, the default behaviour (argument \code{typeof} is missing) operates on a presence/absence version of the species matrix as can be obtained by \code{as.logical(x)} or \code{as.matrix(x, typeof = "logical")}. On this basis \code{colSums} returns the number of occurrences of a species in the data set. The \code{rowSums} method returns the number of species with duplicated occurrences of species on different layers if there is more than one layer and at least a single species occurring in more than one layer! In this case correct species richness can be obtained with method \code{richness(obj, "sample")}.
 
-The \code{colSums}
+The \code{colMeans} and \code{rowMeans} methods return means of species abundances over all plots and all species, respectively. Absences are taken into account as zeros. See \code{\link{average}} to obtain mean covers of plots where a species is present.
 }
 
 \value{
-A numeric vector of suitable size with names taken from the object.
+A named numeric vector, with a value for each plot (\code{rowSums}, \code{rowMeans}) or each species (\code{colSums}, \code{colMeans}).
 }
 
 \author{ Roland Kaiser }
@@ -102,7 +93,7 @@ colSums(x, typeof = "numeric")
 m1 <- colMeans(x)
 
 # combine all strata
-x0 <- layers(x, collapse = "NA") # note, collapse = NA will not work!
+x0 <- layers(x, collapse = "0l")
 m2 <- colMeans(x0, typeof = "numeric")
 
 m1[ grep("amel.oval", names(m1)) ]

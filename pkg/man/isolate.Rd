@@ -9,7 +9,7 @@
 \title{ Manually Modify Partitions }
 
 \description{
-The function provides means to manually modify the partitioning vector.
+Move one or more plots to a new partition.
 }
 
 \usage{
@@ -21,20 +21,26 @@ The function provides means to manually modify the partitioning vector.
     \code{VegsoupPartition} object.
   }
   \item{ plot }{
-    character. The plot(s) to force into a new partition.
+    character. The name(s) of the plot(s) to force into a new partition. Any other
+    type is silently ignored and \code{x} is returned unchanged.
   }
   \item{ \dots }{
     Currently not used.
   }
-
 }
 
 \details{
-This function increases the value of \code{getK(x)}.
+The number of partitions \code{getK(x)} is increased by one. All plots given are
+moved to a single new partition, which gets the highest number. Call the
+method repeatedly to obtain a partition for each of them. The partitions the plots
+belonged to must not become empty, i.e. at least one other plot has to remain.
+
+Use \code{VegsoupPartition(x, clustering = value)} with a modified copy of
+\code{\link{partitioning}(x)} for any other changes.
 }
 
 \value{
-\code{code{VegsoupPartition}} object.
+An object of class \code{\linkS4class{VegsoupPartition}}.
 }
 
 \author{
@@ -42,15 +48,20 @@ This function increases the value of \code{getK(x)}.
 }
 
 \seealso{
-\code{\link{VegsoupPartition}}
+\code{\link{VegsoupPartition}}, \code{\link{partitioning}}, \code{\link{outlier}}
 }
 
 \examples{
-x <- VegsoupPartition(barmstein, k = 2)
-x <- isolate(x, rownames(x)[1])
+data(windsfeld)
+x <- VegsoupPartition(windsfeld, k = 2)
+partitions(x)
 
-getK(x)
-x
+# separate two plots
+xx <- isolate(x, rownames(x)[c(1, 5)])
+
+getK(xx)
+partitions(xx)
+rownames(partition(xx, 3))
 }
 
 \keyword{ methods }

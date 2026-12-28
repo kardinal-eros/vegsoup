@@ -29,17 +29,23 @@
   }
 }
 \details{
-A lying box indicates species poor and an upright box highlights species rich partitions. Currently graphical parameters can only be passed to \code{\link{rect}}. The functions adds a additional rug-like line to marking partitions that contain only one site. See argument \code{polish} in function \code{\link{VegsoupPartition}} to get rid of singletons in your analysis.
+A lying box indicates a species poor and an upright box a species rich partition.
+Graphical parameters are only passed to \code{\link{rect}}. The function adds a
+rug-like line to mark partitions that contain only one plot. See argument
+\code{polish} in function \code{\link{VegsoupPartition}} to get rid of
+singletons in your analysis.
 }
 
 \value{
-Returns a \code{matrix} with two columns as returned by  \code{dim(obj[partitioning(obj) == i,])}, where \code{i} is a specific partition. The first column shows number of plots and the second column shows number of species.
+Returns a \code{matrix} with a row for each partition. The first column gives
+the number of plots, the second the number of (pseudo-)species and the third,
+column \code{p}, the partition.
 }
 
 \author{ Roland Kaiser }
 
-\note{
-Any warnings that typically arise when a single partition is subsetted from an object are silenced. These warnings are harmless and not of interest at this point.
+\seealso{
+\code{\link{partitions}}, \code{\link{richness}}, \code{\link{plot-methods}}
 }
 \examples{
 require(vegsoup)
@@ -52,8 +58,9 @@ rectangles(x)
 rectangles(x, col = rgb(0,0,0,0.2))
 #   return matrix only
 r <- rectangles(x, plot = FALSE)
+head(r)
 
-# use polish = TRUE
+# use polish = TRUE to merge singletons
 x <- VegsoupPartition(windsfeld, k = 10, polish = TRUE)
 
 #   add fancy colors to the boxes

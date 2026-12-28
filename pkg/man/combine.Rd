@@ -18,10 +18,10 @@ combine(x, y, z)
    \code{Vegsoup*} object.
   }
   \item{ y }{
-  list. List elements should be named \code{from} and \code{to}. Entries must not to be named, but should otherwise be in that order.
+  list. List elements should be named \code{from} and \code{to}. Entries need not to be named, but should otherwise be in that order.
   }
   \item{ z }{
-   list. List elements should be named \code{abbr} and \code{taxon}, as in \code{taxonomy(x)}. Entries must not to be named, see above.
+   list. List elements should be named \code{abbr} and \code{taxon}, as in \code{taxonomy(x)}. Entries need not to be named, see above.
   }
 }
 
@@ -29,16 +29,15 @@ combine(x, y, z)
 This utility function can be used to perform taxonomic aggregation.
 Argument \code{y} defines the taxa to be combined (list element \code{from}) and a \emph{new} taxonomic description of that aggregation (list element \code{to}).
 Argument \code{z} holds the \emph{new} abbreviation (see class \code{\linkS4class{Taxonomy}}) for the aggregated taxon and a taxonomic description of that aggregation (cp. argument \code{y}).
-Element \code{z} can also be missing. In this case \code{y$to} is queried from \code{taxonomy(x)}. This is the case if a lower level taxon (a subspecies) is combined with the higher level nominat form (s.lat., Genus species ssp. subspecies = Genus species s.lat.).
-Note, if any \code{z$abbr} or \code{z$taxon} equals an exiting entry in \code{taxonomy(x)} it has to be quoted in \code{y$from} (see \sQuote{Examples}, for Scapania).
+Element \code{z} can also be missing. In this case \code{y$to} is queried from \code{taxonomy(x)}. This is the case if a lower level taxon (a subspecies) is combined with the higher level nominate form (s.lat., Genus species ssp. subspecies = Genus species s.lat.).
+Note, if any \code{z$abbr} or \code{z$taxon} equals an existing entry in \code{taxonomy(x)} it has to be given in \code{y$from} (see \sQuote{Examples}, for Scapania).
+
+If the taxa to be combined occur in the same layer of a plot their covers are summed. A message is given if the sum exceeds 100, which is then set to the maximum of the cover scale. For ordinal scales, codes are converted to percent cover beforehand and the sum is converted back to the code of the class limits of the scale.
 }
 
 \value{
-  returns an object depending on the input class. 
+  returns an object of the same class as \code{x}. Partitions and other slots of the object are not changed.
 }
-
-%\references{
-%}
 
 \author{ Roland Kaiser }
 
@@ -51,14 +50,19 @@ x <- barmstein
 # display all taxa
 taxon(x)
 
-# pool to a new add-hoc taxon 
+# pool to a new ad hoc taxon 
 y <- list(from = c("Teucrium chamaedrys ssp. chamaedrys", "Teucrium montanum"),
           to = "Teucrium chamaedrys/montanum")
 z <- list(abbr = "teuc cham mont",
           taxon = "Teucrium chamaedrys/montanum")
 
 # display taxa again
-taxon(combine(x, y, z))
+xx <- combine(x, y, z)
+taxon(xx, "Teucrium")
+
+# covers are summed
+as.character(x[, grep("teuc", colnames(x))])
+as.character(xx[, grep("teuc", colnames(xx))])
 
 data(windsfeld)
 x <- windsfeld
@@ -80,7 +84,7 @@ taxon(combine(x, y), "Biscutella")
 
 }
 \seealso{
-\code{\link{layers}}
+\code{\link{layers}}, \code{\link{taxon}}
 }
 \keyword{ methods }
 

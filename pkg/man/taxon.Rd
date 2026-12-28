@@ -13,9 +13,9 @@
 
 \description{
   Print or retrieve a character vector of full scientific latin names of taxa
-  as defined by \code{taxonomy(x)}. Alternatively, subset an object based on
+  as given by \code{taxonomy(x)}. Alternatively, subset an object based on
   taxon names, such that only the selected species, or only those plots where
-  selected species occurs in, remain in the object.
+  selected species occur in, remain in the object.
 }
 
 \usage{
@@ -29,14 +29,15 @@
     \code{Vegsoup*} object.
   }
   \item{ taxon }{
-    \code{character} string of a full scientific latin name (see \code{\link{taxonomy}}).
+    \code{character}. A pattern searched in scientific names by \code{\link{grep}}, e.g. a genus. All names are returned if missing.
   }
   \item{ subset }{
     \code{numeric} index to \code{taxonomy(x)}, vector of mode
     \code{character}, or a logical expression.
   }
   \item{ drop }{
-    \code{logical}, if \code{TRUE} only the selected species remain.
+    \code{logical}, if \code{TRUE} only the selected species remain, if
+    \code{FALSE} all species of plots where any selected species occurs.
   }
   \item{ \dots }{
     Arguments passed to \code{\link{grep}}.
@@ -46,17 +47,17 @@
 \details{
   Function \code{taxon} retrieves scientific species names from an object.
   
-  If argument taxon is supplied only those taxa returned by a call to \code{grep(taxon, taxon(x))]} are printed.
+  If argument \code{taxon} is supplied only those matching the pattern are returned, i.e. \code{taxon(x)[grep(taxon, taxon(x))]}.
 
   Extending the functionality of the \code{\link[vegsoup]{Extract}} methods for
   vegsoup objects, that allow for a definition of subsets based on abbreviations as
   returned by \code{\link[vegsoup]{colnames}}, this set of methods provides other
   means of selecting species.
 
-  By using the the \code{subset}-method it becomes possible to select species based on their
+  By using the \code{subset}-method it becomes possible to select species based on their
   taxonomic classification or other traits that go along with species names.
 
-  If subset is of mode \code{character} the string is passed to function \code{grep} and seeked
+  If subset is of mode \code{character} the string is passed to function \code{grep} and searched for
   in column \code{'taxon'} of \code{taxonomy(x)}. Argument \code{"subset"} can be a vector of
   length 1 or more.
   
@@ -65,11 +66,11 @@
 %%a species matrix. This so avoids the creation of multi dimensional arrays.
 }
 \value{
-A \code{Vegsoup*} object.
+A \code{character} vector for \code{taxon}, an object of the same class as \code{x} for \code{subset}.
 }
 \author{ Roland Kaiser }
 \seealso{
-\code{\link[vegsoup]{Extract}}
+\code{\link[vegsoup]{Extract}}, \code{\link{taxalist}}, \code{\linkS4class{Taxonomy}}
 }
 \examples{
 data(barmstein)
@@ -77,8 +78,8 @@ x <- barmstein
 
 head(taxon(x)) # short-hand for head(taxonomy(x)$taxon)
 
-# display all taxa staring with letter C
-taxon(x, "C")
+# display all taxa starting with letter C
+taxon(x, "^C")
  
 # subset object using a species scientific name
 # and use function taxon() for display
@@ -108,14 +109,9 @@ res <- subset(x, taxon(x[, colSums(x) == nrow(x) ]))
 dim(res)
 
 # logical index to define subset
-# get family retrieved from the plant list
-\dontrun{
-library(Taxonstand)
-tmp <- TPL(taxon(x))
 # Carex is a genus of Cyperaceae, let's see if there are more members of
 # this family
-taxon(subset(x, tmp$Family == "Cyperaceae")) # no, there are not
-}
+taxon(subset(x, taxonomy(x)$family == "Cyperaceae")) # no, there are not
 }
 \keyword{ methods }
 

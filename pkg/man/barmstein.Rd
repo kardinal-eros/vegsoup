@@ -6,29 +6,29 @@
 
 \docType{data}
 
-\title{ Test Data Set }
+\title{ Vegetation of a Rock Face }
 
 \description{
-Simple data structures for testing. A species and corresponding taxonomy data.frame plus a sites data.
+A small data set of six vegetation plots recorded on the Barmsteine near Hallein,
+Austria. It is used for demonstration and testing.
 }
 
 \format{
-The three objects \code{"spc"} (species), \code{"sts"} (sites) and \code{"txn"} (taxonomy) each contain the following columns:
+A \code{\linkS4class{Vegsoup}} object with 6 plots and 46 species in three layers,
+shrub layer (\code{sl}), herb layer (\code{hl}) and moss layer (\code{ml}). Species
+abundances are given in the extended Braun-Blanquet scale (see
+\code{\link{Coverscale}}). The taxonomy contains the family of species. The sites
+data contains the variables:
 \describe{
-  \strong{spc:}
-	\item{plot}{plot identifier, mode \code{"character"}}
-	\item{abbr}{species names, mode \code{"character"}}
-	\item{layer}{layer code, mode \code{"character"}}
-	\item{cov}{species abundance, mode \code{"character"}}
-
-  \strong{sts:}
-	\item{plot}{plot identifier, mode \code{"character"}}
-	\item{variable}{name of the variable, mode \code{"character"}}
-	\item{value}{value for each variable, mode \code{"character"}}
-
-  \strong{txn:}
-	\item{abbr}{species identifier, mode \code{"character"}}
-	\item{taxon}{scientific species name, mode \code{"character"}}
+  \item{\code{cov}, \code{tcov1}, \code{tcov2}, \code{scov}, \code{hcov}, \code{mcov}}{cover (\%)
+  of all layers, the two tree layers, the shrub, the herb and the moss layer}
+  \item{\code{htl1}, \code{htl2}, \code{hsl}, \code{hhl1}, \code{hhl2}}{heights of layers (m)}
+  \item{\code{plsx}, \code{plsy}}{edge lengths of plots (m)}
+  \item{\code{expo}, \code{slope}}{aspect and slope (degrees)}
+  \item{\code{rock}, \code{bare}, \code{stones}}{cover (\%) of rock, bare soil and stones}
+  \item{\code{date}}{date of sampling}
+  \item{\code{accuracy}}{horizontal accuracy of the location (m)}
+  \item{\code{elevation}}{elevation (m)}
 }
 }
 
@@ -36,9 +36,19 @@ The three objects \code{"spc"} (species), \code{"sts"} (sites) and \code{"txn"} 
 data(barmstein)
 }
 
+\seealso{
+  \code{\link{windsfeld}}, \code{\link{berchtesgaden}}
+}
+
 \examples{
 data(barmstein)
 barmstein
+
+# scientific names, families and layers of species
+head(taxalist(barmstein, layered = TRUE))
+
+# a single plot
+relevee(barmstein, "bs01", format = TRUE)
 }
 
 \keyword{ datasets }

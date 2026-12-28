@@ -37,27 +37,32 @@ The method returns two plots corresponding to an unordered and an ordered colore
   }
   \item{ translate }{
 	Display scientific taxon names as defined in \code{taxonomy(obj)}. Defaults to \code{FALSE}
-	and only applies if additional argument \code{mode} is supplied and it's value is
-	\code{"R"}, setting up a \emph{R mode} analysis. See \sQuote{Examples}.
+	and only applies if additional argument \code{mode} is supplied and its value is
+	\code{"R"}, setting up a \emph{R mode} analysis.
   }
   \item{ \dots }{
-	Arguments passed to \code{as.dist}. See \sQuote{Examples}.
+	Arguments passed to \code{as.dist}.
   }
 }
 
 \details{
 If \code{colors} is a single integer, the argument determines the number of colors to be used with \code{\link{cm.colors}}. If \code{colors} is vector of colors longer than 1 those colors will be used. The function uses \code{\link[gclus]{dmat.color}} and \code{\link[gclus:order.single]{order.single}} in package \pkg{gclus}.
-%Combinig \code{translate = TRUE} and \code{diag = TRUE} will result in over-plotting.
+
+The dissimilarities are those returned by \code{\link{as.dist}(obj)} for the measure set by \code{\link{vegdist}}. Plots are ordered by \code{\link{seriation}}.
 }
 
-\author{ Roland Kaiser, implemented for vegsoup inspired by code in \code{colldiss.R} by \emph{Francois Gillet} supplied with the Book Numerical Ecology with R (Borcard et al. 2011)
+\note{
+Currently arguments \code{colors}, \code{byrank}, \code{diag}, \code{ordered.only} and \code{translate} are not passed on by the method and have no effect. The defaults apply.
+}
+
+\author{ Roland Kaiser, implemented for vegsoup inspired by code in \code{colldiss.R} by \emph{\enc{François}{Francois} Gillet} supplied with the book Numerical Ecology with R (Borcard et al. 2011)
 }
 
 \references{
 Borcard, D., Gillet, F., and Legendre, P. (2011). Numerical Ecology with R. Springer.
 }
 \seealso{
-\code{\link[gclus]{dmat.color}} in package \pkg{gclus}
+\code{\link[gclus]{dmat.color}} in package \pkg{gclus}, \code{\link{seriation}}, \code{\link{vegdist}}
 }
 \examples{
 require(vegsoup)
@@ -69,29 +74,17 @@ coldiss(x) # default
 
 # other dissimilarity
 vegdist(x) <- "bray"
-coldiss(x, 4)
+coldiss(x)
 
-# more colors
-require(RColorBrewer)
+# order plots by a hierarchical clustering
+coldiss(x, method = "hclust")
 
-cols <- colorRampPalette(RColorBrewer::brewer.pal(11, "Spectral"))
-
-coldiss(x, cols(4), byrank = FALSE, diag = TRUE)
-
-# R-mode analysis, see ?as.dist
-# first collapse layers
-x.0l <- layers(x, aggregate = "layer",
-				 collapse = "0l", verbose = TRUE)
-decostand(x.0l) <- "chi.square"
-vegdist(x.0l) 
-
-\dontrun{
-# annotate scientific species names
-# label only the diagonal to avoid cluttered display
-# mode = "R" defunct due to generic dispatch of as.dist(x)
-coldiss(dta.0l, rev(cols(20)), mode = "R",
-	ordered.only = TRUE, translate = TRUE, diag = TRUE)
-}
+# a larger data set, all layers combined
+data(windsfeld)
+y <- layers(windsfeld, collapse = "0l")
+decostand(y) <- "pa"
+vegdist(y) <- "bray"
+coldiss(y)
 }
 \keyword{ methods }
 \keyword{ hplot }

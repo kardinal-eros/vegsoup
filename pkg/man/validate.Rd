@@ -20,13 +20,13 @@
 
 \title{ Partition Quality Assessment for \code{"VegsoupPartition"} Objects }
 \description{
-  Partition analysis (\code{Partana}) evaluates the within-cluster to
+  Partition analysis (\code{partana}) evaluates the within-cluster to
   among-cluster similarity as a measure of cluster validity. Silhouette
-  information (\code{Silhouette}) or Dissimilarity Diameters (\code{Disdiam})
+  information (\code{silhouette}) or dissimilarity diameters (\code{disdiam})
   can also be used to evaluate a partitioning of an object. All three are
   distance based methods.
 
-  Table Deviance (\code{Tabdev}) assess the clarity of the partitioning by
+  Table deviance (\code{tabdev}) assesses the clarity of the partitioning by
   permuting the columns (species) of the community matrix (original data) and
   calculates the probability of observing as low a deviance as observed.
  
@@ -56,34 +56,36 @@
   additional console output.
   }
   \item{ \dots }{
-	Arguments passed to \code{\link{as.dist}} (\code{Partana},
-	\code{Silhouette} and \code{Disdiam}) or \code{link{as.matrix}}
-	(\code{Tabdev}).
+	Arguments passed to \code{\link{as.dist}} (\code{partana},
+	\code{silhouette} and \code{disdiam}) or \code{\link{as.matrix}}
+	(\code{tabdev}).
   }
 }
 \details{
-\code{Partana} (\emph{partition analysis}) evaluates the within-cluster to among-cluster similarity of partitions as a measure of cluster validity. \code{Disdiam} is also a cluster validation routine.
+As opposed to the distance based methods \code{tabdev} is a method to assess the quality of partitions with respect to the original data, and not its distance matrix representation. Low deviances indicate species concentrated in some of the partitions, \code{pval} is the probability to obtain a deviance as low as that by chance.
 
-As opposed to \emph{partition analysis} (\code{Partana}) \code{Tabdev} is a method to assess the quality of partitions with respect to the original data, and not its distance matrix representation.
-
+The distance based methods use the dissimilarity set for the object, see \code{\link{vegdist}}. All methods are meaningless for a single partition.
 }
 \value{
-  \code{Partana} returns an S3 object of class \code{"partana"} with \code{plot},
+  \code{silhouette} returns an object of class \code{"silhouette"}, see
+  \code{\link[cluster]{silhouette}}.
+
+  \code{partana} returns an S3 object of class \code{"partana"} with \code{plot},
   \code{summary} and \code{silhouette} methods.
 
-  \code{Tabdev} returns an S3 object of class \code{"tabdev"}, a list with two
+  \code{tabdev} returns an S3 object of class \code{"tabdev"}, a list with two
   elements \code{'spcdev'} and \code{'totdev'}.
 
   \item{ spcdev }{
-	\code{data.frame} with four columns giving the species (\code{"numocc"}),
+	\code{data.frame} with four columns giving the species (\code{"species"}),
 	the number of occurrences of a species in the data set (\code{"numocc"}),
-	estimated deviance \code{"deviance"} and probability (\code{pval}).
+	estimated deviance (\code{"deviance"}) and probability (\code{"pval"}).
   }
   \item{ totdev }{
 	total table deviance.
   }
 
-  \code{Disdiam} returns an S3 object of class \code{"disdiam"}, a list with two
+  \code{disdiam} returns an S3 object of class \code{"disdiam"}, a list with two
   elements \code{'diameters'} and \code{'mean'}.
 
   \item{ diameters }{
@@ -102,18 +104,28 @@ As opposed to \emph{partition analysis} (\code{Partana}) \code{Tabdev} is a meth
 
 \seealso{
 \code{\link{optsil}},
-\code{\link{optindval}}
+\code{\link{optindval}},
+\code{\link{typical}},
+\code{\link{stable}}
 }
 \examples{
 require(vegsoup)
 
-data(barmstein)
-x <- VegsoupPartition(barmstein, k = 2)
+data(windsfeld)
+vegdist(windsfeld) <- "bray"
+x <- VegsoupPartition(windsfeld, k = 3)
 
-silhouette(x)
+s <- silhouette(x)
+summary(s)
+plot(s)
+
 disdiam(x)
-tabdev(x)
 summary(partana(x))
+
+# species that are best separated by the partitions
+r <- tabdev(x)
+r$totdev
+head(r$spcdev[order(r$spcdev$pval, r$spcdev$deviance), ])
 }
 \keyword{ methods }
 

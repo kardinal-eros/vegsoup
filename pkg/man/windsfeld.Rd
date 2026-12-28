@@ -1,9 +1,9 @@
 \encoding{UTF-8}
 
-\name{ Windsfeld }
+\name{windsfeld}
 \docType{data}
 
-\alias{ windsfeld}
+\alias{windsfeld}
 
 \title{ Alpine Vegetation }
 
@@ -13,18 +13,17 @@ bedrock.
 }
 
 \format{
-A \code{\link{Vegsoup}} object
+A \code{\linkS4class{Vegsoup}} object with 101 plots.
 }
 
 \source{
 Species abundances were estimated adopting the nine-point Braun-Blanquet scale
 (see \code{\link{Coverscale}}). Taxonomy of vascular plants agrees with Fischer
-et al. (2008), lichens with \enc{Türk}{Tuerk} & Hafellner 2010 and bryophytes
+et al. (2008), lichens with \enc{Türk}{Tuerk} & Hafellner (2010) and bryophytes
 with \enc{Köckinger}{Koeckinger} et al. (2012). On sample plots wf60 to wf70
 no cryptogams were recorded. The data set has five layers \code{hl}, \code{ml},
-\code{sl}, \code{tl1} and  \code{tl2}, where hl means herb layer, ml moos
-layer, sl shrub layer and tl1 lower tree layer and tl2 upper tree layer,
-respectively. Precise sampling locations are provided.
+\code{sl}, \code{tl1} and \code{tl2}, where hl means herb layer, ml moss
+layer, sl shrub layer, tl1 lower tree layer and tl2 upper tree layer. Precise sampling locations are provided.
 
 The sites data contains, among others, the variables:
 \describe{
@@ -52,20 +51,29 @@ data(windsfeld)
 }
 
 \references{
-Fischer, M., Oswald, K., and Adler, W. (2008). Exkursionsflora für Österreich, Liechtenstein und Sudtirol, volume 3. Biologiezentrum der Obero"sterreichischen Lansdesmuseen.
+Fischer, M., Oswald, K., and Adler, W. (2008). Exkursionsflora \enc{für Österreich}{fuer Oesterreich}, Liechtenstein und \enc{Südtirol}{Suedtirol}, 3rd edition. Biologiezentrum der \enc{Oberösterreichischen}{Oberoesterreichischen} Landesmuseen, Linz.
 
-Türk, R. and Hafellner, J. (2010). Nachtrag zur bibliographie der Flechten in Österreich. In Ehrendorfer, F., editor, Biosystematics and Ecology Series, volume 27. Austrian Academy of Sciences Press.
+\enc{Türk}{Tuerk}, R. and Hafellner, J. (2010). Nachtrag zur Bibliographie der Flechten in \enc{Österreich}{Oesterreich}. In Ehrendorfer, F., editor, Biosystematics and Ecology Series, volume 27. Austrian Academy of Sciences Press.
 
-Köckinger H., Schröck C., Krisai, R. and Zechmeister H.G. (2012). Checklist of Austrian Bryophytes \href{https://moose.univie.ac.at/}{available here}
+\enc{Köckinger}{Koeckinger}, H., \enc{Schröck}{Schroeck}, C., Krisai, R. and Zechmeister, H. G. (2012). Checklist of Austrian Bryophytes, \url{https://moose.univie.ac.at/}.
 }
 
 \seealso{
-  \code{\link{barmstein}}
+  \code{\link{barmstein}}, \code{\link{berchtesgaden}}
 }
 
 \examples{
 data(windsfeld)
 windsfeld
+
+# associations and alliances
+table(windsfeld$alliance)
+
+# occurrences in layers
+table(layer(windsfeld))
+
+# locations of plots
+plot(coordinates(windsfeld), asp = 1)
 }
 
 \keyword{ datasets }

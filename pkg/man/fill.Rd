@@ -21,7 +21,7 @@
   }
 }
 \value{
-  returns a vector of length one and mode \code{"numeric"} 
+  a single number, the matrix fill in percent.
 }
 \author{ Roland Kaiser }
 \seealso{

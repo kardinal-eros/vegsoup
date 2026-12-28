@@ -22,39 +22,39 @@
 \description{
 The vegsoup package provides classes and methods to store and manipulate
 vegetation data (spatial and temporal explicit species co-occurrence data). In
-a certain respect it acts like a data base system. In fact, it's data model is
+a certain respect it acts like a data base system. In fact, its data model is
 very similar to the \emph{TurboVeg} XML interchange format
 (see \code{\link{read.XML}}).
 
-Vegetation data consists of at least of two related tables -- a species or
+Vegetation data consists of at least two related tables -- a species or
 community matrix and a table of measurements taken at a site (sampling unit or
-\enc{relevée}{relevee}). At the very least a sampling date is available. If
+\enc{relevé}{releve}). At the very least a sampling date is available. If
 taxonomic identity or traits of species is a concern -- and it should be --  an
 additional table has to be tightly linked to the species matrix. Moreover, if
-spatial representation (e.g. plot coordinates and/or polygons) needs to be
-addressed another data layer has to be included. In the most complete case, up
-to five independent \R objects have to be managed. Indexing and manipulation
-easily get cumbersome in this situation and the general workflow is hindered by
-a serious amount of code that ensures linking of objects, for example when
-random subsets needs be performed. Some \R packages address these issues,
-namely the \pkg{mefa} and \pkg{multitable} packages (Note, package multitable
-was removed from the CRAN repository by mid 2016). They do so by extending the
-\code{data.frame} concept. None of these packages is spatially explicit nor do
-they handle cover scales commonly applied in vegetation ecology and present
-vegetation data bases.
+spatial representation (plot coordinates) needs to be addressed another data
+layer has to be included. In the most complete case, several independent \R
+objects have to be managed. Indexing and manipulation easily get cumbersome in
+this situation and the general workflow is hindered by a serious amount of code
+that ensures linking of objects, for example when random subsets need to be
+taken. Some \R packages address these issues, namely \pkg{mefa} and
+\pkg{multitable} (package multitable was removed from the CRAN repository by
+mid 2016). They do so by extending the \code{data.frame} concept. None of these
+packages is spatially explicit nor do they handle cover scales commonly applied
+in vegetation ecology and present in vegetation data bases.
 
-Besides that, the package provides novel functionality, it also interfaces
-functions in other packages, most important are \pkg{vegan} and
-\pkg{labdsv}. Functions by David W. Roberts were taken from package
-\pkg{optpart}. These functions are extended or their arguments are simplified,
-due the inherent properties of \verb{Vegsoup} objects. It was avoided to create
-new function names whenever another package already defines a suitable and
-meaningful name. Examples are \code{decostand()} and \code{vegdist()} which
-have extended meaning.
+The package provides novel functionality, but it also interfaces functions in
+other packages, most important are \pkg{vegan} and \pkg{labdsv}. Functions by
+David W. Roberts were taken from package \pkg{optpart}. These functions are
+extended or their arguments are simplified, due to the inherent properties of
+\verb{Vegsoup} objects. New function names were avoided whenever another package
+already defines a suitable and meaningful name. Examples are
+\code{\link{decostand}} and \code{\link{vegdist}}, which have extended meaning:
+they do not return a matrix, but set or retrieve the method that takes effect
+whenever a matrix is obtained from the object.
 
-The \emph{vegsoup} term follows the tradition of strange named functions in the
-\pkg{vegan} package – in particular \code{\link[vegan:vegemite]{vegemite}}, to
-give but one example, but also notice the \code{tabasco()} function.
+The \emph{vegsoup} term follows the tradition of strangely named functions in
+the \pkg{vegan} package -- in particular \code{\link[vegan:vegemite]{vegemite}},
+to give but one example, but also notice the \code{tabasco()} function.
 
 This package should be mainly useful in the field of vegetation ecology,
 vegetation mapping and classification, and phytosociology in particular.
@@ -87,9 +87,9 @@ and supports
   \item plotting and visualization methods
 }
 
-There are several side other packages depending on \verb{vegsoup}, they support
+There are several other packages depending on \pkg{vegsoup} that provide
 additional functionality, \pkg{synoptic} and \pkg{evc} are examples. Type
-\code{vignette("vegsoup")} for some usage example.
+\code{vignette("vegsoup")} for a guided tour through the package.
 }
 
 \section{ Creating Vegsoup objects and their base classes }{
@@ -103,7 +103,7 @@ classes, with the following functions:
 
  \describe{
   \item{ \code{\link{Vegsoup}} }{
-    main constructor function demanding full specification
+    main constructor function that demands the full specification
   }
   \item{ \code{\link{plainsoup}} }{
     supply just a community matrix and coverscale but no further data elements
@@ -113,7 +113,7 @@ classes, with the following functions:
     (format)
   }
   \item{ \code{\link{coenoflex}} }{
-     random community of specified size
+    simulate a random community of specified size
   }
   \item{ \code{\link{species}} }{
     constructor function for class \verb{Species}
@@ -123,6 +123,9 @@ classes, with the following functions:
   }
   \item{ \code{\link{taxonomy}} }{
     constructor function for class \verb{Taxonomy}
+  }
+  \item{ \code{\link{SpeciesTaxonomy}} }{
+    couple species data with a taxonomic reference list
   }
   \item{ \code{\link{stackSpecies}} }{
     reshape a vegetation table from wide to long format
@@ -134,41 +137,38 @@ classes, with the following functions:
     cast long to wide format with layer columns for class \verb{Species}
   }
   \item{ \code{\link{stackCoordinates}} }{
-    collects spatial coordinates
+    collect spatial coordinates
   }
   \item{ \code{\link{read.verbatim}} }{
-    reads data from text arrays (OCR scans)
+    read data from text arrays (OCR scans)
+  }
+  \item{ \code{\link{castFooter}} }{
+    read rare species given in the footer of a published table
   }
   \item{ \code{\link{read.XML}} }{
-    reads data from XML files exported from the \emph{TurboVeg} data base
+    read data from XML files exported from the \emph{TurboVeg} data base
   }
  }
 
 }
 
 \section{ Derived objects from base class Vegsoup }{
-The \pkg{vegsoup} package uses S4 classes that relate to each other by direct inheritance. There are 2 derived classes from the base class \verb{Vegsoup}.
-Objects of class \verb{VegsoupPartition} directly extend the former class, that
-means all methods defined for class \verb{Vegsoup} apply. As the name suggests,
-class \verb{VegsoupPartition} represents an object that is \emph{partitioned}
-(clusterend).
+The \pkg{vegsoup} package uses S4 classes that relate to each other by direct
+inheritance. There are three classes derived from the base class \verb{Vegsoup}.
+All methods defined for class \verb{Vegsoup} apply to them as well.
 
-The following functions and methods are designed for class \code{\linkS4class{VegsoupPartition}}.
+Class \code{\linkS4class{VegsoupPartition}} represents an object that is
+\emph{partitioned} (clustered). It is created with function
+\code{\link{VegsoupPartition}}.
 
- \describe{
-  \item{ \code{\link{VegsoupPartition}} }{
-    constructor function
-  }
-  \item{ \code{\link{stable}} }{
-    classification stability
-  }
-  \item{ \code{\link{constancy}} }{
-    classification stability
-  }
- }
+Class \code{\linkS4class{VegsoupPartitionFidelity}} extends
+\verb{VegsoupPartition}. It is the result of an indicator species analysis with
+\code{\link{fidelity}} and additionally holds the values of the statistic for
+each species and partition.
 
-Class \verb{VegsoupOptimstride} also extends class \verb{Vegsoup}. This class
-contains information on how a data set could be partitioned.
+Class \code{\linkS4class{VegsoupOptimstride}} directly extends class
+\verb{Vegsoup}. This class contains information on how a data set could be
+partitioned.
 
  \describe{
   \item{ \code{\link{OptimStride}} }{
@@ -183,18 +183,16 @@ contains information on how a data set could be partitioned.
   \item{ \code{\link{threshold}} }{
     threshold values set for the Fisher test
   }
-  \item{ \code{\link{optimclass1},\link{optimclass2}} }{
+  \item{ \code{\link{optimclass1}, \link{optimclass2}} }{
     matrices with the counts of faithful species
   }
   \item{ \code{\link{peaks}} }{
-    peaks along the stride and
+    local maxima of the counts of faithful species along the stride
   }
   \item{ \code{\link{which.max}} }{
-    number of k that coincides with the highest number of faithful species
+    number of partitions with the highest number of faithful species
   }
  }
-
-When indicator species analysis was performed on an object of that class, an object of \verb{VegsoupPartitionFidelity} obtained, again with it's own unique and additional properties. 
 
 }
 
@@ -202,32 +200,37 @@ When indicator species analysis was performed on an object of that class, an obj
 
 As outlined above, a \verb{Vegsoup} object contains several data partitions.
 Besides the species and sites data it contains a taxonomic reference for all
-taxa, a definition of a cover scale, some standardisation statement(s), a
-dissimilarity measure to apply, and spatial coordinates. Basic parameters of
-existing \verb{Vegsoup} objects can be obtained, and in most cases also
-changed, by:
+taxa, a definition of a cover scale, the standardization and the dissimilarity
+measure to apply, and spatial coordinates. Basic parameters of existing
+\verb{Vegsoup} objects can be obtained, and in most cases also changed, by:
 
  \describe{
   \item{ \code{\link{decostand}} }{
     retrieve or set a standardization method
   }
   \item{ \code{\link{vegdist}} }{
-    specify a dissimilarity measures
+    retrieve or set a dissimilarity measure
   }
-  \item{ \code{\link{nrow},\link{ncol},\link{dim}} }{
+  \item{ \code{\link{nrow}, \link{ncol}, \link{dim}} }{
     return the dimensions of the species matrix
   }
-  \item{ \code{\link{ncell},\link{fill}} }{
-    report the number of cells and the proportion of non zero elements in the
+  \item{ \code{\link{ncell}, \link{fill}} }{
+    report the number of cells and the percentage of non zero elements in the
     species matrix
   }
   \item{ \code{\link{coverscale}} }{
-    get or set coverscale
+    get or set the cover scale
+  }
+  \item{ \code{\link{BraunBlanquetReduce}} }{
+    reduce the 9 point Braun-Blanquet scale to the 7 point scale
   }
   \item{ \code{\link{layers}} }{
     the unique layers/strata
   }
-  \item{ \code{\link{ext},\link{bbox}} }{
+  \item{ \code{\link{coordinates}} }{
+    get or set the coordinates of plots
+  }
+  \item{ \code{\link{ext}, \link{bbox}} }{
     spatial extent
   }
   \item{ \code{\link{proj4string}} }{
@@ -245,23 +248,36 @@ defined.
   \item{ \code{\link{getK}} }{
     number of partitions
   }
+  \item{ \code{\link{partitions}} }{
+    number of plots in each partition
+  }
  }
 
 }
 
 \section{ Summarizing and validation }{
 
-Summary and print methods
-
  \describe{
-  \item{ \code{\link{print}} }{
-     show summary
+  \item{ \code{\link{summary}} }{
+    show summary, this is also the default if an object is printed
   }
-  \item{ \code{\link{head},\link{tail}} }{
-      return the first or last parts of the species matrix
+  \item{ \code{\link{head}, \link{tail}} }{
+    return the first or last parts of the species matrix
   }
   \item{ \code{\link{richness}} }{
-     dataset, sample or pooled species richness
+    dataset, sample or pooled species richness
+  }
+  \item{ \code{\link{abundant}} }{
+    species with high constancy and their typical cover
+  }
+  \item{ \code{\link{outlier}} }{
+    outliers based on mean inter-plot dissimilarity or nearest neighbour criterion
+  }
+  \item{ \code{\link{nndist}} }{
+    nearest neighbours in the dissimilarity matrix
+  }
+  \item{ \code{\link{distconnected}} }{
+    test if dissimilarities are connected
   }
  }
 
@@ -270,41 +286,79 @@ defined.
 
  \describe{
   \item{ \code{\link{spread}} }{
-    lists all occurrences of species in partitions
+    list all occurrences of species in partitions
+  }
+  \item{ \code{\link{private}} }{
+    species that occur in a single partition only
   }
   \item{ \code{\link{shared}} }{
     matrix showing percentages of shared species between partitions
   }
   \item{ \code{\link{typical}} }{
-    identifies plots that typify partitions
-  }
-  \item{ \code{\link{outlier}} }{
-    outliers based on mean inter-plot dissimilarity or nearest neighbour criterion
+    identify plots that typify partitions
   }
   \item{ \code{\link{silhouette}} }{
-    evaluates cluster by silhouette information
+    evaluate partitions by silhouette information
   }
   \item{ \code{\link{partana}} }{
-    evaluates cluster by partition analysis
+    evaluate partitions by partition analysis
   }
   \item{ \code{\link{disdiam}} }{
-    evaluates cluster by dissimilarity diameters
+    evaluate partitions by dissimilarity diameters
   }
   \item{ \code{\link{tabdev}} }{
-    calculates the probability of observing as low a deviance as observed
+    evaluate partitions by table deviance and calculate the probability of
+    observing as low a deviance as observed
   }
-  \item{ \code{\link{singleton}} }{
-    test if any partition has only 1 member
+  \item{ \code{\link{murdoch}} }{
+    indicator value for species preference
+  }
+  \item{ \code{\link{stable}} }{
+    stability of a partitioning under resampling
+  }
+  \item{ \code{\link{singletons}, \link{singleton}} }{
+    test for, or identify, partitions with only a single plot
+  }
+ }
+
+}
+
+\section{ Indicator species analysis }{
+
+ \describe{
+  \item{ \code{\link{fidelity}} }{
+    a large set of indices to quantify the fidelity of species to partitions
+  }
+  \item{ \code{\link{FisherTest}, \link{Phi}, \link{Indval}} }{
+    matrices of a single index, Fisher's exact test, the phi coefficient or
+    the indicator value by Dufrene and Legendre
+  }
+  \item{ \code{\link{SigFidelity}} }{
+    permutation test for the association of species and groups
+  }
+  \item{ \code{\link{differential}} }{
+    differential species according to Tsiripidis et al. (2009)
+  }
+  \item{ \code{\link{tdv}} }{
+    differential value of species and total differential value
+  }
+  \item{ \code{\link{isamic}} }{
+    indicator species analysis minimizing intermediate constancies
+  }
+  \item{ \code{\link{compspec}} }{
+    compositional specificity of species
+  }
+  \item{ \code{\link{Indpower}} }{
+    indicator power of species
   }
  }
 
 }
 
 \section{ The species matrix stored in Vegsoup objects }{
-There exists several methods that retrieve a community table as class
-\verb{matrix} from \verb{Vegsoup} objects. All methods access
-\emph{slot 'species'} of an object. Transposed versions of each are available
-with the mode argument.
+Several methods retrieve a community table as class \verb{matrix} from
+\verb{Vegsoup} objects. All methods access \emph{slot 'species'} of an object.
+Transposed versions of each are available with argument \code{mode = "R"}.
 
  \describe{
   \item{ \code{\link{as.logical}} }{
@@ -323,7 +377,7 @@ with the mode argument.
     equivalent to the above, but storage type controlled by argument \code{typeof}
   }
   \item{ \code{\link{as.array}} }{
-    multidimensional dimensional array where each layer represents a dimension
+    three dimensional array, the third dimension represents the layers
   }
   \item{ \code{\link{as.vector}} }{
     returns a vector with storage mode controlled by argument \code{mode}
@@ -331,23 +385,23 @@ with the mode argument.
   \item{ \code{\link{indices}} }{
     pointer to non empty cells in the species matrix
   }
-  \item{ \code{\link{rowSums},\link{colSums}} }{
-    row and column sums for the the species matrix
+  \item{ \code{\link{rowSums}, \link{colSums}} }{
+    row and column sums of the species matrix (presence/absence)
   }
-  \item{ \code{\link{rowMeans},\link{colMeans}} }{
-    row and column means for the the species matrix
+  \item{ \code{\link{rowMeans}, \link{colMeans}} }{
+    row and column means of the species matrix (cover)
   }
   \item{ \code{\link{as.dist}} }{
     compute a dissimilarity matrix
   }
- }
-
-For \verb{VegsoupPartition} objects the following additional methods are
-defined. 
-
- \describe{
+  \item{ \code{\link{as.hclust}, \link{as.dendrogram}} }{
+    dendrogram of partitions
+  }
+  \item{ \code{\link{as.data.frame}} }{
+    species and sites data in long format
+  }
   \item{ \code{\link{quantile}} }{
-    sample quantiles for each species in each partition
+    sample quantiles of cover for each species, by partitions if there are any
   }
  }
 
@@ -356,15 +410,15 @@ defined.
 \section{ Row and Column Names }{
 
 Vegsoup objects have row and column names. Row names are the plots
-(\enc{relevée}{releves}). Row names are shared among the species matrix and the
+(\enc{relevés}{releves}). Row names are shared among the species matrix and the
 sites data frame. Column names are either dimnames of the species matrix (class
 \code{matrix}) or the names of the sites data (\code{colnames} relates to the
 species matrix, whereas \code{names} relates to the sites data). The \verb{$}
-operator acts like with normal data frames, it extracts the sites data.
+operator acts as for data frames, it extracts a column of the sites data.
 Replacement methods are also defined.
 
  \describe{
-  \item{ \code{\link{rownames},\link{row.names}} }{
+  \item{ \code{\link{rownames}, \link{row.names}} }{
     plot names (mode \verb{character}), the identifier of the sampling units
   }
   \item{ \code{\link{colnames}} }{
@@ -381,13 +435,14 @@ Replacement methods are also defined.
 
 }
 
-\section{ Print and summary methods }{
-
-There are several ways to print \verb{Vegsoup*} objects.
+\section{ Listing species and plots }{
 
  \describe{
   \item{ \code{\link{relevee}} }{
-    list a single relevee
+    list a single \enc{relevé}{releve}
+  }
+  \item{ \code{\link{taxon}} }{
+    scientific names, optionally only those that match a pattern
   }
   \item{ \code{\link{taxalist}} }{
     list of taxon names
@@ -400,8 +455,6 @@ There are several ways to print \verb{Vegsoup*} objects.
 }
 
 \section{ Manipulating Vegsoup objects }{
-
-There are several ways to manipulate \verb{Vegsoup*} objects.
 
  \describe{
   \item{ \code{\link{bind}} }{
@@ -416,8 +469,14 @@ There are several ways to manipulate \verb{Vegsoup*} objects.
   \item{ \code{\link{combine}} }{
     combines two or more taxa by selecting scientific species names
   }
-  \item{ \code{\link{layers<-}} }{
-    modify an object's layer structure
+  \item{ \code{\link{compress}} }{
+    reduce sites and taxonomy to a minimum
+  }
+  \item{ \code{\link{layers}} }{
+    combine layers or, by its replacement method, change the order of layers
+  }
+  \item{ \code{\link{intersect}} }{
+    plot names or species two objects have in common
   }
  }
 
@@ -429,18 +488,22 @@ defined.
     extract parts (partitions) of an object
   }
   \item{ \code{\link{reorder}} }{
-    reorder an partitioned object based on the topology of a dendrogram
+    renumber partitions according to the topology of a dendrogram
+  }
+  \item{ \code{\link{isolate}} }{
+    move selected plots to a new partition
   }
   \item{ \code{\link{seriation}} }{
-     modify an objects internal order as to reflect a vegetation table
+    modify an object's internal order as to reflect a vegetation table
   }
  }
 
 }
 
-\section{ Sample Operation }{
+\section{ Sampling }{
 
-\verb{Vegsoup*} object can be (sub)sampled with the following methods.
+\verb{Vegsoup*} objects can be (sub)sampled with the following methods.
+
  \describe{
   \item{ \code{\link{sample}} }{
     random samples and permutations
@@ -455,7 +518,7 @@ defined.
 \section{ Table methods }{
 
 Only class \verb{VegsoupPartition} has meaningful table methods, although some
-work for \verb{Vegsoup*} objects as well (constancy and contingency).
+work for unpartitioned objects as well (constancy and contingency).
 
  \describe{
   \item{ \code{\link{constancy}} }{
@@ -467,17 +530,17 @@ work for \verb{Vegsoup*} objects as well (constancy and contingency).
   \item{ \code{\link{average}} }{
      table of mean abundances in partitions
   }
-  \item{ \code{\link{confusion},\link{accuracy}} }{
-     cross-classifies each partition by actual and predicted class memberships
+  \item{ \code{\link{confusion}, \link{accuracy}} }{
+     compare two partitionings of the same data set
   }
   \item{ \code{\link{as.table}} }{
-     tabulation of \code{partitioning(obj)} against a cross-classifying factor
+     tabulate partitions against a variable of the sites data
   }
   \item{ \code{\link{partitioningMatrix}} }{
      memberships of plots to partitions
   }
   \item{ \code{\link{partitioningCombinations}} }{
-     tabulate all possibele combinations of partitions
+     tabulate all possible combinations of partitions
   }
  }
 
@@ -485,14 +548,15 @@ work for \verb{Vegsoup*} objects as well (constancy and contingency).
 
 \section{ Optimization }{
 
-The clustering partition vector of \verb{VegsoupPartition} objects can be
-optimized using the below set of methods.
+The partitioning vector of \verb{VegsoupPartition} objects can be optimized
+with the following methods.
+
  \describe{
   \item{ \code{\link{optsil}} }{
     modify partitioning as to optimize silhouette widths
   }
   \item{ \code{\link{remos}} }{
-    as above but deploy the REMOS method
+    as above but with the REMOS algorithm
   }
   \item{ \code{\link{optindval}} }{
     modify partitioning as to optimize Dufrene and Legendre's indicator value
@@ -509,14 +573,18 @@ optimized using the below set of methods.
 
 \section{ Spatial methods }{
 
-Methods from spatial packages.
-
  \describe{
-  \item{ \code{\link{spTransform}} }{
+  \item{ \code{\link{spTransform}, \link{project}} }{
    map projection and datum transformation of plot locations
   }
   \item{ \code{\link{as.sf}} }{
    sites data with geometry as class \code{"sf"} (package \pkg{sf})
+  }
+  \item{ \code{\link{vect}} }{
+   as above but as class \code{"SpatVector"} (package \pkg{terra})
+  }
+  \item{ \code{\link{SpatialPointsVegsoup}} }{
+   as above but as class \code{"SpatialPointsDataFrame"} (package \pkg{sp})
   }
   \item{ \code{\link{updateVegsoup}} }{
    convert objects created before version 0.3-0
@@ -527,6 +595,9 @@ Methods from spatial packages.
   \item{ \code{\link{extract}} }{
    extract the values of a \verb{SpatRaster} object (package \pkg{terra})
   }
+  \item{ \code{\link{elevation}} }{
+   elevation of plots from web services
+  }
  }
 
 }
@@ -534,29 +605,23 @@ Methods from spatial packages.
 \section{ Plotting }{
 
  \describe{
+  \item{ \code{\link[vegsoup:plot-methods]{plot}} }{
+    diagnostic plots
+  }
+  \item{ \code{\link{hist}} }{
+    histogram of species occurrences, richness or fidelity values
+  }
   \item{ \code{\link{quicklook}} }{
-    opens a browser window and plots pushpins of plot coordinates
+    open a browser window and plot pushpins of plot coordinates
   }
   \item{ \code{\link{rectangles}} }{
-    plots a box according to number of species and sites for each partition
+    plot a box according to the number of species and plots of each partition
   }
   \item{ \code{\link{plotPCO}} }{
     plot principal coordinates
   }
   \item{ \code{\link{coldiss}} }{
-    plots unordered and ordered colored matrix of dissimilarities
-  }
- }
-
-}
-
-\section{ Typesetting }{
-
- \describe{
-  \item{ \code{\link{Latex}} }{
-    Create synoptic vegetation tables to be compiled by with LaTex.
-    The \pkg{synoptic} package (\url{https://github.com/kardinal-eros/synoptic})
-    provides another implementation.
+    plot the unordered and ordered matrix of dissimilarities
   }
  }
 
@@ -564,17 +629,18 @@ Methods from spatial packages.
 
 \section{ Writing files }{
 
-Basic and advanced writing of entire files or parts thereof.
-
  \describe{
   \item{ \code{\link{write.verbatim}} }{
-    generates a table structures with mono-spaced fonts
+    plain text table for mono-spaced fonts
   }
   \item{ \code{\link{Latex}} }{
-    table structures to be compiled by LaTeX
+    synoptic vegetation tables and listings of species and sites to be compiled
+    with LaTeX. The \pkg{synoptic} package
+    (\url{https://github.com/kardinal-eros/synoptic}) provides another
+    implementation.
   }
   \item{ \code{\link{KML}} }{
-    visualization in google earth
+    visualization in Google Earth
   }
  }
 
@@ -582,17 +648,12 @@ Basic and advanced writing of entire files or parts thereof.
 
 \section{ Miscellaneous }{
 
-Miscellaneous methods and functions.
-
  \describe{
   \item{ \code{\link{compass}} }{
-    cuts numeric values of angular degrees into characters of the wind-rose
+    cut numeric values of angular degrees into the points of the compass rose
   }
-  \item{ \code{\link{tile2latlng}} }{
-    geocoding functionality using the grid scheme of tile map services
-  }
-  \item{ \code{\link{elevation}} }{
-    elevation of plots from web services
+  \item{ \code{\link{tile2latlng}}, \code{\link{str2latlng}} }{
+    conversion of coordinates
   }
  }
 
@@ -602,19 +663,49 @@ Miscellaneous methods and functions.
 Maintainer: Roland Kaiser \email{kardinal.eros@gmail.com}
 }
 
-\section{ Acknowledgements }{
-Extensive suggestions were made by \dots and many others.
+\seealso{
+\code{\linkS4class{Vegsoup}},
+\code{\linkS4class{VegsoupPartition}},
+\code{\linkS4class{VegsoupPartitionFidelity}},
+\code{\linkS4class{VegsoupOptimstride}}
+
+Packages \code{\link[vegan:vegan-package]{vegan}}, \pkg{labdsv},
+\code{\link[vegdata:vegdata-package]{vegdata}} and
+\code{\link[mefa:mefa-package]{mefa}}
 }
 
-\seealso{
-\code{\link[vegan:vegan-package]{vegan}}
-\code{labdsv}
-% no package overview for this package
-%\code{\link[labdsv:labdsv-package]{labdsv}}
-% package multitable was removed from the CRAN (2016-05-02)
-%\code{\link[multitable:multitable-package]{multitable}}
-\code{\link[vegdata:vegdata-package]{vegdata}}
-\code{\link[mefa:mefa-package]{mefa}}
+\examples{
+require(vegsoup)
+
+# a data set of alpine vegetation
+data(windsfeld)
+x <- windsfeld
+x
+
+# properties of the object
+dim(x)
+layers(x)
+coverscale(x)@name
+names(x)
+
+# use presence/absence of species and Bray-Curtis dissimilarity
+decostand(x) <- "pa"
+vegdist(x) <- "bray"
+
+# classification
+x <- VegsoupPartition(x, k = 3, method = "ward")
+partitions(x)
+
+# species with the highest fidelity to each partition
+f <- fidelity(x, method = "IndVal.g", verbose = FALSE)
+m <- getStat(f)
+apply(m, 2, function (x) names(head(sort(x, decreasing = TRUE), 3)))
+
+# constancy table (\%)
+head(constancy(x))
+
+# altitude of plots in partitions
+tapply(x$altitude, partitioning(x), median)
 }
 
 \keyword{ package }

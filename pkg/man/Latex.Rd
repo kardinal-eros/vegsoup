@@ -5,173 +5,183 @@
 
 \alias{Latex}
 \alias{Latex,VegsoupPartition-method}
-\alias{Latex,VegsoupPartitionFidelity-method}
 
 \title{ Typesetting Tables in LaTeX }
 \description{
-  Creates meaningful table structures to be compiled by \acronym{LaTeX}.
+  Writes synoptic tables, summaries of partitions, vegetation tables and tables
+  of sites data to a file to be compiled by \acronym{LaTeX}.
 }
 \usage{
-\S4method{Latex}{VegsoupPartitionFidelity}(obj, choice = "species", recursive = FALSE, file,
+\S4method{Latex}{VegsoupPartition}(obj, choice = "species", recursive = FALSE, file,
 	mode = 1,
 	p.max = .05,
-	stat.min,
+	stat.min = NULL,
 	constancy.min = 95,
 	taxa.width = "60mm",
-	col.width = "10mm",
+	col.width = "5mm",
 	footer.width = "150mm",
-	footer.threshold,
-	molticols.footer,
+	footer.threshold = 1,
+	molticols.footer = 2,
 	use.letters = FALSE,
 	caption.text = NULL,
-	quantile.select,
+	quantile.select = c(1, 3, 5),
 	coverscale = FALSE,
 	sep = "/",
-	sites.columns,
+	sites.columns = names(obj),
 	newpage = TRUE,
 	template = FALSE,
-	verbose, ...)
+	verbose = FALSE, ...)
 }
 
 \arguments{
   \item{ obj }{
-	\code{'VegsoupPartition'} object.
+	\code{'VegsoupPartition'} or \code{'VegsoupPartitionFidelity'} object.
   }
   \item{ choice }{
 	character. Either \code{"species"} or \code{"sites"}, partial matches allowed.
   }
   \item{ recursive }{
-	logical. If \code{TRUE}, loop over partitions and create a standalone tables for each
-	partition. If \code{FALSE}, the default, summarize information in single table.
+	logical. If \code{TRUE}, loop over partitions and create standalone tables for each
+	partition. If \code{FALSE}, the default, summarize information in a single table.
   }
   \item{ file }{
-	character. Output filename. If missing a default filename is chosen depending on
-	arguments \code{choice} and \code{recursive}, otherwise file is tested for validity.
+	character. Output filename, the file extension \file{.tex} is added if it is
+	missing. If no name is given a default filename is chosen depending on
+	arguments \code{choice} and \code{recursive} and the file is written to the
+	working directory.
   }
   \item{ mode }{
-	integer. With defaults values for choice and species (\sQuote{Details}), mode determines
-	the type of output created. \code{mode = 1} will typeset a species by cluster fidelity table.
-	\code{mode = 2} will typeset a summary table for each cluster.  See \sQuote{Details}.
+	integer. Only applies for \code{choice = "species"} and \code{recursive = FALSE}.
+	\code{mode = 1} will typeset a species by partition table ordered by fidelity.
+	\code{mode = 2} will typeset a summary table for each partition.
+	See \sQuote{Details}.
   }
   \item{ p.max }{
-	numeric. Threshold value for Fisher test.
+	numeric. Threshold value for the Fisher test, a diagnostic species must have
+	a lower p-value.
   }
   \item{ stat.min }{
-	numeric. Threshold value of fidelity statistic.
+	numeric. Threshold value of the fidelity statistic. If \code{NULL} a suitable
+	value is guessed for the default statistic \code{"r.g"}. Supply a value for any
+	other method of \code{\link{fidelity}}, otherwise no species is treated as
+	diagnostic.
   }
   \item{ constancy.min }{
-	numeric. Threshold value of the constancy of species(-layer replicate).
+	numeric. Threshold value of the constancy of a species(-layer replicate) to be
+	considered as constant. Only applicable if \code{mode = 2}.
   }
   \item{ taxa.width }{
-	\acronym{LaTeX} tag to set column width for taxon column.
-	See \sQuote{Details}.
+	character. \acronym{LaTeX} length, the width of the taxon column.
   }
   \item{ col.width }{
-	\acronym{LaTeX} tag to set column width of all other columns. Recycled as necessary.
-	See \sQuote{Details}.
+	character. \acronym{LaTeX} length, the width of all other columns. Recycled as necessary.
   }
   \item{ footer.threshold }{
-	integer. Minimum number of occurrences of a species to become excluded from
-	the table, defaults to 2.
+	integer. Species with fewer occurrences are listed in the footer of the
+	table instead of the table body. The default retains all species in the table.
   }
   \item{ molticols.footer }{
 	integer. Number of columns to typeset species meeting conditions implied
-	by \code{footer.threshold}
+	by \code{footer.threshold}.
   }
   \item{ footer.width }{
-	\acronym{LaTeX} tag to set column width for footer columns.
+	character. \acronym{LaTeX} length, the width of the footer.
   }
   \item{ quantile.select }{
-	a character vector selecting dimensions returned by
-	\code{\link{quantile}} to become pasted to the constancy value.
-	Only applicable if \code{mode == 2}.
-	See \sQuote{Details}.
+	numeric index to select from the five quantiles returned by
+	\code{\link{quantile}}, i.e. minimum, lower quartile, median, upper quartile
+	and maximum of species cover. Only applicable if \code{mode = 2}.
   }
   \item{ caption.text }{
-	character. Additional user supplied text pasted into automatically
-	generated table caption.
-	See \sQuote{Details}.
+	character. Additional text pasted into the automatically generated table
+	caption.
   }
   \item{ sites.columns }{
-	character. Selecting columns from sites data frame.
+	character. Columns of the sites data to be summarized. Only applicable if
+	\code{mode = 2}.
   }
   \item{ use.letters }{
-	logical. Use additional letters.
-	Only applicable if \code{getK(object <= 26)}.
+	logical. Label partitions with letters instead of numbers. Letters are always
+	used if there are more than 10 partitions.
   }
   \item{ verbose }{
 	logical. Print messages on screen.
   }
   \item{ sep }{
-	character. Optional character string to separate the summary statistics of
-	\code{Fivenum}, defaults to \code{"/"}.
+	character. Separator for the quantiles of cover.
   }
   \item{ coverscale }{
-	logical. Recode result returned from \code{Fivenum} to ordinal scale if
-	applicable, defaults to \code{FALSE}.
+	logical. Express quantiles as codes of the ordinal cover scale of the object
+	if applicable.
   }
   \item{ newpage }{
-	logical. Insert LaTex newpage command.
-  }  
+	logical. Insert a \acronym{LaTeX} newpage command after each table. Only
+	applicable if \code{mode = 2}.
+  }
   \item{ template }{
-	logical. Enclose in Latex template.
-  }  
+	logical. Enclose the table in a complete \acronym{LaTeX} document (see
+	\code{\link{template}}) that can be compiled without changes.
+  }
   \item{ \dots }{
 	arguments passed to \code{\link{fidelity}} if object is not of class
 	\code{'VegsoupPartitionFidelity'}.
   }
 }
 \details{
-  Typical usages are
-  \preformatted{Latex(obj)}
-  \preformatted{Latex(obj, choice = "species", recursive = FALSE, file = "foo.tex", mode = 1)}
-  \preformatted{Latex(obj, "species", FALSE, mode = 1, ...)}
-  \preformatted{Latex(obj, "species", FALSE, mode = 2, ...)}
-  \preformatted{Latex(obj, "species", TRUE,  ...)} 
-  \preformatted{Latex(obj, "sites",   FALSE, ...)}
-  \preformatted{Latex(obj, "sites",   TRUE,  ...)}
-  If arguments \code{choice} and \code{recursive} are missing the default for both
-  arguments apply (see \sQuote{Usage}).
+  There are four types of output:
+  \describe{
+	\item{\code{Latex(obj)}}{
+	  a synoptic table of all partitions. Species are ordered by the partition
+	  they are diagnostic for according to the fidelity statistic (arguments
+	  \code{p.max} and \code{stat.min}).
+	}
+	\item{\code{Latex(obj, mode = 2)}}{
+	  a table for each partition with typical plots, constancy and quantiles of
+	  species cover, and a summary of the sites data.
+	}
+	\item{\code{Latex(obj, recursive = TRUE)}}{
+	  a vegetation table with single plots for each partition, each in a separate
+	  file. Argument \code{file} is the first part of the file names. Arguments in
+	  \code{\dots} are passed to \code{\link{seriation}}.
+	}
+	\item{\code{Latex(obj, choice = "sites")}}{
+	  a table of the sites data of all plots ordered by partitions.
+	}
+  }
+  Separate tables of the sites data for each partition
+  (\code{choice = "sites"} and \code{recursive = TRUE}) are not implemented.
 
-  \code{Latex} is a complex function to create input files for \acronym{LaTeX} to
-  typeset vegetation tables and related community summaries. It comes in four (five)
-  flavours (see above). Some usages have many arguments, most of which
-  have some sensible default values.
+  Synoptic tables give the constancy of species. Asterisks mark the significance
+  of Fisher's exact test (* p <= 0.05, ** p <= 0.01, *** p <= 0.001).
 
-  The method accepts both a \code{'VegsoupPartition'} as well as a
-  \code{'VegsoupPartitionFidelity'} object. The first class is promoted to the
-  latter class by internally calling \code{\link{fidelity}} with it's default
-  arguments.
+  Fidelity values are taken from objects of class \code{'VegsoupPartitionFidelity'}.
+  Objects of class \code{'VegsoupPartition'} are promoted to this class by
+  calling \code{\link{fidelity}} with its default arguments, the arguments can
+  be supplied with \code{\dots}.
 
-  The \code{choice = "species"} and \code{recursive = FALSE} usage currently provides two
-  different types of output. With \code{mode = 1} an ordered vegetation table based on a
-  fidelity (indicator species) statistic is created. With \code{mode = 2} descriptive summaries
-  for each partition (cluster) are returned. It embeds it's output using \acronym{LaTeX} package subfloat.
-  
-  Set \code{template = TRUE} to wrap output in LaTex template preamble.
+  Package \pkg{Hmisc} needs to be installed. The tables use the \acronym{LaTeX}
+  packages longtable and booktabs. These are loaded by the template. Package
+  multicol is needed in addition if species are listed in a footer with several
+  columns, and package graphicx for vegetation tables with single plots.
 }
 \value{
-  A \code{"list"} containing the lines written to the file:
+  Besides writing the file, for \code{choice = "species"} and
+  \code{recursive = FALSE} the method invisibly returns a \code{"list"}:
   \item{ table }{
 	The main table. For \code{mode = 2} a list of subtables for each partition
    (cluster).
   }
   \item{ footer.sites }{
-	Additional lines for table footer.
+	Additional lines for table footer, only for \code{mode = 2}.
   }
   \item{ footer.species }{
 	Additional lines for table footer, giving species excluded from the table.
   }
 }
 \author{ Roland Kaiser }
-\note{
-%%Most of the time you will prefer the option rowname = NULL in latex().
-  
-  To prevent the \acronym{LaTeX} file from being displayed on screen store the result of
-  Latex in an object.
-}
 \seealso{
-\code{\link{write.verbatim}}
+\code{\link{write.verbatim}}, \code{\link{fidelity}}, \code{\link{quantile}},
+\code{\link{typical}}, \code{\link{template}}
 }
 \examples{
 require(vegsoup)
@@ -179,17 +189,22 @@ require(vegsoup)
 data(windsfeld)
 x <- VegsoupPartition(windsfeld, k = 2, method = "flexible")
 
-\dontrun{
-tex <- Latex(x, file = tempfile())
+if (requireNamespace("Hmisc", quietly = TRUE)) {
+  file <- tempfile(fileext = ".tex")
 
-fid <- fidelity(x)
-class(fid)
+  # synoptic table with an index of your choice
+  f <- fidelity(x, method = "IndVal.g", verbose = FALSE)
+  tex <- Latex(f, file = file, stat.min = 0.25, footer.threshold = 3)
+  print(tex$table[1:5, ])
 
-tex <- Latex(fid, file = tempfile())
+  # the file can be included in a document, or compiled if a template is used
+  Latex(f, file = file, stat.min = 0.25, template = TRUE)
+  print(head(readLines(file)))
 
-head(tex$table)
+  # summary for each partition
+  Latex(f, file = file, stat.min = 0.25, mode = 2,
+        sites.columns = c("altitude", "slope"))
 }
-
 }
 \keyword{ methods }
 

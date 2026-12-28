@@ -26,7 +26,7 @@
 \title{ Optimize Partitioning }
 
 \description{
-Modify the partitioning of an object as to optimize silhouette widths (distance based methods) or Dufrene and Legendre's indicator value (original data) or the total differential value or the prediction of species lists (both presence/absence).
+Modify the partitioning of an object as to optimize silhouette widths (distance based methods) or \enc{Dufrêne}{Dufrene} and Legendre's indicator value (original data) or the total differential value or the prediction of species lists (both presence/absence).
 }
 
 \usage{
@@ -62,16 +62,15 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
   }
   \item{ \dots }{
     arguments passed to \code{\link{as.dist}} (\code{optsil}) or
-    \code{link{as.matrix}} (\code{optindval}), not used by \code{opttdv},
+    \code{\link{as.matrix}} (\code{optindval}), not used by \code{opttdv},
     \code{optpred} and \code{remos}.
   }
 }
 
 \details{
 \code{optsil} uses the procedure of the same name by David W. Roberts, taken from package \pkg{optpart}, to polish an existing clustering.
-%% Argument \code{maxitr} can be set to a lower value to speed up calculations, but should be set to a higher value.
 
-\code{optindval} uses the procedure of the same name by David W. Roberts, taken from package \pkg{optpart}. This method maximizes the Dufrene and Legendre's indicator value (Indval).
+\code{optindval} uses the procedure of the same name by David W. Roberts, taken from package \pkg{optpart}. This method maximizes \enc{Dufrêne}{Dufrene} and Legendre's indicator value (Indval).
 
 \code{opttdv} maximizes the total differential value (TDV) of Monteiro-Henriques (2025), see \code{\link{tdv}}. Each iteration carries out the best of all reassignments of a single plot, until there is no improvement (hill climbing). The result is a local optimum and depends on the partitioning of \code{x}. High values are often obtained by separating a few outlying plots from all others. It is therefore advisable to start from a meaningful partitioning and to set \code{minsiz} not too low. Partitions smaller than \code{minsiz} are left as they are or grow, they are not dissolved. The method was written for \pkg{vegsoup}. Package \pkg{diffval} by the author of the method has more optimization algorithms, among them random starts.
 
@@ -85,17 +84,17 @@ Returns a modified object of class \code{'VegsoupPartition'} with optimized clas
 }
 
 \references{
-Dufrene, M. and Legendre, P. 1997 Species assemblages and indicator species: The need for a flexible asymmetrical approach. \emph{Ecological Monographs}, \bold{67},345--366.
+\enc{Dufrêne}{Dufrene}, M. and Legendre, P. 1997 Species assemblages and indicator species: The need for a flexible asymmetrical approach. \emph{Ecological Monographs}, \bold{67},345--366.
 
 Gower, J. C. 1974 Maximal predictive classification. \emph{Biometrics}, \bold{30}, 643--654. \doi{10.2307/2529229}.
 
-Lengyel, A., Roberts, D.W., Botta-Dukát, Z. Comparison of silhouette-based reallocation methods for vegetation classification. \emph{Journal of Vegetation Science}, \bold{DOI:10.1111/jvs.12984}.
+Lengyel, A., Roberts, D. W. and \enc{Botta-Dukát}{Botta-Dukat}, Z. 2021 Comparison of silhouette-based reallocation methods for vegetation classification. \emph{Journal of Vegetation Science}, \bold{32}, e12984. \doi{10.1111/jvs.12984}.
 
 Monteiro-Henriques, T. 2025 TDV-optimization: A novel numerical method for phytosociological tabulation. \emph{Vegetation Classification and Survey}, \bold{6}, 99--127. \doi{10.3897/VCS.140466}.
 
 Rousseeuw, P. 1987 Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. \emph{Journal of Computational and Applied Mathematics}, \bold{53},53--65.
 
-Roberts, D. 2015 Vegetation classification by two new iterative reallocation optimization algorithms. \emph{Plant Ecology, 216},741–758.
+Roberts, D. 2015 Vegetation classification by two new iterative reallocation optimization algorithms. \emph{Plant Ecology}, \bold{216}, 741--758.
 }
 
 \author{ Roland Kaiser, implemented for vegsoup using David W. Roberts' \code{optsil} and \code{optindval} procedures of package \pkg{optpart} and Attila Lengyel's REMOS method.
@@ -124,10 +123,10 @@ confusion(x, xp)
 xr <- remos(x, verbose = TRUE)
 confusion(xs, xr)
 
-x <- coenoflex(500, 300)
-x <- VegsoupPartition(x, k = 10)
-xr <- remos(x, verbose = TRUE)
-confusion(x, xr)
+# compare methods
+c(start = tdv(x)$tdv, opttdv = tdv(xt)$tdv)
+sapply(list(start = x, optsil = xs, remos = xr),
+       function (x) mean(silhouette(x)[, "sil_width"]))
 
 op <- par(mfrow = c(1, 2), pty = "s")
 plot(silhouette(x))
@@ -137,7 +136,9 @@ par(op)
 \seealso{
 \code{\link[labdsv:indval]{indval}},
 \code{\link[cluster:silhouette]{silhouette}},
-\code{\link{tdv}}
+\code{\link{tdv}},
+\code{\link{predstride}},
+\code{\link{confusion}}
 }
 \keyword{ methods }
 \keyword{ cluster }

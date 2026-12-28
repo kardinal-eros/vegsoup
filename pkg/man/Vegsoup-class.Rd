@@ -15,8 +15,10 @@
 
 \section{ Objects from the Class }{
 
-Objects can be created by calls of the form \code{new("Vegsoup", ...)}.  
-The user is encouraged to use the creator function \code{\link{Vegsoup}}.  
+Objects can be created by calls of the form \code{new("Vegsoup", ...)}, but
+the user is encouraged to use the creator function \code{\link{Vegsoup}}.
+See \code{\link{updateVegsoup}} to convert objects saved with package versions
+before 0.3-0.
 
 }
 \section{ Slots }{
@@ -26,9 +28,11 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	  the species data in \emph{long} format.
 	}
 	\item{\code{sites}:}{
-	  Object of class \code{\linkS4class{data.frame}},
-	  the sites data in \emph{wide} format, developed from
-	  class \code{\linkS4class{Sites}} in \emph{long} format.
+	  Object of class \code{"sf"} (package \pkg{sf}), a \code{data.frame} with
+	  geometry. It holds the sites data in \emph{wide} format, developed from
+	  class \code{\linkS4class{Sites}} in \emph{long} format. The geometry are
+	  the locations of plots. Use \code{\link{sites}} to get a plain
+	  \code{data.frame} and \code{\link{as.sf}} to keep the geometry.
 	}
 	\item{\code{taxonomy}:}{
 	  Object of class \code{\linkS4class{Taxonomy}},
@@ -40,8 +44,8 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	  \code{\linkS4class{Coverscale}} for details.
 	}
 	\item{\code{decostand}:}{
-	  \code{character}, % 
-	  the method for \code{\link[vegsoup]{decostand}} in \pkg{vegan}. 
+	  \code{character} or \code{NULL},
+	  the standardization method, see \code{\link[vegsoup]{decostand}}.
 	  Takes effect if \code{\link{as.matrix}} or \code{\link{as.dist}}
 	  is called. The \emph{slot 'decostand'} is in fact of class
 	  \code{decostand}, this class is not exposed to the user
@@ -59,7 +63,8 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	}
 	\item{\code{group}:}{
 	  \code{integer},
-	  a vector of a-priori group assignments.
+	  a named vector of a-priori group assignments, all equal to one if none
+	  were given. See \code{\link{apriori}}.
 	}
   }
 }
@@ -67,17 +72,17 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 \section{ Methods }{
 
   Classes \code{\linkS4class{VegsoupOptimstride}},
-  \code{\linkS4class{VegsoupPartition}} and \code{"VegsoupPartitionFidelity"}
-  all contain and directly extend class \verb{Vegsoup}. The methods
-  presented in the following sections apply to all these classes.
+  \code{\linkS4class{VegsoupPartition}} and
+  \code{\linkS4class{VegsoupPartitionFidelity}} all extend class \verb{Vegsoup}.
+  The methods presented in the following sections apply to all these classes.
+  The combination of a species and a layer is called a (pseudo-)species.
 
   \describe{
-%% 2
+%% 1
   \bold{ 1) Dimensions of the object (species matrix).}
 	\item{dim}{
 	  \code{signature(x = "Vegsoup")}:
-	  returns matrix dimensions (see above) giving the number of plots and
-	  (pseudo-)species.
+	  returns matrix dimensions, the number of plots and (pseudo-)species.
 	}
 	\item{ncol}{
 	  \code{signature(x = "Vegsoup")}:
@@ -91,8 +96,8 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	  \code{signature(x = "Vegsoup")}:
 	  the number of cells in the species matrix.
 	}
-	\item{MatrixFill}{
-	  \code{signature(obj = "Vegsoup")}:
+	\item{fill}{
+	  \code{signature(x = "Vegsoup")}:
 	  the percentage of presences in the species matrix.
 	}
 
@@ -103,10 +108,14 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	  \code{signature(obj = "Vegsoup")}:
 	  returns the layer for each species observation.
 	}
+	\item{layernumber}{
+	  \code{signature(obj = "Vegsoup")}:
+	  the layer of each column of the species matrix coded as integer.
+	}
 	\item{layers}{
 	  \code{signature(obj = "Vegsoup")}:
-	  modifies an object's layer structure by supplying a layer combination
-	  rule as a \code{"character"} vector \code{'collapse'}.
+	  returns the layers of an object, or modifies its layer structure if a
+	  layer combination rule is supplied with argument \code{'collapse'}.
 	}
 	\item{layers<-}{
 	  \code{signature(obj = "Vegsoup")}:
@@ -122,14 +131,19 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	}
 	\item{coverscale<-}{
 	  \code{signature(obj = "Vegsoup", value = "character")}:
-	  sets the coverscale by supplying a name as recognized by the class
+	  sets the cover scale by supplying a name as recognized by the class
 	  creator function \code{\link{Coverscale}}.
+
 	  \code{signature(obj = "Vegsoup", value = "Coverscale")}:
-	  sets the coverscale by supplying a \code{"Coverscale"} object.
+	  sets the cover scale by supplying a \code{"Coverscale"} object.
+	}
+	\item{is.ordinal, is.continuous, is.occurrence}{
+	  \code{signature(x = "Vegsoup")}:
+	  test the type of the cover scale.
 	}
 	\item{BraunBlanquetReduce}{
 	  \code{signature(obj = "Vegsoup")}:
-		 reduce 9 point Braun-Blanquet scale to 7 point.
+	  reduces the 9 point Braun-Blanquet scale to 7 points.
 	}
 
 %% 4
@@ -143,9 +157,9 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	   sets the standardization method active for an object. Note,
 	   values of \emph{slot 'decostand'} have effect in \code{as.matrix} and
 	   similar matrix methods.
-	  \code{signature(obj = "Vegsoup", value = "NULL")}:
-	   reset/remove the standardization for an object by setting the value to
-	   \code{NULL}.
+
+	   \code{signature(obj = "Vegsoup", value = "NULL")}:
+	   removes the standardization.
 	}
 
 %% 5
@@ -159,8 +173,16 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	  set a distance measure for an object.
 	}
 	\item{distconnected}{
-	  \code{signature(x = "Vegsoup")}:
-	  connectedness of Dissimilarities.
+	  \code{signature(dis = "Vegsoup")}:
+	  connectedness of dissimilarities.
+	}
+	\item{nndist}{
+	  \code{signature(X = "Vegsoup")}:
+	  nearest neighbours of plots.
+	}
+	\item{outlier}{
+	  \code{signature(obj = "Vegsoup")}:
+	  plots that are dissimilar to all others.
 	}
 %% 6
   \bold{ 6) Retrieve indices to species matrix.}
@@ -171,21 +193,18 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	  alike below).
 	}
 	\item{as.vector}{
-	  \code{signature(x = "Vegsoup", mode = "missing")}:
-	  is a shortcut to \code{as.vector(as.matrix(x, typeof = mode), mode)}.
-	  Note, here the \code{'mode'} argument has the meaning of the base
-	  \code{R} function and specifies the storage mode of the returned vector.
-	 }
-   Together, \code{indices} and \code{as.vector} can be used to create a
-   species matrix. See \code{\link{as.matrix}}.
+	  \code{signature(x = "Vegsoup")}:
+	  the species matrix as vector. Note, here the \code{'mode'} argument has
+	  the meaning of the base \R function and specifies the storage mode of the
+	  returned vector.
+	}
 
 %% 7
   \bold{ 7) Retrieve species matrix.}
-	In fact there are several ways of how to obtain the species matrix from an
-	\code{Vegsoup*} object and all are based on the logic of object coercion.
-	There are methods focused on a specific storage mode, as well, as a
-	generic \code{as.matrix} coercion method. The following section outlines
-	even more general index methods.
+	There are several ways to obtain the species matrix from a \code{Vegsoup*}
+	object and all are based on the logic of object coercion. There are methods
+	focused on a specific storage mode, as well as a generic \code{as.matrix}
+	coercion method.
 	\item{as.character}{
 	  \code{signature(x = "Vegsoup")}:
 	  returns a matrix of mode "character" with species abundances in the data
@@ -203,11 +222,15 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	}
 	\item{as.matrix}{
 	  \code{signature(x = "Vegsoup")}:
-		retrieves a species matrices like those outlined above by setting the
-		\code{typeof} argument specifying the mode of the returned matrix; can
-		be one of \code{"character"}, \code{"numeric"} or \code{"logical"}.
-		Use the additional argument \code{mode} with all four methods to get
-		matrix transpositions. See \code{\link{as.matrix}}.
+		retrieves a species matrix like those outlined above. Argument
+		\code{typeof} specifies the mode of the returned matrix, one of
+		\code{"character"}, \code{"numeric"} (the default) or \code{"logical"}.
+		Use the additional argument \code{mode = "R"} with all four methods to
+		transpose the matrix. See \code{\link{as.matrix}}.
+	}
+	\item{as.array}{
+	  \code{signature(x = "Vegsoup")}:
+	  returns a three dimensional array of plots, species and layers.
 	}
 
 %% 8
@@ -215,11 +238,7 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	\item{as.dist}{
 	  \code{signature(m = "Vegsoup")}:
 	  compute a distance matrix as specified by \code{vegdist(obj)}.
-	  See \code{\link{as.dist}}
-	}
-	\item{getDistconnected}{
-	  \code{signature(obj = "Vegsoup")}:
-	  tests if dissimilarities/distances are connected.
+	  See \code{\link{as.dist}}.
 	}
 
 %% 9
@@ -228,41 +247,35 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	or \code{'taxonomy'} slots are:
 	\item{species}{
 	  \code{signature(obj = "Vegsoup")}:
-	  returns slot, on object of class
+	  returns the slot, an object of class
 	  \code{\linkS4class{Species}}.
 	}
 	\item{species<-}{
 	  \code{signature(obj = "Vegsoup", value = "Species")}:
 	  assigns object of class \verb{Species} to an existing
 	  \code{Vegsoup*} object. See \code{\link{species<-}}.
-	  \code{signature(obj = "Vegsoup", value = "SpeciesTaxonomy")}:
-	  assigns object of class \code{"SpeciesTaxonomy"} to an existing
-	  \code{Vegsoup*} object. Not implemented yet! See
-	  \code{\linkS4class{SpeciesTaxonomy}}.
 	}
 	\item{sites}{
 	  \code{signature(obj = "Vegsoup")}:
-	  returns slot, an object of class
-	  \code{"data.frame"}. Note, the sites slot of Vegsoup objects
-	  is of class data.frame not \verb{Sites}.
-	  %% equaling an object of class \code{\linkS4class{Sites}}.
+	  returns the sites data as \code{"data.frame"} (not \verb{Sites}) without
+	  geometry.
 	}
-	\item{Sites<-}{
+	\item{sites<-}{
 	  \code{signature(obj = "Vegsoup", value = "data.frame")}:
-	  The value object for the replacement function needs to have rownames
-	  matching \code{rownames(obj)}.
+	  replaces the sites data. The rownames of the value need to match
+	  \code{rownames(obj)}. See \code{\link{sites<-}}.
 	}
-	\item{Taxonomy}{
+	\item{taxonomy}{
 	  \code{signature(obj = "Vegsoup")}:
-	  returns slot, an object of class
-	  \code{"data.frame"}, equaling an object of class
-	  \code{\linkS4class{Taxonomy}}.
+	  returns the slot, an object of class \code{\linkS4class{Taxonomy}}.
 	}
-	\item{Taxonomy<-}{
+	\item{taxonomy<-}{
 	  \code{signature(obj = "Vegsoup", value = "SpeciesTaxonomy")}:
-	  assign object of class \code{"SpeciesTaxonomy"} to an existing
-	  \code{Vegsoup*} object. Not implemented yet! See
-	  \code{\linkS4class{SpeciesTaxonomy}}
+	  not implemented yet, returns the object unchanged with a warning.
+	}
+	\item{taxon}{
+	  \code{signature(x = "Vegsoup")}:
+	  the scientific names of species. See \code{\link{taxon}}.
 	}
 	Methods to access the locations of plots are:
 	\item{SpatialPointsVegsoup}{
@@ -274,10 +287,14 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	  returns sites data with geometry, an object of class \code{"sf"}.
 	  See \code{\link{as.sf}}.
 	}
+	\item{vect}{
+	  \code{signature(x = "Vegsoup")}:
+	  as above, but returns an object of class \code{"SpatVector"}.
+	}
 	\item{apriori}{
 	  \code{signature(obj = "Vegsoup")}:
 	  returns a vector of a-priori group assignments. If not defined an
-	  \code{"integer"} vector of length equal to \code{nrow(obj)}.
+	  \code{"integer"} vector of ones.
 	}
 
 %% 10
@@ -290,10 +307,14 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	  \code{signature(x = "Vegsoup")}:
 	  rownames of the species matrix, as well as of the sites data frame.
 	}
+	\item{rownames<-}{
+	  \code{signature(x = "Vegsoup")}:
+	  rename plots.
+	}
 	\item{colnames}{
 	  \code{signature(x = "Vegsoup")}:
 	  the column names of the species \code{"matrix"}.
-	  See \code{\link{abbr.layer}}.
+	  See \code{\link{splitAbbr}}.
 	}
 	\item{names}{
 	  \code{signature(x = "Vegsoup")}:
@@ -301,18 +322,16 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	}
 	\item{names<-}{
 	  \code{signature(x = "Vegsoup", value = "character")}:
+	  rename the columns of the sites \code{"data.frame"}.
 	}
 	\item{abbr}{
 	  \code{signature(obj = "Vegsoup")}:
 	  abbreviations used to encode species.
 	}
-	\item{abbr.layer}{
-	  \code{signature(obj = "Vegsoup")}:
-	   abbreviations used to encode (pseudo-)species (layer replicates).
-	}
 	\item{splitAbbr}{
 	  \code{signature(obj = "Vegsoup")}:
-	  returns a \code{data.frame}. See \code{\link{splitAbbr}}.
+	  returns a \code{data.frame} with abbreviation, layer and scientific name
+	  for each column of the species matrix. See \code{\link{splitAbbr}}.
 	}
 
 %% 11
@@ -322,10 +341,17 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	  provides all common indexing operations allowed for class
 	  \code{"matrix"}.
 	}
-	\item{[<-}{
-	  \code{signature(x = "Vegsoup", i = "ANY", j = "missing")}:
-	  allows assignments to \emph{slot 'sites'} . Note, this does not
-	  affect the species matrix.
+	\item{subset}{
+	  \code{signature(x = "Vegsoup")}:
+	  select species by their scientific names. See \code{\link{subset}}.
+	}
+	\item{combine}{
+	  \code{signature(x = "Vegsoup")}:
+	  merge several species to a single one. See \code{\link{combine}}.
+	}
+	\item{compress}{
+	  \code{signature(x = "Vegsoup")}:
+	  drop all but the mandatory data. See \code{\link{compress}}.
 	}
 	\item{$}{
 	  \code{signature(x = "Vegsoup")}:
@@ -373,7 +399,10 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	  \code{signature(x = "Vegsoup")}:
 	  random samples and permutations.
 	}
-
+	\item{hcr}{
+	  \code{signature(x = "Vegsoup")}:
+	  heterogeneity-constrained random samples. See \code{\link{hcr}}.
+	}
 
 %% 14
   \bold{ 14) Plotting methods.}
@@ -381,21 +410,31 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	  \code{signature(x = "Vegsoup", y = "missing")}:
 	  a simple descriptive plot of the data set.
 	}
+	\item{hist}{
+	  \code{signature(x = "Vegsoup")}:
+	  histogram of the number of occurrences of species.
+	}
 	\item{coldiss}{
 	  \code{signature(obj = "Vegsoup")}:
 	  plots of the dissimilarity matrix.
-	}
-	\item{map}{
-	  \code{signature(obj = "Vegsoup")}:
-	  plots a plain map.
 	}
 
 %% 15
   \bold{ 15) Spatial methods.}
 	\item{coordinates}{
 	  \code{signature(obj = "Vegsoup")}:
-	  returns the a \code{"matrix"} of coordinates.
-	  See \code{\link{coordinates}}.
+	  returns a \code{"matrix"} of coordinates.
+	  See \code{\link{coordinates}}, also for \code{coordinates<-},
+	  \code{proj4string}, \code{spTransform}, \code{project}, \code{bbox} and
+	  \code{ext}.
+	}
+	\item{over}{
+	  \code{signature(x = "Vegsoup")}:
+	  overlay with polygons.
+	}
+	\item{extract}{
+	  \code{signature(x = "SpatRaster", y = "Vegsoup")}:
+	  values of a raster at the locations of plots.
 	}
 	\item{elevation}{
 	  \code{signature(obj = "Vegsoup")}:
@@ -403,26 +442,43 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	}
 	\item{quicklook}{
 	  \code{signature(obj = "Vegsoup")}:
-	  open a map in browser window.
+	  opens a map in a browser window.
 	}
 
 %% 16
   \bold{ 16) Summary methods.}
 	\item{summary}{
 	  \code{signature(object = "Vegsoup")}:
-	  prints an summary.
+	  prints a summary.
+	}
+	\item{constancy, contingency}{
+	  \code{signature(obj = "Vegsoup")}:
+	  the relative and absolute frequency of species in the data set.
+	  See \code{\link{constancy}}.
+	}
+	\item{quantile}{
+	  \code{signature(x = "Vegsoup")}:
+	  quantiles of species cover. See \code{\link{quantile}}.
+	}
+	\item{abundant}{
+	  \code{signature(obj = "Vegsoup")}:
+	  species with high constancy. See \code{\link{abundant}}.
 	}
 	\item{head}{
 	  \code{signature(x = "Vegsoup")}:
-	  prints the top rows of the species matrix.
+	  returns the top rows of the species matrix.
 	}
 	\item{tail}{
 	  \code{signature(x = "Vegsoup")}:
-	  prints the bottom rows of the species matrix.
+	  returns the bottom rows of the species matrix.
 	}
 	\item{taxalist}{
 	  \code{signature(obj = "Vegsoup")}:
 	  returns a complete list of species with corresponding abbreviations.
+	}
+	\item{relevee}{
+	  \code{signature(obj = "Vegsoup")}:
+	  returns the species and sites data of a single plot.
 	}
 
 %% 17
@@ -430,23 +486,26 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	\item{coerce}{
 	  \code{signature(from = "Vegsoup", to = "dist")}:
 	  same as \code{as.dist(obj)} (see above).
+
 	  \code{signature(from = "Vegsoup", to = "list")}:
-	  returns objects all of class \code{"data.frame"} from slots
-	  \code{'species'}, \code{'sites'} and \code{'taxonomy'}.
+	  returns a list with components \code{'species'} (a matrix),
+	  \code{'sites'} and \code{'taxonomy'}.
+
 	  \code{signature(from = "Vegsoup", to = "matrix")}:
 	  same as \code{as.matrix(obj)} (see above).
+
 	  \code{signature(from = "Vegsoup", to = "data.frame")}:
-	  returns objects all of class \code{"data.frame"}. See
-	  \code{\link{as.data.frame}}. %% improve doc
-	  \code{signature(from = "Vegsoup", to = "data.list")}:
-	  returns objects all of class \code{"data.list"}. See
-	  \code{\link{as.data.list}}. %% improve doc
-	  \code{signature(from = "Vegsoup", to = "dsparseMatrix")}:
-	  returns objects all of class \code{"dsparseMatrix"}. See
-	  \code{\link{as.matrix}}. %% improve doc
+	  same as \code{\link{as.data.frame}(obj)}.
+
 	  \code{signature(from = "Vegsoup", to = "sparseMatrix")}:
-	  returns objects all of class \code{"sparseMatrix"}. See
-	  \code{\link{as.matrix}}. %% improve doc
+	  returns the species matrix as sparse matrix (package \pkg{Matrix}), the
+	  same applies for \code{to = "dsparseMatrix"}.
+
+	  \code{signature(from = "Vegsoup", to = "sf")}:
+	  same as \code{\link{as.sf}(obj)}. Coercion to classes
+	  \code{"SpatVector"}, \code{"SpatialPoints"} and
+	  \code{"SpatialPointsDataFrame"} is also available.
+	  See \code{\link{coerce}} for all methods.
 	}
 
 %% 18
@@ -457,11 +516,11 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	}
 
 %% 19
-  \bold{ 1) Output methods.}
+  \bold{ 19) Output methods.}
 	\item{KML}{
-	  \code{signature(obj = "Vegsoup")}:
+	  \code{signature(x = "Vegsoup")}:
 	  writes a KML file for visualization in Google Earth.
-	}	
+	}
 	\item{write.verbatim}{
 	  \code{signature(obj = "Vegsoup")}:
 	  writes the species matrix including header information to a plain text
@@ -469,7 +528,7 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 	}
 
 %% 20
-  \bold{ 1) Miscellaneous.}
+  \bold{ 20) Miscellaneous.}
 	\item{Indpower}{
 	  \code{signature(obj = "Vegsoup")}:
 	  congruence between indicator and target species.
@@ -483,20 +542,39 @@ The user is encouraged to use the creator function \code{\link{Vegsoup}}.
 
 \author{ Roland Kaiser }
 
-\note{
-Give notes!
-}
-
 \seealso{
 \code{\linkS4class{Species}},
 \code{\linkS4class{Sites}},
 \code{\linkS4class{Taxonomy}},
-\code{\linkS4class{Vegsoup}},
-\code{\link{instantsoup}}
+\code{\linkS4class{Coverscale}},
+\code{\link{Vegsoup}},
+\code{\link{instantsoup}},
 \code{\link{coenoflex}}
 }
 \examples{
 showClass("Vegsoup")
+
+data(barmstein)
+x <- barmstein
+
+# 'dim' and all matrix methods refer to plots by species in layers
+dim(x)
+colnames(x)[1:3]
+
+# the slots are retrieved by methods
+species(x)
+class(sites(x))
+taxonomy(x)
+
+# columns of the sites data
+names(x)
+x$expo
+
+# subsets keep all data synchronized
+y <- x[x$expo == "SE", ]
+nrow(y)
+rownames(sites(y))
+nrow(taxonomy(y))
 }
 \keyword{ classes }
 \keyword{ methods }

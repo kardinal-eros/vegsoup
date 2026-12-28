@@ -25,14 +25,10 @@
 
 \alias{bind,Sites-method}
 
-\alias{sites,Sites-method}
-
-\alias{sites-method}
 \alias{sites,character-method}
 \alias{sites,data.frame-method}
 \alias{sites,matrix-method}
 \alias{sites,Sites-method}
-\alias{sites,bind-method}
 \alias{sites,VegsoupVerbatim-method}
 
 \title{ Sites Class }
@@ -93,14 +89,15 @@
 
       \code{signature(obj = "Sites")}:
         accessor function for \emph{slot 'data'}.
+
+      \code{signature(obj = "VegsoupVerbatim")}:
+        promote the header section of a \code{"VegsoupVerbatim"} object to class
+        \verb{Sites} (see \code{\link{read.verbatim}}).
     }
 
-	  \code{signature(obj = "VergsoupVerbatim")}:
-		promote \code{"VegsoupVerbatim"} object to class \verb{Sites}.
-
-    \item{ $ }{
+    \item{ $, $<- }{
       \code{signature(x = "Sites")}:
-        retrieve column by name (see \sQuote{Slots}).
+        retrieve or replace column by name (see \sQuote{Slots}).
     }
 
     \item{ [ }{
@@ -119,13 +116,14 @@
     } 
     \item{ variable<- }{
       \code{signature(x = "Sites")}:
-        sets the values for a given variable..
-     }
+        sets the values for a given variable. The variable must exist, use
+        \code{bind} to add variables.
+    }
 
     \item{ variables }{
       \code{signature(x = "Sites")}:
         retrieves the unique set of variables as a character vector.
-        Useful for inspectino of the objects contents.
+        Useful for inspection of the object's contents.
     }
 
     \item{ nrow }{
@@ -142,7 +140,8 @@
       \code{signature(x = "Sites")}:
         method to retrieve matrix of coordinates from object.
         The method assumes to find values for variables \code{longitude} and
-        \code{latitude}. If not present a random pattern is returned.
+        \code{latitude}. If not present a random pattern is returned, see
+        \code{\link{coordinates}}.
     }
   }
 }
@@ -150,8 +149,8 @@
 \author{ Roland Kaiser }
 
 \seealso{
-  \code{\link{stackSites}}
-  \code{\linkS4class{Species}}
+  \code{\link{stackSites}},
+  \code{\linkS4class{Species}},
   \code{\linkS4class{Vegsoup}}
 }
 
@@ -197,8 +196,12 @@ s2 <- as.data.frame(s2)
 s2 <- stackSites(data.frame(plot = rownames(s2), s2))
 
 # now we bind objects
-bind(s, s2)
+s <- bind(s, s2)
+s
 
+# inspect variables
+variables(s)
+head(type.convert(variable(s, "slope"), as.is = TRUE))
 }
 
 \keyword{ classes }

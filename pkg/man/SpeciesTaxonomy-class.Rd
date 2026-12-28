@@ -14,7 +14,6 @@
 \alias{taxonomy,SpeciesTaxonomy-method}
 
 \alias{taxonomy<-}
-\alias{taxonomy<-,SpeciesTaxonomy,Species-method}
 \alias{taxonomy<-,SpeciesTaxonomy,Taxonomy-method}
 \alias{taxonomy<-,SpeciesTaxonomy,data.frame-method}
 
@@ -36,12 +35,9 @@
   \code{new("SpeciesTaxonomy", ...)}, where \code{...} expands to slots
   \emph{'species'} and \emph{'taxonomy'}, each of which is a class as
   indicated by the slot name. Note, class names in package \pkg{vegsoup}
-  always start with an uppercase letter. When using the \code{new()} method
-  to initialize an object of class \code{"SpeciesTaxonomy"} the corresponding
-  function \code{SpeciesTaxonomy} is called internally in order to ensure data
-  integrity. In this way it might be more transparent for users to call
-  the constructor function \code{\link{SpeciesTaxonomy}} directly, which will
-  return an object of class \code{"SpeciesTaxonomy"} as well.
+  always start with an uppercase letter. Prefer the constructor function
+  \code{\link{SpeciesTaxonomy}}, which returns an object of the same class and
+  additionally checks if abbreviations match.
 }
 
 \section{Slots}{
@@ -60,24 +56,22 @@
   custom initialize method. Therefore, function \code{SpeciesTaxonomy} should
   be used in cases where the data integrity is unsure.
 
-  Sub-setting methods are provided for classes \code{\linkS4class{Species}},
-  and \code{\linkS4class{Taxonomy}}, but not for this class. It is possible,
-  however, to replace one of the slots by the respective replacement method,
-  which will take care about sub-setting of the remaining slot
-  (see \sQuote{Methods for "species<-"} and \sQuote{Methods for "taxonomy<-"}).
+  It is possible to replace one of the slots by the respective replacement method
+  (\code{species<-} and \code{taxonomy<-}), which will take care about sub-setting
+  of the remaining slot.
 
   \describe{
  
 	\item{ species }{
 	  \code{ signature(obj = "SpeciesTaxonomy") }:
 		Accessor method for \emph{slot 'species'}
-		returning a \code{data.frame}
+		returning an object of class \code{\linkS4class{Species}}.
 	}
 
 	\item{ taxonomy }{
 	  \code{ signature(obj = "SpeciesTaxonomy") }:
 		Accessor method for \emph{slot 'taxonomy'}
-		returning a \code{data.frame}.
+		returning an object of class \code{\linkS4class{Taxonomy}}.
 	}
 
 	\item{ bind }{
@@ -92,33 +86,26 @@
 
 	\item{ [ }{
 	  \code{signature(x = "SpeciesTaxonomy")}:
-		subset parts of an object (see \code{\linkS4class{Species}}).
-	}
-	
-	\item{ signature(obj = "SpeciesTaxonomy", value = "Taxonomy") }{
-	  subset \emph{slot 'species'} as to contain only the taxa given by an
-	  object of class \verb{Taxonomy}, which by itself will replace
-	  \emph{slot 'taxonomy'}.
+		select observations (rows) of \emph{slot 'species'}. Taxa not occurring
+		any more are dropped from \emph{slot 'taxonomy'}.
 	}
 
-	\item{ signature(obj = "SpeciesTaxonomy", value = "data.frame") }{
-	  subset \emph{slot 'species'} as above, but by an object of class
-	  \code{"data.frame"}. The latter is coerced to class \verb{Taxonomy}.
-	}
- 
-	\item{ signature(obj = "SpeciesTaxonomy", value = "Species") }{
-	  subset \emph{slot 'taxonomy'} as to contain only the taxa given by an
-	  object of class \verb{Species}, which by itself will replace
-	  \emph{slot 'species'}.
-	}
- 
-	\item{ signature(obj = "SpeciesTaxonomy", value = "Taxonomy") }{
-	  experimental!
+	\item{ taxonomy<- }{
+	  \code{signature(obj = "SpeciesTaxonomy", value = "Taxonomy")}:
+		replace \emph{slot 'taxonomy'} and subset \emph{slot 'species'} as to
+		contain only the taxa given by \code{value}.
+
+	  \code{signature(obj = "SpeciesTaxonomy", value = "data.frame")}:
+		as above, \code{value} is coerced to class \verb{Taxonomy}.
 	}
 
-	\item{ signature(obj = "SpeciesTaxonomy", value = "data.frame") }{
-	  subset \emph{slot 'taxonomy'} as above, but by an object of class
-	  \code{"data.frame"}. The latter is coerced to class \verb{Species}.
+	\item{ species<- }{
+	  \code{signature(obj = "SpeciesTaxonomy", value = "Species")}:
+		replace \emph{slot 'species'} and subset \emph{slot 'taxonomy'} as to
+		contain only the taxa given by \code{value}.
+
+	  \code{signature(obj = "SpeciesTaxonomy", value = "data.frame")}:
+		as above, \code{value} is coerced to class \verb{Species}.
 	}
   }
 }
@@ -130,7 +117,7 @@
   \code{\linkS4class{Species}},
   \code{\linkS4class{Sites}},
   \code{\linkS4class{Taxonomy}},
-  \code{\link[vegdata:taxval]{taxval}} inpackage \pkg{vegdata}.
+  \code{\link[vegdata:taxval]{taxval}} in package \pkg{vegdata}.
 }
 \examples{
 require(vegsoup)
@@ -153,7 +140,7 @@ st0
 # supply slot in call to new()
 new("SpeciesTaxonomy", species = species(s), taxonomy = taxonomy(t))
 
-# equivalent. preferred and significantly shorter and more transparent interface
+# equivalent, preferred and significantly shorter and more transparent interface
 st2 <- SpeciesTaxonomy(s, t, verbose = TRUE)
 identical(st0, st2)
 
@@ -183,12 +170,6 @@ t2 <- taxonomy(x) # returns a class 'Taxonomy'
 obj2 <- SpeciesTaxonomy(s2, t2)
 
 ( obj <- bind(obj1, obj2) )
-
-# assign object of class SpeciesTaxonomy to an existing Vegsoup* object
-\dontrun{
-# not implemented yet!
-# Species(x) <- obj3
-}
 }
 \keyword{ classes }
 

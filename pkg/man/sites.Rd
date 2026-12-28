@@ -28,7 +28,6 @@ Accessor and replacement methods acting on \emph{slot 'sites'}.
   \item{ value }{
 	An object of class \code{"data.frame"} or \code{"sf"}.
   }
-
 }
 \details{
   The value object in the replacement function needs to have rownames matching
@@ -47,7 +46,8 @@ Accessor and replacement methods acting on \emph{slot 'sites'}.
 }
 \author{ Roland Kaiser }
 \seealso{
-\code{\linkS4class{Vegsoup}}, \code{\link{as.sf}}, \code{\link{coordinates}}
+\code{\linkS4class{Vegsoup}}, \code{\linkS4class{Sites}},
+\code{\link{as.sf}}, \code{\link{coordinates}}, \code{\link{names}}
 }
 \examples{
 require(vegsoup)
@@ -55,11 +55,20 @@ require(vegsoup)
 data(barmstein)
 x <- barmstein
 
-# use replacemnet to shuffe order
-rownames(x)
+sites(x)
+
+# keep only some variables
+sites(x) <- sites(x)[, c("elevation", "slope", "expo", "cov", "hcov")]
+summary(sites(x))
+
+# add variables from another source by plot names
+y <- data.frame(pH = c(7.1, 7.4, 7.2), row.names = c("bs02", "bs01", "bs06"))
+x$pH <- y[rownames(x), "pH"]
+sites(x)
+
+# use replacement to shuffle the order of plots
 sites(x) <- sites(x)[sample(rownames(x)), ]
 rownames(x)
-
 }
 \keyword{ methods }
 

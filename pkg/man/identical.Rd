@@ -1,5 +1,6 @@
-\name{identical}
+\encoding{UTF-8}
 
+\name{identical}
 \docType{methods}
 
 \alias{identical}
@@ -9,18 +10,18 @@
 \alias{identical,SpeciesTaxonomy,Sites-method}
 \alias{identical,Species,Taxonomy-method}
 
-\title{ 
-Intersect plot names
-}
+\title{ Compare Plots or Species of Data Objects }
 
 \description{
-Intersects Species, Sites or Taxonomy objects if they have matching plots or abbreviations. Returns \code{TRUE} if both objects match.
+Test if \code{Species}, \code{Sites} and \code{Taxonomy} objects match, i.e. if
+they have the same plots or abbreviations. This is necessary to combine them to a
+\code{\link{Vegsoup}} object.
 }
 
 \usage{
-\S4method{identical}{Sites,Species}(x, y)
-
 \S4method{identical}{Species,Sites}(x, y)
+
+\S4method{identical}{Sites,Species}(x, y)
 
 \S4method{identical}{SpeciesTaxonomy,Sites}(x, y)
 
@@ -28,25 +29,43 @@ Intersects Species, Sites or Taxonomy objects if they have matching plots or abb
 }
 
 \arguments{
-  \item{ x }{Species or SpeciesTaxonomy object}
-  \item{ y }{Sites object}
-%  \item{ num.eq } TRUE
-%  \item{ single.NA } TRUE
-%  \item{ attrib.as.set} TRUE
-%  \item{ ignore.bytecode} TRUE
-% \item{ ignore.environment} FALSE
-} 
+  \item{ x, y }{
+	objects of the classes given in \sQuote{Usage}.
+  }
+}
+
+\details{
+Plots are compared if one of the objects is of class \code{Sites}, otherwise
+abbreviations of species. The order does not matter. For all other classes
+function \code{\link[base]{identical}} of package \pkg{base} is called.
+}
 
 \value{
-logical.
+\code{TRUE} if both objects have the same plots or abbreviations, \code{FALSE}
+otherwise.
 }
+
+\author{ Roland Kaiser }
 
 \seealso{
-\code{\link{intersect}}
+\code{\link{intersect}}, \code{\linkS4class{Species}},
+\code{\linkS4class{Sites}}, \code{\linkS4class{Taxonomy}}
 }
 
-%\examples{
-%}
+\examples{
+data(barmstein)
+x <- species(barmstein)
+y <- stackSites(sites(barmstein), schema = "rownames")
+z <- taxonomy(barmstein)
+
+# plots
+identical(x, y)
+
+# abbreviations
+identical(x, z)
+
+# some species are missing if plots are dropped
+identical(species(barmstein[1:2, ]), z)
+}
 
 \keyword{methods}
-

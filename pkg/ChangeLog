@@ -1,7 +1,4 @@
 --- todo
-Check documentation for spatial.Rd and stack.Rd
-
-document OptimStride plot method
 bind of VegsoupPartition does not allow recalculation the partition if e.g. vegdist is altered
 document how layers must be ordered
 test if order of layers is really consistent over all methods
@@ -17,6 +14,14 @@ add layers(obj) <- value logical-method, if FALSE collapse all layers
 rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
+
+--- 2026-12-28, version 0.3-14
+
+all help pages compared with the code, wrong and outdated statements corrected, missing arguments and values described, typos fixed
+examples added or extended, e.g. for identical, intersect, layers, tables, fidelity, vegdist, validate, species and sites
+help pages mention arguments that have no effect and functions that currently fail
+removed help pages of as.data.list and multipatt, both do not exist any more, map is now quicklook
+removed the empty file vegsoup.bib
 
 --- 2026-12-28, version 0.3-13
 

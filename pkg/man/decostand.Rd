@@ -34,8 +34,11 @@
     \verb{Vegsoup*} object.
   }
   \item{ value }{
-    \verb{character}. Any method accepted by \code{vegan::decostand} plus
-    the additional choice \code{"cap"} or \code{NULL}.
+    \verb{character}. One or several methods of
+    \code{\link[vegan:decostand]{vegan::decostand}}, e.g. \code{"total"},
+    \code{"max"}, \code{"normalize"}, \code{"pa"}, \code{"chi.square"},
+    \code{"hellinger"} or \code{"log"}, additionally \code{"wisconsin"} and
+    \code{"cap"}. Use \code{NULL} to remove any standardization.
   }
 }
 
@@ -46,17 +49,17 @@
   The standardization method will be applied when ever any method for that object
   requests a species matrix (see \code{\link{as.matrix}}). It is possible to
   supply more than one method and these are applied sequentially to the data
-  (order matters). In fact, method \code{wisconsion} invokes a double
+  (order matters). In fact, method \code{wisconsin} invokes a double
   standardization (\code{max} followed by \code{total}) as it is the case in
   \pkg{vegan}. Currently only the \code{method} argument of
-  \code{vegan::decostand} is implemented, whereas argument \code{MARGIN} is not.
+  \code{vegan::decostand} is implemented, whereas argument \code{MARGIN} is not
+  and the default of each method applies.
 
   Method \code{cap} calculates cumulative abundance profiles (CAP, De
-  \enc{Cáceres}{Caceres} et al. 2013). Currently any additional decostand
-  method will be ignored for method \code{cap}. This standardization is
+  \enc{Cáceres}{Caceres} et al. 2013). It is always applied first, any additional
+  method follows. This standardization is
   especially suited for forest vegetation when vertical stand structure
   is available (vegetation layers).
-  
 }
 
 \value{
@@ -68,9 +71,6 @@
     sets the standardization method(s).
   }
  }
-
-
-
 }
 \references{
 De \enc{Cáceres}{Caceres}, M., Legendre, P., He, F. 2013 Dissimilarity
@@ -81,7 +81,7 @@ measurements and the size structure of ecological communities.
 
 \note{
   If the decostand method is redefined for an object of class
-  \emph{VegsoupPartion} the object will be subject to revaluation as to honor
+  \emph{VegsoupPartition} the object will be subject to revaluation as to honor
   the newly assigned decostand method. In this way it is possible to compare
   different standardizations with the same partitioning method. External
   partitions and a single cluster do not depend on standardization and are
@@ -93,18 +93,12 @@ measurements and the size structure of ecological communities.
   \emph{VegsoupPartition} is returned. Use \code{\link{fidelity}} to calculate
   them again. Setting \code{decostand(x) <- NULL} neither recomputes the
   partition nor drops the values of such objects.
-
-  Manipulation of the sites data has to be performed by modifying elements of
-  \emph{slot 'sites'}, which is represented as \code{data.frame}. Use the
-  extract and replace operators \code{\link[=Extract]{"$"}} and
-  \code{\link{names<-}} method to modify columns of the sites data. See
-  \code{\link[vegsoup]{Extract}} for details.
 }
 
 \seealso{
 \code{\link{as.matrix}},
 \code{\link{as.dist}},
-\code{\link{vegdist}}
+\code{\link{vegdist}},
 \code{\link{coverscale}}
 }
 \examples{
@@ -114,11 +108,12 @@ x <- barmstein
 # no standardization by default
 decostand(x)
 
-# standardization divide by margin total
+# divide by the total of each plot
 decostand(x) <- "total"
 
 # retrieve a standardized species matrix
 range(as.numeric(x))
+rowSums(x, typeof = "numeric")
 
 # double standardization
 decostand(x) <- c("hellinger", "standardize")

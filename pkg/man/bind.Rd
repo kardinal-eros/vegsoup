@@ -13,12 +13,14 @@ Take a sequence of arguments of objects from class \code{Vegsoup*} and combine t
 }
 
 \usage{
-  \S4method{bind}{Vegsoup}(..., deparse.level = 1)
+\S4method{bind}{Vegsoup}(..., deparse.level = 1)
+
+\S4method{bind}{VegsoupPartition}(..., deparse.level = 1)
 }
 
 \arguments{
   \item{ \dots }{
-	\verb{Vegsoup} objects.
+	\verb{Vegsoup*} objects.
   }
   \item{ deparse.level }{
 	Not used.
@@ -26,27 +28,44 @@ Take a sequence of arguments of objects from class \code{Vegsoup*} and combine t
 }
 
 \details{
-By calling \code{bind} all slots of the input objects are combined and a new object is returned.  
-Note, if a list of \code{Vegsoup*} objects needs to be combined, simply call \code{do.call("bind", list.of.Vegsoup.objects)} (see \sQuote{Examples}).  
+By calling \code{bind} the species, sites, taxonomy and locations of all objects
+are combined and a new object is returned. If a list of \code{Vegsoup*} objects
+needs to be combined, call \code{do.call("bind", list.of.objects)} (see
+\sQuote{Examples}). Sites variables that are not available for all objects are
+filled with missing values. Plots are ordered by their names.
 
-Binding VegsoupPartition objects will inevitably alter the partitioning and the method used to create the objects becomes meaningless.
+If coordinate reference systems differ, coordinates are transformed to the one of
+the first object. An error is raised if it is missing for some, but not all
+objects. See \code{\link{proj4string}} to assign it.
 
-If coordinate reference systems differ, coordinates are transformed to the one of the first object. An error is raised if it is missing for some, but not all objects. See \code{\link{proj4string}} to assign it.
+The dissimilarity measure and the standardization of \code{Vegsoup} objects are
+not retained, but set to the defaults (\code{"euclidean"} and none), see
+\code{\link{vegdist}} and \code{\link{decostand}}. For \code{VegsoupPartition}
+objects they are set to the most frequent values obtained from the input objects.
 
-Note also, that values for \emph{slot 'dist'} and \emph{slot 'decostand'} are set to the most frequent values obtained from the input objects (majority rule).
+Partitions of \code{VegsoupPartition} objects are numbered consecutively, those of
+the second object follow the ones of the first object, and so on. The method of
+the new object is \code{"external"}.
+
+There are also methods for classes \code{\linkS4class{Species}},
+\code{\linkS4class{Sites}}, \code{\linkS4class{Taxonomy}} and
+\code{\linkS4class{SpeciesTaxonomy}}.
 }
 \value{
-On object of class \code{VegsoupData}.
+An object of class \code{\linkS4class{Vegsoup}} or
+\code{\linkS4class{VegsoupPartition}}.
 }
 
 \section{Warning}{
-The method raises an error if plot names are not unique after combining objects.
+The method raises an error if plot names are not unique after combining objects,
+if the cover scales are not the same, or if the same abbreviation is used for
+different scientific names. See \code{\link{rownames<-}} to rename plots.
 }
 \author{
 Roland Kaiser
 }
 \seealso{
-\code{\linkS4class{Vegsoup}}
+\code{\linkS4class{Vegsoup}}, \code{\link{intersect}}, \code{\link{coverscale}}
 }
 \examples{
 require(vegsoup)
@@ -88,7 +107,13 @@ pp <- sapply(1:k, function (x) partition(p, x))
 # bind together again
 pp <- do.call("bind", pp)
 
-identical(partitioning(p), partitioning(pp))
+all(partitioning(p)[rownames(pp)] == partitioning(pp))
+
+# combine different data sets
+data(windsfeld)
+xy <- bind(barmstein, windsfeld)
+xy
+table(substring(rownames(xy), 1, 2))
 }
 \keyword{methods}
 

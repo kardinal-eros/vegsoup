@@ -10,8 +10,8 @@
 \title{ Indicator Species Analysis to Minimize Intermediate Constancy }
 
 \description{
-  This is a wrapper for function
-  \code{\link[labdsv:isamic]{isamic}} in package \pkg{labdsv}.
+  Calculates the degree to which species are either always present or always
+  absent within partitions.
 }
 
 \usage{
@@ -23,12 +23,22 @@
 	\code{'VegsoupPartition'} object.
   }
 }
+\details{
+  The value is \eqn{\frac{2}{k} \sum_{g=1}^{k} |c_g - 0.5|}{2/k * sum(|c - 0.5|)},
+  where \eqn{c_g}{c} is the constancy (0 to 1) of a species in a partition and
+  \eqn{k} the number of partitions. It is 1 if a species has either a constancy
+  of 0 or 100 \% in all partitions and 0 if the constancy is 50 \% in all of
+  them. Note, species that are present in all plots also have a value of 1.
+  Constancy is obtained from \code{\link{constancy}(x)}, and is therefore rounded
+  to whole percents.
+}
 \value{
-a vector of indicator values.
+a named vector of values between 0 and 1 for all species.
 }
 \author{
-  Implemented for vegsoup from function \code{isamic} by \emph{David W. Roberts}
-  in package \pkg{labdsv}.
+  Implemented for \pkg{vegsoup} following function
+  \code{\link[labdsv:isamic]{isamic}} by \emph{David W. Roberts} in package
+  \pkg{labdsv}.
 }
 \seealso{
 \code{\linkS4class{VegsoupPartition}},
@@ -37,9 +47,17 @@ a vector of indicator values.
 \examples{
 require(vegsoup)
 
-data(barmstein)
+data(windsfeld)
+x <- VegsoupPartition(windsfeld, k = 3)
 
-isamic(VegsoupPartition(barmstein, k = 2))
+i <- isamic(x)
+summary(i)
+
+# rare species are absent from most plots and achieve high values,
+# therefore look at the constancy of frequent species with a high value
+i <- i[colSums(x) > 20]
+i <- head(sort(i, decreasing = TRUE))
+constancy(x)[names(i), ]
 }
 \keyword{ methods }
 

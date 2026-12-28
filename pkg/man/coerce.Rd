@@ -3,8 +3,6 @@
 \name{coerce}
 \docType{methods}
 
-\alias{as,Vegsoup-method}
-
 \alias{coerce}
 \alias{coerce,Vegsoup,matrix-method}
 \alias{coerce,Vegsoup,array-method}
@@ -26,7 +24,7 @@
 \title{ Coerce Methods for \sQuote{Vegsoup*} objects  }
 
 \description{
-Coerce object a \code{'Vegsoup*'} object to other class.
+Coerce a \code{'Vegsoup*'} object to another class.
 }
 
 \usage{
@@ -45,12 +43,11 @@ Coerce object a \code{'Vegsoup*'} object to other class.
 \S4method{coerce}{coenocline,Vegsoup}(from,to,strict = TRUE)
 \S4method{coerce}{SpatVector,SpatialPointsDataFrame}(from,to,strict = TRUE)
 \S4method{coerce}{SpatVector,SpatialPolygonsDataFrame}(from,to,strict = TRUE)
-
 }
 
 \arguments{
   \item{ from }{
-	A Vegsoup* object.
+	A \code{Vegsoup*} object, or an object of one of the classes given in \sQuote{Usage}.
   }
   \item{ to }{
 	class to coerce to.
@@ -61,6 +58,7 @@ Coerce object a \code{'Vegsoup*'} object to other class.
 }
 
 \details{
+  The methods are called by \code{as(object, "class")}, see \sQuote{Examples}.
   These are generic coerce methods to ensure that S3 functions dispatch
   properly, especially regarding the \code{as(x, "matrix")} and \code{as(x,
   "dist")} coercion methods. In this way it is almost always possible to
@@ -81,28 +79,25 @@ Coerce object a \code{'Vegsoup*'} object to other class.
 
 \value{
   Coercion to \code{'matrix'} and \code{'sparseMatrix'} returns an object of the corresponding class.
-  Coercion to 'list' returns a list with three components.
+  Coercion to \code{'list'} returns a list with three components.
   \item{ species }{
-	 object of class \code{'matrix'}
+	 object of class \code{'matrix'} and mode \code{"character"}
   }
   \item{ sites }{
 	 object of class \code{'data.frame'}
   }
   \item{ taxonomy }{
-	object of class \code{'data.frame'}
+	object of class \code{\linkS4class{Taxonomy}}
   }
 
-  Coercion to 'data.frame' returns a \code{"data.frame"} with as many row as
-  there are in \code{species(x)}.
+  Coercion to \code{'data.frame'} returns a \code{"data.frame"} with as many rows
+  as there are in \code{species(x)}, see \code{\link{as.data.frame}}.
 
-  Coercion to 'array' returns an \code{"array"}.
-
-  Coercion to 'mefa' and 'data.list' returns a \code{"mefa"} respectively
-  \code{"data.list"} object.
+  Coercion to \code{'array'} and \code{'mefa'} (package \pkg{mefa}) returns
+  objects of these classes.
 
   Coercion from \code{"SpatVector"} to spatial classes returns an object of the
   corresponding \pkg{sp} class with geometry and attribute data preserved.
-
 }
 
 \section{ Warning }{
@@ -119,7 +114,8 @@ Coerce object a \code{'Vegsoup*'} object to other class.
 \author{ Roland Kaiser }
 
 \seealso{
-\code{\link{as.matrix}}, \code{\link{as.dist}}
+\code{\link{as.matrix}}, \code{\link{as.dist}}, \code{\link{as.data.frame}},
+\code{\link{as.sf}}
 }
 
 \examples{
@@ -129,20 +125,23 @@ require(cluster)
 data(barmstein)
 x <- barmstein
 
-# same as as.matrix(prt, typeof = "numeric")
+# same as as.matrix(x, typeof = "numeric")
 m <- as(x, "matrix")
+dim(m)
 
-# the species matrix as an multi-dimensional array
+# the species matrix as a multi-dimensional array
 a <- as(x, "array")
+dim(a)
+
+# sparse matrix representation
+as(x, "sparseMatrix")
 
 # the data stored in slots 'species', 'sites' and 'taxonomy'
 l <- as(x, "list")
-length(l)
+sapply(l, class)
 
-# coerce to data.list in package multitable
-# package multitable was removed from the CRAN (2016-05-02)
-# xdl <- as(x, "data.list")
-# summary(xdl)
+# spatial points with the sites data
+class(as(x, "sf"))
 
 # automatic dispatch of Vegsoup* object as argument in S3 function
 # if they internally call as.matrix or as.dist

@@ -45,15 +45,21 @@
 	\code{'VegsoupPartition'} object.
   }
   \item{ collapse }{
-	Character be be used as separator in dimnames. Only characters are
-	allowed that can be identified with \code{grep("[:punct:]", collapse)}.
-	See \code{\link{regex}} in package \pkg{base} for details.
+	Character to be used as separator in dimnames, defaults to \code{"+"}. Only
+	punctuation characters are allowed. See \code{\link{regex}} in package
+	\pkg{base} for details.
   }
 }
 
 \value{
+  \item{ getK }{
+	returns an integer, the number of partitions.
+  }
   \item{ partitioning }{
-	returns the running partitioning vector.
+	returns a named vector of integers, the partition each plot belongs to.
+  }
+  \item{ partitions }{
+	returns a named vector of integers, the number of plots in each partition.
   }
   \item{ partitioningMatrix }{
 	returns a \code{matrix} of zeros and ones where rows are plots and
@@ -68,7 +74,8 @@
 \author{ Roland Kaiser }
 
 \seealso{
-\code{\link{getK}}, \code{\linkS4class{VegsoupPartition}}
+\code{\link{VegsoupPartition}}, \code{\linkS4class{VegsoupPartition}},
+\code{\link{singletons}}, \code{\link{partition}}
 }
 
 \examples{

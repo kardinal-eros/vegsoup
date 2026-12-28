@@ -8,7 +8,6 @@
 
 \alias{layers<-}
 \alias{layers<-,Vegsoup-method}
-\alias{layers<-,Vegsoup,character-method}
 
 \title{ Get or Modify Layers }
 
@@ -31,11 +30,15 @@
 	\code{Vegsoup*} object.
   }
   \item{ collapse }{
-	character. Vector defining a combination of layers. The order of strings
-	matters!
+	character. Vector defining a combination of layers, with an element for each
+	of \code{layers(obj)}, or a single character to combine all layers. The order
+	of strings matters! The current layers are returned if missing and neither
+	\code{aggregate} nor other arguments are given.
   }
   \item{ aggregate }{
-	character. Layer aggregation mode, defaults to \code{aggregate = "layer"}.
+	character. Layer aggregation mode, one of \code{"layer"}, \code{"mean"},
+	\code{"min"}, \code{"max"} or \code{"sum"}. Defaults to \code{"layer"}, see
+	\sQuote{Details}.
   }
   \item{ dec }{
 	integer. Number of decimals for calculation, defaults to \code{0}. If this
@@ -51,14 +54,14 @@
 }
 
 \details{
-  A data set composed of more than one layer might be represented as a
-  multidimensional dimensional array, where there are as many dimensions as
-  there are layers. Unfortunately, many multivariate methods require a
-  matrix-valued response variable (two-dimensional matrix).
+  A data set composed of more than one layer might be represented as an
+  array with three dimensions, plots, species and layers (see
+  \code{\link{as.array}}). Unfortunately, many multivariate methods require a
+  two-dimensional matrix.
 
   The design of package vegsoup with regard to layer replication is to encode
   species and layer in a collapsed string which is used then as column names in
-  the species matrix. This so circumvents the creation of multi dimensional
+  the species matrix. This circumvents the creation of multi-dimensional
   arrays. \code{layers} build blocks in the species matrix. The order is
   determined by \code{layers(obj)}.
   
@@ -71,7 +74,7 @@
   matrix is controlled by the order of \code{layers(obj)}. Permuting this
   order also reorders the blocks of layers.
  
-  In stage of aggregating several data sources it might be necessary to
+  When aggregating several data sources it might be necessary to
   homogenize the various layers present in the object. For this task some basic
   aggregation modes are provided. Aggregation mode \code{"layer"} combines
   layers assuming their independence (Fischer 2015). For example, a species
@@ -99,7 +102,8 @@ Mucina, L., Schaminee, J., and Rodwell, J. (2000). Common data standards for rec
 Fischer, H. S. (2015). On the combination of species cover values from different vegetation layer. Applied Vegetation Science, 18: 169-170.
 }
 \value{
-An object depending on the input class.
+A character vector of layers, or an object of the same class as \code{obj} if
+layers are combined or reordered.
 }
 
 \author{ Roland Kaiser, inspired by code from \emph{Florian Jansen} for function \code{tv.veg} in package \pkg{vegdata}.
@@ -130,11 +134,11 @@ layers(x1)
 dim(x1)
 
 # collapse all layers
-x2 <- layers(x, aggregate = "layer", collapse = c("ol"),
+x2 <- layers(x, aggregate = "layer", collapse = "0l",
 				verbose = TRUE)
 layers(x2); dim(x2)
 
-# ... another way adopting default labeling
+# ... another way adopting the default label
 x3 <- layers(x, aggregate = "layer",
 				verbose = TRUE)
 layers(x3); dim(x3)
@@ -146,7 +150,7 @@ x4 <- layers(x, aggregate = "layer",
 layers(x4)
 dim(x4)
 
-# this way we loose most of the plots
+# this way we lose most of the plots
 x5 <- layers(x, aggregate = "layer",
 				collapse = c(NA, NA, NA, "wl", "wl"),
 				verbose = TRUE)
@@ -156,16 +160,23 @@ dim(x5)
 # subsetting will also extract layers appropriately
 layers(x[, grep("@tl", colnames(x))])
 
-# the species<– replacement method provides another means of subsetting
+# the species<- replacement method provides another means of subsetting
 x6 <- x
 species(x6) <- species(x)[species(x)$layer == layers(x)[1], ]
 layers(x6)
 # plots without cryptogams
-rownames(x)[-match(rownames(x6), rownames(x))]
+setdiff(rownames(x), rownames(x6))
+
+# compare aggregation modes for a species occurring in several layers
+data(barmstein)
+mode <- c("layer", "mean", "min", "max", "sum")
+sapply(mode, function (i) {
+  as.numeric(layers(barmstein, collapse = "0l", aggregate = i))[, "amel.oval@0l"]
+})
 }
 \seealso{
 \code{\link{layer}},
-\code{\link{abbr.layer}},
+\code{\link{splitAbbr}},
 \code{\link{Vegsoup}}
 and class \code{\linkS4class{Vegsoup}}
 }

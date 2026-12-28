@@ -1,6 +1,6 @@
 \encoding{UTF-8}
 
-\name{ collapse abbreviations }
+\name{splitAbbr}
 \docType{methods}
 
 \alias{splitAbbr}
@@ -12,7 +12,7 @@
 
 \description{
   Deparse the layer replications (pseudo-species) used as \code{colnames} in the
-  species matrix of \code{Vegsoup*} objects into it's components.
+  species matrix of \code{Vegsoup*} objects into its components.
 }
 
 \usage{
@@ -26,7 +26,8 @@ decode(x, obj)
     \verb{Vegsoup*} object.
   }
   \item{ x }{
-    \verb{data.frame}, \verb{matrix}, \verb{list}, or \verb{vector} with dimnames.
+    \verb{data.frame} or \verb{matrix} with rownames, a named \verb{list}, or a
+    \verb{character} vector.
   }
 }
 
@@ -37,7 +38,7 @@ decode(x, obj)
   component corresponds to the full taxon name (\verb{taxon}) as queried
   from \code{taxonomy(obj)}.
 
-  The compound taxon key (\verb{abbr.layer}) can be accessed from the
+  The compound taxon key (\verb{abbr@layer}) can be accessed from the
   \code{rownames} of the resulting object. This is advantageous as it provides 
   an easy means of subsetting with \code{colnames(obj)}.
 
@@ -53,17 +54,20 @@ decode(x, obj)
 }
 
 \value{
-  A \code{"data.frame"} with as many rows and in the same order as there are
-  columns in the species matrix. Note, the method uses \code{invisible} when
-  returning it's results.
+  For \code{splitAbbr} a \code{"data.frame"} with as many rows and in the same
+  order as there are columns in the species matrix. Note, the method uses
+  \code{invisible} when returning its results.
+
+  For \code{decode} a \code{list} with components \code{abbr}, \code{layer} and
+  \code{taxon}. The layer is \code{NA} if there is no layer in \code{x}.
 }
 
 \author{ Roland Kaiser }
 
 \seealso{
-\code{\link{Vegsoup}}
-\code{\linkS4class{Taxonomy}}
-\code{\link{taxalist}}
+\code{\link{Vegsoup}},
+\code{\linkS4class{Taxonomy}},
+\code{\link{taxalist}},
 \code{\link{taxon}}
 }
 
@@ -94,10 +98,10 @@ head(taxalist(x, layered = TRUE))
 # species matrix including taxon names and layers
 m <- cbind(a[rownames(m), ], m)
 
-# and this can be converted bach to class 'Species'
+# and this can be converted back to class 'Species'
 ( stackSpecies(m) )
 
-# indexing of 'Vegsoup' object by supplying indices of the the species matrix
+# indexing of 'Vegsoup' object by supplying indices of the species matrix
 # elements according to 'as.matrix' method
 x[, rownames(a)[sample(1:ncol(x), 10)]]
 

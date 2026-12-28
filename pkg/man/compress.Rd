@@ -7,7 +7,7 @@
 \title{ Compress Object and Retain Minimal Information }
 
 \description{
-  Set \code{Coverscale("pa")}, reduce columns of sites, collapse all layers
+  Set \code{\link{coverscale}(x) <- "pa"}, reduce columns of sites, collapse all layers
   (if present), and reduce content of taxonomy to only the mandatory columns.
 }
 
@@ -20,7 +20,8 @@
    \code{Vegsoup*} object.
   }
   \item{ retain }{
-   character. Column(s) to retain
+   character. Column(s) of the sites data to retain. Names not found are
+   ignored.
   }
 }
 
@@ -30,11 +31,11 @@
 }
 
 \value{
-  returns an object depending on the input class.
+  returns an object of the same class as \code{x} with a single layer
+  (\code{"0l"}). The sites data contains a variable \code{compress}, which is
+  always \code{TRUE}, and the retained columns. If there are none, \code{cols}
+  gives the number of columns that have been dropped.
 }
-
-%\references{
-%}
 
 \author{ Roland Kaiser }
 
@@ -45,11 +46,18 @@ data(barmstein)
 x <- barmstein
 
 compress(x)
-compress(x, retain = c("date", "cov"))
+head(compress(x))
 
+y <- compress(x, retain = c("date", "cov"))
+sites(y)
+
+# objects need less memory
+data(windsfeld)
+object.size(compress(windsfeld)) / object.size(windsfeld)
 }
 \seealso{
 \code{\linkS4class{Coverscale}},
-\code{\link{coverscale}}
+\code{\link{coverscale}},
+\code{\link{layers}}
 }
 \keyword{ methods }

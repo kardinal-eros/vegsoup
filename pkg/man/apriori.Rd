@@ -8,7 +8,8 @@
 
 \title{ Grouping Variable of \code{Vegsoup*} Objects }
 \description{
-Returns the grouping variable. Equivalent to \emph{slot 'group'}.
+Returns the a-priori grouping of plots that was supplied when the object was
+created, that is \emph{slot 'group'}.
 }
 
 \usage{
@@ -22,25 +23,35 @@ Returns the grouping variable. Equivalent to \emph{slot 'group'}.
 }
 
 \details{
-  If a grouping vector is supplied function \code{VegsoupPartition} will
-  automatically use if it is called without any arguments.
+  Supply argument \code{group} of function \code{\link{Vegsoup}} to define a
+  grouping. The information is not used by any method of the package, but can be
+  passed to argument \code{clustering} of \code{\link{VegsoupPartition}}.
 }
 
 \value{
-  a vector of mode \code{numeric} assigning plots to groups coded as integers.
+  a named vector of integers, all equal to one if no groups have been defined.
 }
 
 \author{ Roland Kaiser }
 
 \seealso{
-\code{\link{partitioning}}
+\code{\link{partitioning}}, \code{\link{Vegsoup}}
 }
 
 \examples{
 require(vegsoup)
 data(barmstein)
 
-apriori(barmstein)
+x <- barmstein
+apriori(x) # no groups defined
+
+# define groups when the object is created
+y <- Vegsoup(species(x), stackSites(sites(x), schema = "rownames"), taxonomy(x),
+             coverscale = coverscale(x), group = c(1, 1, 2, 2, 3, 3))
+apriori(y)
+
+# use them as partitions
+VegsoupPartition(y, clustering = apriori(y))
 }
 \keyword{ methods }
 

@@ -4,7 +4,6 @@
 
 \Rdversion{1.1}
 \docType{class}
-\alias{taxonomy}
 
 \alias{Taxonomy-class}
 
@@ -25,26 +24,29 @@
 
 \alias{taxonomy<-,Vegsoup,SpeciesTaxonomy-method}
 
-\title{Class \verb{Taxonomy}}
+\title{ Taxonomy Class }
 \description{
-Data representation of taxonomic reference list.
+Data representation of a taxonomic reference list.
 }
 \section{Objects from the Class}{
   Objects can be created by calls of the form \code{new("Taxonomy", ...)},
   where \code{...} expands to \emph{slot 'data'}. Using the \code{taxonomy}
   method with appropriate objects is also fast and convenient
   (see \sQuote{Methods}).
-
-  \itemize{
-	\item \code{abbr} contains unique abbreviations of a scientific latin name
-	  that translate those of class \code{\linkS4class{Species}}.
-	\item \code{taxon} gives the full scientific latin name.
-  }
 }
 \section{Slots}{
   \describe{
 	\item{\code{data}:}{Object of class \code{"data.frame"} with at least
-	  two columns named \code{'abbr'} and \code{'taxon'}. }
+	  two columns named \code{'abbr'} and \code{'taxon'}:
+
+	  \itemize{
+		\item \code{abbr} contains unique abbreviations of a scientific latin name
+		  that translate those of class \code{\linkS4class{Species}}.
+		\item \code{taxon} gives the full scientific latin name.
+	  }
+
+	  More columns are possible, e.g. \code{family} or species traits.
+	}
   }
 }
 \section{Methods}{
@@ -57,16 +59,19 @@ Data representation of taxonomic reference list.
 		accessor function for objects of class \code{SpeciesTaxonomy}.
 	  
 	  \code{signature(obj = "data.frame")}:
-		promote \code{data.frame} to object of class \code{"Taxomomy"}.
+		promote \code{data.frame} to object of class \code{"Taxonomy"}.
 
 	  \code{signature(obj = "matrix")}:
-		promote \code{matrix} to object of class \code{"Taxomomy"}.
+		promote \code{matrix} to object of class \code{"Taxonomy"}.
 		Note, \code{obj} does not need to have \code{dimnames}.
 
 	  \code{signature(obj = "character")}:
 		supply a file to be read by \code{read.csv} and promote that object to
-		class \verb{Species}. Remember to pass appropriate arguments to
+		class \verb{Taxonomy}. Remember to pass appropriate arguments to
 		\code{\link{read.csv}} that meet the specifications of your file.
+
+	  \code{signature(obj = "Vegsoup")}:
+		accessor function for the taxonomy of \code{\linkS4class{Vegsoup}} objects.
 	}
 
 	\item{ nrow }{
@@ -83,9 +88,14 @@ Data representation of taxonomic reference list.
 
 	\item{ bind }{
 	  \code{signature(x = "Taxonomy")}:
-		\code{bind} method to combine two or more objects. If there are any
-		duplicates in the \code{'abbr'} key column only one instance is kept,
-		the first one!
+		\code{bind} method to combine two or more objects. Taxa contained in
+		several objects are retained once. An error is raised if the same
+		abbreviation is used for different taxa.
+	}
+
+	\item{ $ }{
+	  \code{signature(x = "Taxonomy")}:
+		retrieve column by name.
 	}
 
   }
@@ -95,7 +105,8 @@ Data representation of taxonomic reference list.
   \code{\linkS4class{SpeciesTaxonomy}}
   and function \code{\link{SpeciesTaxonomy}},
   \code{\linkS4class{Species}},
-  \code{\linkS4class{Sites}}
+  \code{\linkS4class{Sites}},
+  \code{\link{taxon}}, \code{\link{taxalist}},
   \code{\link[vegdata:tax]{tax}} in package \pkg{vegdata}
 }
 \examples{
@@ -103,7 +114,7 @@ require(vegsoup)
 
 data(barmstein)
 x <- barmstein
-# from demonstration extract from object
+# for demonstration extract from object
 x <- taxonomy(taxonomy(x)) # returns object of class 'data.frame'
 
 t <- new("Taxonomy", data = x)
@@ -121,7 +132,11 @@ data(windsfeld)
 x <- windsfeld
 t2 <- taxonomy(x)
 
-bind(t, t2)
+nrow(t); nrow(t2)
+nrow(bind(t, t2))
+
+# species of a genus
+t[grep("Carex", t$taxon), ]
 }
 \keyword{ classes }
 

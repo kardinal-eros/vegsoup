@@ -112,7 +112,7 @@ SpatialPolygonsVegsoup(obj)
 	Function \code{CRS} is re-exported from package \pkg{sp}.
   }
   \item{ \dots }{
-	Additional arguments, not used.
+	Not used.
   }
   \item{ returnList, fn }{
 	Not used.
@@ -183,7 +183,7 @@ An object depending on the input class.
 \author{ Roland Kaiser }
 
 \seealso{
-\code{\link{sites}}, \code{\link{updateVegsoup}}, \code{\link{extract}},\code{\link[terra]{vect}},
+\code{\link{sites}}, \code{\link{updateVegsoup}}, \code{\link{extract}}, \code{\link[terra]{vect}},
 \code{\link[terra]{project}}, \code{\link[terra]{extract}}
 }
 
@@ -198,6 +198,7 @@ proj4string(x)
 
 # transform to WGS 84 / Pseudo Mercator
 xt <- spTransform(x, "EPSG:3857")
+coordinates(xt)
 
 # plain matrix of coordinates
 coordinates(x)
@@ -211,6 +212,11 @@ bbox(x)
 # extent, the same as above but returned as class 'SpatExtent'
 # as defined in package 'terra'
 ext(x)
+
+# add attributes of polygons to the sites data
+p <- sf::st_buffer(sf::st_centroid(sf::st_union(as.sf(xt))), 1000)
+p <- sf::st_sf(region = "Barmsteine", geometry = p)
+over(xt, p)$region
 
 # assign new coordinates
 # first create the data as columns
