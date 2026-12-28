@@ -59,7 +59,17 @@
   \enc{Cáceres}{Caceres} et al. 2013). It is always applied first, any additional
   method follows. This standardization is
   especially suited for forest vegetation when vertical stand structure
-  is available (vegetation layers).
+  is available (vegetation layers). The value of a species in a layer is its
+  cover in this layer plus its cover in all layers above, as in function
+  \code{\link[vegclust]{CAP}} of package \pkg{vegclust}. The sum continues in
+  all layers of the object below the lowest one where the species was observed.
+  Hence, \code{as.numeric(x)} may have more columns than \code{ncol(x)}. Methods
+  that return a result for each species in a layer are restricted to
+  \code{colnames(x)}, and occurrences (\code{as.logical(x)}) are not affected.
+  Sums can exceed 100 percent. The vertical order of layers is defined by their
+  names (see \code{\link{layers}}), it does not depend on the order set by
+  \code{layers(x) <- value}. If any layer has another name than the usual ones,
+  \code{layers(x)} must be ordered from top to bottom.
 }
 
 \value{
@@ -142,9 +152,8 @@ x <- windsfeld
 # subset forest plots
 x <- x[x$tcov1 != 0 | x$tcov2 != 0, ]
 
-#	order layers
+# layers are ordered from top to bottom
 layers(x)
-layers(x) <- layers(x)[c(2,1,3,5,4)]
 
 # select woody species
 j <- c("lari.deci", "pinu.mugo", "sorb.aucu",
@@ -164,6 +173,9 @@ m2 <- as.numeric(x)
 
 m1[,grep("lari.deci", colnames(m1)), drop = FALSE]
 m2[,grep("lari.deci", colnames(m2)), drop = FALSE]
+
+# there are additional columns
+dim(m1); dim(m2)
 }
 
 \keyword{ methods }

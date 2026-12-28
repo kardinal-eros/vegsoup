@@ -12,7 +12,7 @@ setMethod("Fivenum",
 			message("disregard decostand method for calculations")
 			decostand(obj) <- NULL
 		}
-		tmp <- as.numeric(obj)
+		tmp <- .asNumericObserved(obj)
 		#	if (!na.rm)
 		#tmp[tmp == 0] <- NA
 		tmp <- aggregate(tmp,

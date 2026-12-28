@@ -88,6 +88,8 @@
 		as.numeric(x)
 	}
 	a <- f(x)
+	#	profiles must cover all layers of the partitioning
+	y@layers <- .orderLayers(union(layers(x), layers(y)))
 	b <- f(y)
 	n <- union(colnames(a), colnames(b))
 	m <- matrix(0, nrow(a) + nrow(b), length(n),

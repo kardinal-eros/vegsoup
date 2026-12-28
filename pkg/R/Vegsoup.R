@@ -181,7 +181,7 @@ Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4st
 		sites = .joinSites(y, pt),
 		taxonomy = z,
 		coverscale = xs,
-		layers = as.character(unique(x$layer)),
+		layers = .orderLayers(unique(x$layer)),
 		decostand = new("decostand", method = NULL),
 		dist = "bray",
 		group = group)

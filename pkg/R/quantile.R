@@ -15,7 +15,7 @@ setGeneric("quantile",
 		#	to keep the function below unchanged
 		x <- VegsoupPartition(x, clustering = rep(1, nrow(x)))
 	}
-	xx <- as.numeric(x)
+	xx <- .asNumericObserved(x)
 	xx[ xx == 0 ] <- NA
 	tmp <- aggregate(xx,
 		by = list(partitioning(x)),

@@ -94,16 +94,7 @@ setMethod("as.logical",
 		MODE <- c("Q", "R")
 		mode <- match.arg(toupper(mode), MODE)
 
-		# standardization as defined by decostand(x)
-		stand <- slot(slot(x, "decostand"), "method")
-
-		# for efficiency we get CAP before casting the matrix
-		if (any(stand == "cap")) {
-			stand <- stand[stand != "cap"]
-			if (length(stand) == 0) stand <- NULL
-			x <- cap(x, asVegsoup = TRUE)
-		}
-
+		# occurrences don't depend on decostand(x), also not for "cap"
 		m <- .cast(x, "logical")
 		if (mode == "R") m <- t(m)
 		storage.mode(m) <- "integer"

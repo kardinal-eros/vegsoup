@@ -151,7 +151,7 @@
 		}
 		if (verbose) cat("individual based index")
 		r.ind <- TRUE #	Fisher test needs binary matrix
-		X <- as.numeric(obj)
+		X <- .asNumericObserved(obj)
 	}
 	else {
 		if (verbose) cat("presence/absence based index\n")

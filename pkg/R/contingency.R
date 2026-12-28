@@ -33,7 +33,7 @@ setMethod("contingency",
 		if (any(names(cl) == "mode")) {
 			if (cl$mode == "R") {
 				r <- t(aggregate(as.logical(obj, ...),
-					by = list(splitAbbr(obj)$layer),
+					by = list(factor(splitAbbr(obj)$layer, levels = layers(obj))),
 					FUN = sum)[, -1])
 				colnames(r) <- layers(obj)
 			}

@@ -114,38 +114,52 @@ setReplaceMethod("decostand",
 
 #	cumulative abundance profile
 #	De Caceres et al. 2013 Methods in Ecology and Evolution 4: 1167-1177
+#	the value in a layer is the cover in this layer plus the cover in all layers above,
+#	also in layers below the lowest one where the species was observed,
+#	the result has therefore more species in layers than x
 cap <- function (x, asVegsoup = FALSE) {
-	a <- as.array(x, mode = "numeric") # default is ?
-	X <- species(species(x))
-		
-	#	reverse array, bring upper layer in front
-	#	hl > sl > tl 
-	a <- a[, , dim(a)[3]:1, drop = FALSE]
-	#	we need the names
-	n <- dimnames(a)
-	
-	#	apply cumsum over array
-	#	we get values for lower layers if an upper one has a value
-	#	we fix that by comparison with species object X
-	r <- sapply(apply(a, 2:1, cumsum), unlist)
+	X <- species(species(x))[, 1:4] #! get slot data
+	v <- indices(x, "numeric")$x
+	if (anyNA(v)) stop("cover scale codes do not match data", call. = FALSE)
 
-	#	cast to long format
-	#	dim(a)[1] = plot, dim(a)[2] = abbr, dim(a)[3] = layer
-	i <- rep(n$plot, each = dim(a)[2] * dim(a)[3])         # plots
-	j <- rep(n$abbr, each = dim(a)[3], times = dim(a)[1])  # species
-	z <- rep(n$layer, dim(a)[2] * dim(a)[1])               # layers
-	r <- data.frame(plot = i, abbr = j, layer = z, cov = as.character(r))
+	#	species in plots
+	pl <- unique(X$plot)
+	ab <- unique(X$abbr)
+	g <- (match(X$plot, pl) - 1) * length(ab) + match(X$abbr, ab)
+	ug <- sort(unique(g))
+	g <- match(g, ug)
 
-	#	we must compare plot, abbr and layer select the observations to retain
-	xi <- sprintf("%s%s%s", X[, 1], X[, 2], X[, 3])
-	ri <- sprintf("%s%s%s", r[, 1], r[, 2], r[, 3])
-	
-	r <- species(r[match(xi, ri), ])
+	#	running sums from the uppermost layer downwards
+	s <- numeric(length(ug))
+	seen <- logical(length(ug))
+	r <- list()
+	for (l in .orderLayers(layers(x))) {
+		i <- which(X$layer == l)
+		s[g[i]] <- s[g[i]] + v[i]
+		seen[g[i]] <- TRUE
+		r[[l]] <- data.frame(g = which(seen), layer = rep(l, sum(seen)), cov = s[seen])
+	}
+	r <- do.call("rbind", r)
+	#	plots must be in order
+	r <- r[order((ug[r$g] - 1) %/% length(ab)), ]
+	i <- ug[r$g] - 1
+	r <- data.frame(plot = pl[i %/% length(ab) + 1], abbr = ab[i %% length(ab) + 1],
+		layer = r$layer, cov = as.character(r$cov), stringsAsFactors = FALSE)
+
+	#	no need to validate again
+	res <- x@species
+	res@data <- r
 	if (asVegsoup) {
-		x@species <- r
+		x@species <- res
 		x@coverscale <- Coverscale("as.is") # must change
 		return(x)
 	} else {
-		return(r)
+		return(res)
 	}
+}
+
+#	standardized species matrix with the columns of x,
+#	method "cap" adds species in layers where they were not observed
+.asNumericObserved <- function (x) {
+	as.numeric(x)[, colnames(x), drop = FALSE]
 }

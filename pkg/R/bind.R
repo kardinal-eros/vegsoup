@@ -76,7 +76,7 @@
 		coverscale = scale,
 		dist = dist,
 		decostand = new("decostand", method = stand),
-		layers = as.character(unique(x$layer)),
+		layers = .orderLayers(unique(x$layer)),
 		group = rep(integer(1), nrow(y))
 		)
 	return(res)

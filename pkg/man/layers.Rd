@@ -73,6 +73,14 @@
   dimension (layer replicates) appears in the column names of the resulting
   matrix is controlled by the order of \code{layers(obj)}. Permuting this
   order also reorders the blocks of layers.
+
+  The order of layers is from top to bottom when an object is created, combined
+  or its layers are collapsed: tree layer (\code{"tl"}, or \code{"tl1"} above
+  \code{"tl2"} and so on), combined woody layers (\code{"wl"}), shrub layer
+  (\code{"sl"}), herb layer (\code{"hl"}) and moss layer (\code{"ml"}). Any of
+  these may have a number. If an object has a layer with another name the order
+  is not known. Layers are then ordered as they appear in the data and the first
+  one is supposed to be the uppermost.
  
   When aggregating several data sources it might be necessary to
   homogenize the various layers present in the object. For this task some basic
@@ -119,7 +127,7 @@ x <- windsfeld
 layers(x)
 
 # change order of layers
-layers(x) <- c("ml", "hl", "sl", "tl2", "tl1")
+layers(x) <- rev(layers(x))
 layers(x)
 
 # assign wl to sl, tl1 and tl2

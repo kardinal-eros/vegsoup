@@ -59,7 +59,8 @@ before 0.3-0.
 	\item{\code{layers}:}{
 	  \code{character},
 	  containing the (vegetation) layers the object is structured by.
-	  Order matters.
+	  Ordered from top to bottom unless changed by \code{\link{layers<-}}, see
+	  \code{\link{layers}}.
 	}
 	\item{\code{group}:}{
 	  \code{integer},

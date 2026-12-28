@@ -1,3 +1,17 @@
+#	order of vegetation layers from top to bottom, the only place where it is defined
+#	tree layer, woody layers combined, shrub layer, herb layer, moss layer
+#	numbers may follow, tl1 is above tl2
+.LAYERS <- c("tl", "wl", "sl", "hl", "ml")
+
+#	the order of layers with other names is not known and is retained,
+#	the first one is supposed to be the uppermost
+.orderLayers <- function (x) {
+	x <- as.character(x)
+	i <- match(sub("[0-9]+$", "", x), .LAYERS)
+	if (anyNA(i)) return(x)
+	x[order(i, as.integer(sub("^[a-z]+", "0", x)))]
+}
+
 #	see Fischer 2015, Applied Vegetation Science 18
 #l <- c(75,15,55)
 #names(ll) <- c("tl1", "tl2", "sl")
@@ -174,6 +188,9 @@
 	
 	#	use replace method (keeps order of obj)
 	species(obj) <- species(X)
+	#	layers with other than the usual names are ordered like those they are made of
+	l <- unique(L[!is.na(L[, 2]), 2])
+	obj@layers <- .orderLayers(l[l %in% obj@layers])
 		
 	return(invisible(obj))
 }
