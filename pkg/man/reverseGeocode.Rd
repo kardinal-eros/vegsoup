@@ -33,8 +33,8 @@ municipality and settlement. The following arguments are available:
 
   \describe{
 	\item{\code{route}}{
-	  logical. Add the name of the nearest road or path. Defaults to
-	  \code{FALSE}.
+	  logical. Add the name of the nearest road or path, which needs a second
+	  request for each plot. Defaults to \code{FALSE}.
 	}
 	\item{\code{language}}{
 	  character. Preferred language of names, e.g. \code{"de"}, or several
@@ -51,7 +51,8 @@ Neither a registration nor a key is needed. The usage policy of the public
 server allows one request per second, therefore the method takes about a second
 for each plot. It is not intended for large data sets. Plots with the same
 coordinates are requested once and results are kept until the end of the \R
-session. Coordinates of plots are sent to the server.
+session. If the server is busy call the method again, only missing results are
+requested. Coordinates of plots are sent to the server.
 
 The string of coordinates gives elevation, latitude, longitude and precision.
 Elevation is obtained from the services used by \code{\link{elevation}} and

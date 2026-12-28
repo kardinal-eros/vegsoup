@@ -241,13 +241,14 @@ if (requireNamespace("jsonlite", quietly = TRUE)) {
 	#	plots share coordinates
 	pt2 <- pt[c(1, 1, 3, 4)]
 	r <- geocode(pt2)
-	stopifnot(length(files) == 3, files[1] == paste0("https://example.org/reverse?format=jsonv2",
+	#	a failed request is repeated once
+	stopifnot(length(files) == 4, files[1] == paste0("https://example.org/reverse?format=jsonv2",
 		"&layer=address&zoom=14&accept-language=de%2Cen&lat=47.712500&lon=13.004400"))
 	stopifnot(identical(vapply(r, vegsoup:::.locality, ""), c("D, C, B, A", "D, C, B, A", NA, NA)))
 	stopifnot(vegsoup:::.locality(r[[1]], route = TRUE) == "D, C, B, A, E")
-	#	results are kept, only failed requests are repeated
+	#	results are kept, only failed requests are sent again
 	r <- geocode(sf::st_transform(pt2, 31287))
-	stopifnot(length(files) == 4)
+	stopifnot(length(files) == 6)
 	#	names are not repeated
 	stopifnot(vegsoup:::.locality(list(city = "Wien", state = "Wien", country = "A")) == "A, Wien")
 }

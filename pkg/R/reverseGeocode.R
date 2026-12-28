@@ -26,8 +26,13 @@
 	ask <- setdiff(unique(query), ls(.nominatimCache))
 	failed <- 0
 	for (i in seq_along(ask)) {
-		if (i > 1) Sys.sleep(wait)
+		Sys.sleep(wait)
 		x <- read(ask[i])
+		if (is.null(x)) {
+			#	the server might be busy, try once again after a longer break
+			Sys.sleep(5 * wait)
+			x <- read(ask[i])
+		}
 		if (is.null(x)) {
 			failed <- failed + 1
 			#	don't insist if the server is not available
@@ -78,8 +83,17 @@
 		p <- suppressWarnings(as.numeric(as.character(data[[p[1]]])))
 	}
 
-	a <- .nominatim(pt, zoom = if (route) 17 else 14, language, server, ...)
-	locality <- vapply(a, .locality, "", route = route)
+	#	administrative units contain the point, whereas the nearest road has the
+	#	address of its own location, e.g. on the other side of a border
+	a <- .nominatim(pt, zoom = 14, language, server, ...)
+	if (route) {
+		b <- .nominatim(pt, zoom = 17, language, server, ...)
+		a <- Map(function (a, b) {
+			if (!is.null(a)) a$road <- b$road
+			a
+		}, a, b)
+	}
+	locality <- vapply(a, .locality, "", route = route, USE.NAMES = FALSE)
 	if (any(!is.na(locality))) {
 		message("locality of ", sum(!is.na(locality)),
 			" plot(s) from Nominatim, data (c) OpenStreetMap contributors, ODbL 1.0")
