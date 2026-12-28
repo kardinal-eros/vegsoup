@@ -5,8 +5,9 @@
 #	optpart was archived on CRAN in January 2025. The functions give the same
 #	results as those of package optpart, except for two corrected errors:
 #	.optindval carries out the best move of each iteration (see
-#	src/optindval.f90), .disdiam returns cluster sizes. They are not exported and have names
-#	with a leading dot, because vegsoup defines S4 generics of the same names.
+#	src/optindval.f90), .disdiam returns cluster sizes. The Fortran code of .optsil
+#	was rewritten to be faster (see src/optsil.f90). They are not exported and have
+#	names with a leading dot, because vegsoup defines S4 generics of the same names.
 #	Methods for class 'stride' and 'partition' were left out. The Fortran code
 #	is in directory src.
 
@@ -100,12 +101,8 @@
 			maxitr = as.integer(maxitr),
 			sils = double(maxitr),
 			numitr = 0L,
-			simptc = double(numplt * numclu),
-			pltsil = double(numplt),
-			tmpclu = integer(numplt),
-			nabor = integer(numplt),
-			sumnum = double(numclu),
-			sumden = integer(numclu))
+			sumsim = double(numclu * numplt),
+			clssiz = integer(numclu))
 
 	out <- list(
 		clustering = as.numeric(factor(r$clustering)),

@@ -1,10 +1,20 @@
-! Taken from package optpart, version 3.0-3, by David W. Roberts, GPL (>= 2)
+! Optimise the silhouette widths of a partition.
+! Algorithm of package optpart, version 3.0-3, by David W. Roberts, GPL (>= 2).
+! Each iteration carries out the best of all reassignments of a single plot.
+!
+! Rewritten for vegsoup. The original calculated all mean similarities of plots
+! to clusters again for each reassignment. These are now derived from sums that
+! differ only by the similarity to the plot that is moved. The results are the
+! same. If several reassignments are equally good the first is carried out,
+! where in the original rounding errors decided.
 !
       subroutine optsil(simptp,clusid,numplt,numclu,maxitr,sils,    &
-                 numitr,simptc,pltsil,tmpclu,nabor,sumnum,sumden)
- 
-! passed in/out
- 
+                 numitr,sumsim,clssiz)
+
+      implicit none
+
+!* passed in/out
+
       integer numplt
       integer numclu
       integer maxitr
@@ -12,146 +22,158 @@
       integer clusid(numplt)
       double precision simptp(numplt,numplt)
       double precision sils(maxitr)
-      double precision sumnum(numclu)
-      integer sumden(numclu)
-      double precision simptc(numplt,numclu)
-      double precision pltsil(numplt)
-      integer nabor(numplt)
-      integer tmpclu(numplt)
- 
-! local
- 
+
+!* scratch arrays, sums of similarities of plots to the members of clusters,
+!* and number of plots in clusters
+
+      double precision sumsim(numclu,numplt)
+      integer clssiz(numclu)
+
+!* local, improvements smaller than eps are rounding errors
+
+      double precision, parameter :: eps = 1.0d-10
       double precision base
-      double precision maxdel
-      double precision newbas
+      double precision best
       double precision totsil
+      integer i,j,k
       integer moveto
       integer plttrn
-      integer flag
- 
-      call ptc(simptp,numplt,numclu,clusid,simptc,sumnum,sumden)
-      call silho(simptc,clusid,numplt,numclu,pltsil,totsil,nabor)
-      base = totsil
- 
+
+      call sumclu(simptp,clusid,numplt,numclu,sumsim,clssiz)
+      call silmov(simptp,clusid,numplt,numclu,sumsim,clssiz,0,0,base)
+
       do k=1,maxitr
-        maxdel = 0.0
-        flag = 0
+        best = base
+        plttrn = 0
+        moveto = 0
         do i=1,numplt
-          do j=1,numplt
-            tmpclu(j) = clusid(j)
-          end do   
- 
+          call rchkusr()
           do j=1,numclu
             if (j .eq. clusid(i)) cycle
-            tmpclu(i) = j
-            call ptc(simptp,numplt,numclu,tmpclu,simptc,sumnum,sumden)
-            call silho(simptc,tmpclu,numplt,numclu,pltsil,totsil,nabor)
-            if ((totsil - base) .gt. maxdel) then
-              maxdel = totsil - base
-              newbas = totsil
-              from = clusid(i)
-              moveto = tmpclu(i)
+            call silmov(simptp,clusid,numplt,numclu,sumsim,clssiz,    &
+                        i,j,totsil)
+            if (totsil .gt. best + eps) then
+              best = totsil
               plttrn = i
-              flag = 1
+              moveto = j
             endif
-          end do   
-        end do   
-        if (flag .eq. 1) then
-          clusid(plttrn) = moveto
-          base = newbas
-          sils(k) = base
-        else
+          end do
+        end do
+
+        if (plttrn .eq. 0) then
           numitr = k - 1
           return
         endif
-      end do   
- 
+
+        clusid(plttrn) = moveto
+        base = best
+        sils(k) = base
+        call sumclu(simptp,clusid,numplt,numclu,sumsim,clssiz)
+      end do
+
       numitr = maxitr
- 
+
       return
- 
+
       end
 
+!********************* sumclu ****************************
+! sums of similarities of each plot to all other plots of each cluster
 
-      subroutine silho(simptc,clusid,numplt,numclu,pltsil,totsil,nabor)
- 
-! passed in
- 
-      integer numplt
-      integer numclu
-      double precision simptc(numplt,numclu)
-      integer clusid(numplt)
-      integer nabor(numplt)
- 
-! passed back
- 
-      double precision pltsil(numplt)
-      double precision totsil 
- 
-! local
- 
-      double precision maxsim
-      double precision a,b
- 
-      do i=1,numplt
-        maxsim = 0.0
-        nabor(i) = clusid(i)
-        do j=1,numclu
-          if (j .eq. clusid(i)) cycle 
-          if (simptc(i,j) .gt. maxsim) then
-            maxsim = simptc(i,j)
-            nabor(i) = j
-          endif
-        end do  
-      end do   
- 
-      totsil = 0.0
+      subroutine sumclu(simptp,clusid,numplt,numclu,sumsim,clssiz)
 
-      do i=1,numplt
-        a = 1 - simptc(i,clusid(i))
-        b = 1 - simptc(i,nabor(i))
-        pltsil(i) = (b - a) / max(a,b)
-        totsil = totsil + pltsil(i)
-      end do   
- 
-      return
- 
-      end
+      implicit none
 
-      subroutine ptc(simptp,numplt,numclu,clusid,simptc,sumnum,sumden)
- 
-! passed in
- 
-      integer numplt
-      integer numclu
+      integer numplt,numclu
       double precision simptp(numplt,numplt)
       integer clusid(numplt)
-      double precision sumnum(numclu)
-      integer sumden(numclu)
- 
-! passed back
- 
-      double precision simptc(numplt,numclu)
- 
+      double precision sumsim(numclu,numplt)
+      integer clssiz(numclu)
+      integer i,k
+
+      clssiz = 0
+      sumsim = 0.0d0
       do i=1,numplt
-        do j=1,numclu
-          sumnum(j) = 0.0
-          sumden(j) = 0.0
-        end do  
- 
-        do j=1,numclu
-          do k=1,numplt
-            if (i .eq. k) cycle 
-            sumnum(clusid(k)) = sumnum(clusid(k)) + simptp(i,k) 
-            sumden(clusid(k)) = sumden(clusid(k)) + 1
-          end do   
-        end do   
- 
-        do j=1,numclu
-          simptc(i,j) = sumnum(j)/max(sumden(j),1)
-        end do   
-      end do   
- 
+        clssiz(clusid(i)) = clssiz(clusid(i)) + 1
+        do k=1,numplt
+          if (i .eq. k) cycle
+          sumsim(clusid(k),i) = sumsim(clusid(k),i) + simptp(k,i)
+        end do
+      end do
+
       return
- 
+
+      end
+
+!********************* silmov ****************************
+! sum of silhouette widths if plot mve is moved to cluster moveto,
+! mve = 0 for the partition as it is
+
+      subroutine silmov(simptp,clusid,numplt,numclu,sumsim,clssiz,    &
+                        mve,moveto,totsil)
+
+      implicit none
+
+      integer numplt,numclu
+      double precision simptp(numplt,numplt)
+      integer clusid(numplt)
+      double precision sumsim(numclu,numplt)
+      integer clssiz(numclu)
+      integer mve,moveto
+      double precision totsil
+
+      double precision a,b
+      double precision maxsim
+      double precision ownsim
+      double precision sim
+      integer mvefrm
+      integer num
+      integer own
+      integer i,j
+
+      mvefrm = 0
+      if (mve .gt. 0) mvefrm = clusid(mve)
+      totsil = 0.0d0
+
+      do i=1,numplt
+        own = clusid(i)
+        if (i .eq. mve) own = moveto
+        ownsim = 0.0d0
+        maxsim = 0.0d0
+
+        do j=1,numclu
+          sim = sumsim(j,i)
+          num = clssiz(j)
+          if (j .eq. clusid(i)) num = num - 1
+          if (i .ne. mve .and. mve .gt. 0) then
+            if (j .eq. mvefrm) then
+              sim = sim - simptp(mve,i)
+              num = num - 1
+            else if (j .eq. moveto) then
+              sim = sim + simptp(mve,i)
+              num = num + 1
+            endif
+          endif
+!         clusters without other plots have no similarity
+          if (num .eq. 0) then
+            sim = 0.0d0
+          else
+            sim = sim / dble(num)
+          endif
+          if (j .eq. own) then
+            ownsim = sim
+          else if (sim .gt. maxsim) then
+            maxsim = sim
+          endif
+        end do
+
+!       no similarity to any other cluster, silhouette width is zero
+        if (maxsim .le. 0.0d0) cycle
+        a = 1.0d0 - ownsim
+        b = 1.0d0 - maxsim
+        if (max(a,b) .gt. 0.0d0) totsil = totsil + (b - a) / max(a,b)
+      end do
+
+      return
+
       end
