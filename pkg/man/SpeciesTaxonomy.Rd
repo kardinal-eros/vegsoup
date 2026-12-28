@@ -1,14 +1,13 @@
 \encoding{UTF-8}
 
-\name{taxonomy}
-\docType{methods}
+\name{SpeciesTaxonomy}
 
 \alias{SpeciesTaxonomy}
 
 \title{ Compare Species Abbreviations to Taxonomic Reference List }
 
 \description{
-Function \code{SpeciesTaxonomy} accepts local \code{R} objects (arguments \code{x} and \code{y}) or csv-files  (\code{file.x} and \code{file.y}) as inputs. All meaningful combinations (e. g. \code{x} and \code{file.y}) are supported and each argument is coerced to it's corresponding class. Argument \code{x} is initialized as class \code{\linkS4class{Species}} and \code{y} as class \code{\linkS4class{Taxonomy}}, including basic data integrity checking for the respective class. The function further checks if the abbreviation in \code{x} (class \verb{Species} with column \code{'abbr'}) matches those in \code{y} (class \verb{Taxonomy}, itself with column \code{'abbr'}). Any mismatches are printed on screen, and possibly no object is returned if serious deviations where identified.
+Function \code{SpeciesTaxonomy} accepts local \code{R} objects (arguments \code{x} and \code{y}) or csv-files  (\code{file.x} and \code{file.y}) as inputs. All meaningful combinations (e. g. \code{x} and \code{file.y}) are supported and each argument is coerced to its corresponding class. Argument \code{x} is initialized as class \code{\linkS4class{Species}} and \code{y} as class \code{\linkS4class{Taxonomy}}, including basic data integrity checking for the respective class. The function further checks if the abbreviation in \code{x} (class \verb{Species} with column \code{'abbr'}) matches those in \code{y} (class \verb{Taxonomy}, itself with column \code{'abbr'}). Any mismatches are printed on screen, and possibly no object is returned if serious deviations were identified.
 }
 
 \usage{
@@ -42,7 +41,7 @@ SpeciesTaxonomy(x, y, file.x, file.y, sep = ";", dec = ",", pmatch = FALSE,
 	\code{file.x} against the reference. See \sQuote{Details}.
   }
   \item{ skip }{
-	retain only mandatory columns, defaults to \code{TRUE}.
+	currently not used, all columns are retained.
   }
   \item{ verbose }{
 	prints diagnostic messages.
@@ -58,17 +57,14 @@ SpeciesTaxonomy(x, y, file.x, file.y, sep = ";", dec = ",", pmatch = FALSE,
   scientific name to only one abbreviation.
 
   Classes \code{\linkS4class{Species}} and \code{\linkS4class{Taxonomy}}
-  allow more columns than the default and mandatory ones. If argument
-  \code{skip = TRUE} all non necessary columns will be skipped and the
-  minimal set of columns is retained. Set \code{skip} to \code{TRUE} if you
-  wish to keep the information of additional columns.
+  allow more columns than the mandatory ones, these are retained.
 
   If an abbreviation used in the object representing species observations
   (class \code{'Species'}) is not found in the reference (class
-  \code{'Taxonomy'}), and vice-versa, the function stops and a
-  \code{'data.frame'} including all ambiguities is returned. If argument
+  \code{'Taxonomy'}), no object is created. Instead mismatches are printed and a
+  \code{'matrix'} with the results of partial matching is returned. If argument
   \code{pmatch = TRUE} partial matches are treated as correct
-  (see \link{pmatch}). Proceed with fingers crossed! Never the less,
+  (see \code{\link{pmatch}}). Proceed with fingers crossed! Nevertheless,
   if you are happy with what \code{pmatch} found and you want to use these
   matches to override your raw data, you might think about saving the object
   returned from \code{SpeciesTaxonomy(...)} to disk and run the function again
@@ -78,12 +74,13 @@ SpeciesTaxonomy(x, y, file.x, file.y, sep = ";", dec = ",", pmatch = FALSE,
 }
 \value{
   An object of class \code{\linkS4class{SpeciesTaxonomy}} with slots of class
-  \code{\linkS4class{Species}} and \code{\linkS4class{Taxonomy}}.
+  \code{\linkS4class{Species}} and \code{\linkS4class{Taxonomy}}. A \code{matrix}
+  if abbreviations do not match, see \sQuote{Details}.
 }
 \note{
   Integrity of the taxonomic reference list is crucial to build an object of
   class \code{"SpeciesTaxonomy"} and function \verb{Vegsoup} also relies on
-  it.  If it's necessary to replace several abbreviations it is handy to save
+  it. If it is necessary to replace several abbreviations it is handy to save
   \code{write.table(taxonomy(obj), "foo.txt", quote = FALSE, row.names = FALSE)}
   to create an object suitable for automatic replacement.
 }
@@ -91,7 +88,7 @@ SpeciesTaxonomy(x, y, file.x, file.y, sep = ";", dec = ",", pmatch = FALSE,
 \author{ Roland Kaiser }
 
 \seealso{
-\code{\link{stackSpecies}}
+\code{\linkS4class{SpeciesTaxonomy}}, \code{\link{stackSpecies}}, \code{\link{Vegsoup}}
 }
 
 \examples{
@@ -103,7 +100,7 @@ data(dune)
 
 # prepare and create species data
 # there are two moss species in the dune data set, see vector of taxon names below
-# we assign bryophytes to a moos layer ('ml') vascular palnts to herb layer ('hl')
+# we assign bryophytes to a moss layer ('ml') and vascular plants to the herb layer ('hl')
 x <- data.frame(abbr = names(dune),
 				layer = c(rep("hl", 8), "ml", rep("hl", 6), "ml", rep("hl", 14)),
 				taxon = "", t(dune))
@@ -120,14 +117,14 @@ names(x)[4:ncol(x)] <- gsub("X", "dn", names(x)[4:ncol(x)])
 
 taxon <- c("Bellis perennis", "Leontodon autumnalis", "Poa pratensis",
   "Trifolium repens", "Achillea millefolium", "Poa trivialis",
-  "Elymus repens", "Lolium perenne", "Alopecuros geniculatuis",
-  "Bormus hordeaceus", "Juncus bufonius", "Ranunculus flammula",
-  "Cheopodium album", "Sagina procumbens", "Agrostis stolonifera",
-  "Brachytethium rutabulum", "Cirsium arvense", "Juncus articulatus",
+  "Elymus repens", "Lolium perenne", "Alopecurus geniculatus",
+  "Bromus hordeaceus", "Juncus bufonius", "Ranunculus flammula",
+  "Chenopodium album", "Sagina procumbens", "Agrostis stolonifera",
+  "Brachythecium rutabulum", "Cirsium arvense", "Juncus articulatus",
   "Eleocharis palustris", "Calliergonella cuspidata", "Rumex acetosa",
   "Trifolium pratense", "Anthoxanthum odoratum", "Plantago lanceolata",
   "Aira praecox", "Hypochaeris radicata", "Potentilla palustris",
-  "Vicia latifolia", "Salix repens", "Empetrum nigrum")
+  "Vicia lathyroides", "Salix repens", "Empetrum nigrum")
 
 # create a data.frame and promote to class 'Taxonomy'
 t <- data.frame(abbr = unique(s$abbr), taxon)
@@ -147,7 +144,6 @@ x$plot <- paste("dn", x$plot, sep = "")
 ( s <- stackSites(x, verbose = TRUE) )
 
 ( x <- Vegsoup(st, s, coverscale = "ordinal") )
-
 }
 
 \keyword{ import }

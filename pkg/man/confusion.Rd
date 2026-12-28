@@ -4,7 +4,6 @@
 \docType{methods}
 
 \alias{confusion}
-\alias{confusion,VegsoupPartition-method}
 \alias{confusion,VegsoupPartition,VegsoupPartition-method}
 
 \title{ Confusion Matrix for VegsoupPartition Objects}
@@ -29,14 +28,19 @@
   \code{\link{VegsoupPartition}} and computes a
   cross-tabulation (contingency table) of reference (observed, \code{obj1})
   vs. comparison (predicted, \code{obj2}) class memberships, and calculates
-  the Kappa and Goodman-Kruskal lambda statistics.
+  the Kappa and Goodman-Kruskal lambda statistics. Both objects need the same
+  plots and the same number of partitions.
+
+  Overall accuracy and Kappa are obtained from the diagonal of the table, thus
+  require that partitions with the same number correspond to each other. This is
+  usually not the case for different clustering methods. The symmetric lambda
+  statistic does not depend on the numbering.
 }
 \value{
   A list with the following components:
   \describe{
     \item{ confusion }{
       the cross tabulation of \code{obj1} (rows) and \code{obj2} (columns).
-      % (\code{table(partitioning(obj1), partitioning(obj1))}).
     }
     \item{ correct }{
       the percentage of correctly predicted samples.
@@ -50,14 +54,17 @@
   }
 }
 \references{
-Goodman, L. A. and Kruskal, W. H. 1954 Measures of association for
+Cohen, J. (1960). A coefficient of agreement for nominal scales.
+\emph{Educational and Psychological Measurement} \bold{20}, 37--46.
+
+Goodman, L. A. and Kruskal, W. H. (1954). Measures of association for
 cross-classifications. \emph{Journal of the American Statistical Association}
 \bold{49}, 732--764.
 }
 \author{ Roland Kaiser }
 \seealso{
 \code{\link{VegsoupPartition}},
-\code{\link{accuracy}} in package '\pkg{vegsoup}.
+\code{\link{accuracy}} for further statistics
 }
 \examples{
 require(vegsoup)
@@ -68,6 +75,12 @@ prt1 <- VegsoupPartition(windsfeld, k = 10, method = "flexible")
 prt2 <- VegsoupPartition(windsfeld, k = 10, method = "pam")
 
 confusion(prt1, prt2)
+
+# the same groups with different numbers
+prt3 <- VegsoupPartition(windsfeld, clustering = 11 - partitioning(prt1))
+r <- confusion(prt1, prt3)
+r$correct # not meaningful
+r$lambda  # perfect agreement
 }
 \keyword{ methods }
 \keyword{ multivariate }

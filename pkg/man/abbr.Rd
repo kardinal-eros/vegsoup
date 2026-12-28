@@ -8,26 +8,16 @@
 \alias{abbr,Species-method}
 \alias{abbr,Taxonomy-method}
 
-\alias{abbr.layer}
-\alias{abbr.layer,Vegsoup-method}
-
-\alias{abbr<-}
-\alias{abbr<-,Vegsoup-method}
-\alias{abbr<-,Vegsoup,Character-method}
-
-\title{ Get Abbreviations used to Encode Species and Layer Replicates }
+\title{ Get Abbreviations used to Encode Species }
 
 \description{
-  Get the abbreviations (\emph{abbr}) used to encode scientific species names. There are methods
-  for \verb{Species} and \verb{Taxonomy} classes, as well as for \verb{Vegsoup} objects.
+  Get the abbreviations (\emph{abbr}) used to encode scientific species names.
+  There are methods for \verb{Species} and \verb{Taxonomy} classes, as well as for
+  \verb{Vegsoup} objects.
 }
 
 \usage{
 \S4method{abbr}{Vegsoup}(obj)
-
-\S4method{abbr}{Vegsoup}(obj) <- value
-
-\S4method{abbr.layer}{Vegsoup}(obj)
 
 \S4method{abbr}{Species}(obj)
 
@@ -38,16 +28,18 @@
   \item{ obj }{
 	a \code{Vegsoup*}, \code{Species} or \code{Taxonomy} object.
   }
-  \item{ value }{
-	character. Useful to change abbreviations.
-  }
 }
 \details{
-  For \code{'vegsoup'} objects \code{abbr} returns \code{sort(unique(species(obj)$abbr))} and
-  for \code{Species} or \code{Taxonomy} objects the method returns column abbr from \emph{slot 'data'}.
+  For \code{Vegsoup*} objects \code{abbr} returns the sorted unique
+  abbreviations and for \code{Species} or \code{Taxonomy} objects column
+  \code{abbr} of \emph{slot 'data'}. In a \code{Species} object an abbreviation is
+  repeated for each observation.
+
+  The column names of the species matrix additionally contain the layer, see
+  \code{\link{splitAbbr}} to separate both.
 }
 \value{
-\code{character}.
+a \code{character} vector.
 }
 \author{
 Roland Kaiser
@@ -57,11 +49,21 @@ require(vegsoup)
 data(barmstein)
 
 abbr(barmstein)
+
+# one element for each observation
+length(abbr(species(barmstein)))
+
+# abbreviations and scientific names
+head(cbind(abbr(taxonomy(barmstein)), taxon(barmstein)))
+
+# species occurring in several layers have several column names
+colnames(barmstein)[grep("amel.oval", colnames(barmstein))]
 }
 \seealso{
-\code{\link{splitAbbr}}
+\code{\link{splitAbbr}},
+\code{\link{taxon}},
+\code{\link{colnames}},
 \code{\link{layers}}
-\code{\link{as.array}}
 }
 \keyword{ method }
 

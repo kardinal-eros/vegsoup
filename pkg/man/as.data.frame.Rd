@@ -10,39 +10,49 @@
 \title{ Coerce to data.frame }
 
 \description{
-  Besides the \code{as.matrix} and alike methods that return just the
-  species matrix of \code{Vegsoup*} objects, an essential requirement is the
-  coercion to class \code{"data.frame"} for which the plethora of \R functions for
-  single-table data becomes available to \code{Vegsoup*} objects. Because this
-  coercion is fundamental, the syntax to execute is as simple as possible.
-  
-  The \code{as.data.frame} method for objects of class \code{Sites}
-  provides reshaping the data to wide format (cp. \code{\link{stackSites}}).
-  
+  Joins all data of a \code{Vegsoup*} object to a single \code{"data.frame"}, a
+  format required by many \R functions, e.g. for modeling and plotting.
+
+  The method for objects of class \code{Sites} reshapes the data to wide format,
+  it is the reverse of \code{\link{stackSites}}.
 }
 
 \usage{
-\S4method{as.data.frame}{Vegsoup}(x)
+\method{as.data.frame}{Vegsoup}(x, ...)
 
-\S4method{as.data.frame}{Sites}(x)
+\method{as.data.frame}{Sites}(x, ...)
 }
 
 \arguments{
   \item{ x }{
-	\code{Vegsoup*} object.
+	\code{Vegsoup*} or \code{Sites} object.
+  }
+  \item{ \dots }{
+	not used.
   }
 }
 
 \details{
   For Vegsoup objects, the \code{as.data.frame} method is essentially a database
   join operation. Unlike the data stored in a \code{Vegsoup*} object, the returned data frame
-  has redundancy (e.g. as many rows by plot as there are species).
+  has redundancy (e.g. as many rows by plot as there are species). Note, it does
+  not contain the species matrix, see \code{\link{as.matrix}}.
+}
+
+\value{
+  A \code{"data.frame"}. For \code{Vegsoup*} objects it has one row for each
+  observation of a species (\code{nrow(species(x))}) and all columns of the
+  species data (\code{plot}, \code{abbr}, \code{layer}, \code{cov}), the sites
+  data, the coordinates (\code{x} and \code{y}) and the taxonomy.
+
+  For \code{Sites} objects it has one row for each plot and one column for each
+  variable, plots are given as rownames. Values are converted to a suitable type.
 }
 
 \author{ Roland Kaiser }
 
 \seealso{
-\code{\link{as.matrix}}
+\code{\link{as.matrix}}, \code{\link{sites}}, \code{\link{stackSites}}
 }
 
 \examples{
@@ -53,8 +63,17 @@ data(barmstein)
 class(as(barmstein, "data.frame"))
 class(as.data.frame(barmstein))
 
-#	automatic dispatch
-summary(lm(hcov ~ scov, data = layers(barmstein, collapse = "E")))
+x <- as.data.frame(barmstein)
+nrow(x)
+names(x)
+
+#	occurrences by family and layer
+table(x$family, x$layer)
+
+#	automatic dispatch, note the plots are weighted by their number of species
+lm(hcov ~ scov, data = barmstein)
+#	use the sites data for a model with one observation per plot
+lm(hcov ~ scov, data = sites(barmstein))
 
 #	for Sites objects
 #	create a dummy object first

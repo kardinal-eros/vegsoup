@@ -54,12 +54,11 @@ stackCoordinates(dsn, layer, schema, round = TRUE, verbose = TRUE, ...)
 }
 
 \arguments{
-# Arguments to all functions
   \item{ x }{
      An object converted to a data frame.
   }
   \item{ file }{
-     character. Path to a csv-file
+     character. Path to a csv-file, used if \code{x} is missing.
   }
   \item{ sep, dec }{
     character. See \code{\link{read.csv}}.
@@ -73,26 +72,25 @@ stackCoordinates(dsn, layer, schema, round = TRUE, verbose = TRUE, ...)
   \item{ verbose }{
      Prints some diagnostic messages.
   }
-# Arguments for function stackSpecies
   \item{ absences }{
     Character used to code absences. Can be missing, see \sQuote{Details}.
   }
   \item{ discard }{
      Names of additional columns to be discarded.
   }
-# Arguments for function stackCoordinates
   \item{ dsn }{
-    Data source # name. See \code{\link[terra]{vect}}.
+    character. Path to a file or folder of spatial data. See argument \code{x} of
+    \code{\link[terra]{vect}}.
   }
   \item{ layer }{
-    Layer name. See \code{readOGR}.
+    character. Layer name. See \code{\link[terra]{vect}}.
   }
   \item{ round }{
-    Round decimals to given precision. See \sQuote{Details}.
+    logical. If \code{TRUE} round coordinates to six decimals and elevation to
+    whole numbers.
   }
   \item{ \dots }{
-    additional arguments passed to \code{readOGR}. For \code{bind} method, objects of class
-    \code{Species} respectively \code{Sites}.
+    additional arguments passed to \code{\link[terra]{vect}}.
   }
 }
 
@@ -109,44 +107,44 @@ stackCoordinates(dsn, layer, schema, round = TRUE, verbose = TRUE, ...)
   Any further fields can be used to store taxonomic or other relevant
   information (accuracy of determination) on a particular observation, again,
   this is not mandatory. The species matrix is assumed to have species in rows
-  and plots in columns. Plot names are derived form \code{names(x)}. If argument
+  and plots in columns. Plot names are derived from \code{names(x)}. If argument
   file is supplied, data is imported using
   \code{read.csv(..., colClasses = "character")}. This matters if species
   abundances were recorded on a non-ordinal scale (e.g. integers) and shall
-  later be treated as continuous. The \code{\linkS4class{Coverscale}}) class
+  later be treated as continuous. The \code{\linkS4class{Coverscale}} class
   controls these conversions.
 
   Internal checking of type conversion is performed using
   \code{\link{type.convert}} to test for appropriate mode of the species
   abundances vector; setting \code{verbose = TRUE} will report results of this
-  test. If argument \code{absences} is missing an almost save guess
-  (matrix fill lower than 50\%) !is obtained
+  test. If argument \code{absences} is missing an almost safe guess
+  (if matrix fill is lower than 50\%) is obtained
   from the data and derived as the most frequent value in the species data
   matrix, these are usually species absences.
 
   For \code{stackSites} there are no specific requirements about the form of the
   object, except that one column must be specified which will then be used as
   the plot identifier. The default is to search for a column named
-  \code{'plot'}, but an other column name can be specified by argument
+  \code{'plot'}, but another column name can be specified by argument
   \code{schema}. 
 
   For \code{stackCoordinates} the first element of argument schema defines the
   name of the column in the data source that identifies unique plots.
   This argument is mandatory and must match a column name in the spatial
   attributes data. A second element of
-  argument \code{schema} can specify the name of the column in the OGR data
+  argument \code{schema} can specify the name of the column in the data
   source that identifies altitude measurements. If absent and the geometry is
   3D the function reads the third (z) dimension of the data source. If
   \code{verbose} the function will print what is returned by
   \code{\link[terra]{vect}}. Irrespective of the geometry type the function
   will use \code{\link[terra]{crds}} in package \pkg{terra} to obtain a pair of geographic coordinates for each plot.
-  In case of irregular polygons the centroid so obtained must not be accurate.
+  In case of polygons their centroids are used.
   If the coordinate reference system is not equivalent to
   EPSG:4326 it will be transformed.
 }
 \value{
-\code{stackSpecies} returns an object of class \code{\linkS4class{Species}}
-\code{stackSites} and \code{stackCoordinates} returns an object of class \code{\linkS4class{Sites}}.
+\code{stackSpecies} returns an object of class \code{\linkS4class{Species}},
+\code{stackSites} and \code{stackCoordinates} return an object of class \code{\linkS4class{Sites}}.
 }
 
 \author{ Roland Kaiser }
@@ -183,7 +181,7 @@ Y2 <- data.frame(x = rnorm(20), y = rnorm(20),
 # promote to class 'SpatVector'
 Y2 <- terra::vect(Y2, geom = c("x", "y"), crs = "EPSG:4326") # WGS84
 
-# for demonstartion save to ESRI Shapefile
+# for demonstration save to ESRI Shapefile
 require(terra)
 dsn <- tempfile()
 layer <- "foo"
@@ -199,8 +197,8 @@ variables(Y)
 
 \seealso{
 \code{\link{bind}},
-\code{\link{Species-class}},
-\code{\link{Sites-class}},
+\code{\linkS4class{Species}},
+\code{\linkS4class{Sites}},
 \code{\link{reshapeSpecies}},
 \code{\link{elevation}},
 \code{\link{tile2latlng}},

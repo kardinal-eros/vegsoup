@@ -21,7 +21,7 @@
 
 \description{
   Method \code{constancy} lists for each species the fraction (percentage) of
-  samples in each partition (or the whole data set) the species occurs
+  samples in each partition (or the whole data set) the species occurs in,
   \code{contingency} lists just the number of occurrences. The latter is based
   on presence/absence of a species (layer-replicate), whereas method
   \code{average} divides the sum of species abundances by the number of plots in
@@ -49,7 +49,7 @@
     \verb{Vegsoup} or \verb{VegsoupPartition} object.
   }
   \item{ percentage }{
-    \verb{numeric}. Return results of \code{constancy} as percentages.
+    \verb{logical}. Return results of \code{constancy} as percentages.
   }
   \item{ \dots }{
     additional arguments passed to methods. For \code{contingency} and
@@ -64,9 +64,9 @@
 }
 
 \details{
-An importance table as returned by method \code{average} lists for each species the average (mean) abundance of each species (stratum-replicate) in each partition.  
+An importance table as returned by method \code{average} lists the average (mean) abundance of each species (stratum-replicate) in each partition, calculated from those plots of a partition where the species occurs. It is zero if a species is missing in a partition.  
 Sensible results are only to be obtained if the object has either a semi-quantitative or quantitative cover scale defined (check \code{is.ordinal(obj)}).  
-Note, if only presence/absence data is available \code{average} returns the same results as [\dots], which bears no information as the summed abundance is just the number of occurrences.  
+Note, if only presence/absence data is available the values returned by \code{average} are one for all species that occur in a partition, which bears no information.  
 See method \code{\link{quantile}} for descriptive summaries of species abundances in partitions.  
 
 Specifying \code{mode = "R"} in \code{contingency} and \code{average} allows for a kind of \emph{R-mode} analysis where the grouping is defined by strata (\code{\link{layers}}).  
@@ -75,7 +75,7 @@ For multi layer (stratum) objects (\code{length(layers(obj)) > 1}) a call to \co
 }
 
 \value{
-For \code{constancy}, \code{contingency}, and \code{average} a object of class \code{'matrix'} with as many columns as there are partitions (strata if \code{mode = "R"}) and as many rows as species (respectively plots). If mode is not specified, strata-replicates are treated separately.
+For \code{constancy}, \code{contingency}, and \code{average} an object of class \code{'matrix'} with as many columns as there are partitions (strata if \code{mode = "R"}) and as many rows as species (respectively plots). If mode is not specified, strata-replicates are treated separately.
 
 For \code{as.table} an object of class \code{'table'} with the levels of the cross-classifying factor in rows.
 }
@@ -95,8 +95,14 @@ x <- VegsoupPartition(barmstein, k = 2)
 # constancy table for two partitions
 head(constancy(x, digits = 1))
 
-# equivalent
-head(round(contingency(x) / as.vector(table(partitioning(x))) * 100, digits = 1))
+# number of occurrences
+head(contingency(x))
+
+# constancy is obtained by dividing with the number of plots
+head(round(sweep(contingency(x), 2, partitions(x), "/") * 100, digits = 1))
+
+# mean cover of plots where a species occurs
+head(average(x))
 
 # R-mode analysis
 # remove presence/absence standardisation
@@ -109,7 +115,7 @@ as.table(x, "expo")
 
 # tabulate partitioning vector against other vector
 y <- rownames(subset(x, "Achnatherum")) # plot names with this species
-y <- y == rownames(x)                   # TRUE where the species occurs
+y <- rownames(x) \%in\% y                 # TRUE where the species occurs
 
 as.table(x, y)
 }

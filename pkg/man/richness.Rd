@@ -22,7 +22,7 @@ Retrieve dataset, sample or pooled species richness by partition.
 
 \arguments{
   \item{ obj }{
-	\code{Vegsoup*} or \code{Species}object.
+	\code{Vegsoup*} or \code{Species} object.
   }
   \item{ choice }{
 	Return either dataset or sample richness, defaults to \code{dataset}.
@@ -36,13 +36,13 @@ Dataset richness is defined as the number of species (discarding layer replicate
 }
 
 \value{
-A numeric vector of suitable size with names taken from the object, except \code{choice = "dataset"}, where names are meaningless
+A numeric vector with a value for each plot (\code{"sample"}) or each partition (\code{"partition"}), or a single number (\code{"dataset"}).
 }
 \author{
 Roland Kaiser
 }
 \seealso{
-\code{\link[vegsoup]{rowSums}},\code{\link[vegsoup]{colSums}}
+\code{\link[vegsoup]{rowSums}}, \code{\link[vegsoup]{colSums}}
 }
 \examples{
 require(vegsoup)
@@ -58,11 +58,17 @@ richness(species(x))
 
 # rowSums counts each species-layer replication (pseudo-species).
 # Because there are 3 layers the numbers are different
-# compared to richness(dta, "sample")!
+# compared to richness(x, "sample")!
 rowSums(x)
 
 # exact number of unique species per partition
 richness(VegsoupPartition(x, k = 2), "partition")
+
+# compare partitions of a larger data set
+data(windsfeld)
+y <- VegsoupPartition(windsfeld, k = 4)
+boxplot(richness(y, "sample") ~ partitioning(y),
+        xlab = "partition", ylab = "species per plot")
 }
 \keyword{ methods }
 

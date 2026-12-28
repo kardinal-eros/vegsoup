@@ -12,7 +12,7 @@
 \title{ Return Stratum/Layer }
 
 \description{
-Simply return the layer for each observation in \emph{slot species}.
+Return the layer for each species observation or each column of the species matrix.
 }
 
 \usage{
@@ -25,30 +25,31 @@ Simply return the layer for each observation in \emph{slot species}.
 	\code{Vegsoup*} object
   }
   \item{ \dots }{
-	passed from to methods.
+	not used.
   }
 }
 
 \details{
   Method \code{layer} simply returns the layer for each observation, equivalent
-  to \code{species(obj)$layer}. \code{layernumber} returns layer assignments as
-  an ordered integer.
+  to \code{species(obj)$layer}. \code{layernumber} returns the
+  layer of each column of the species matrix (\code{colnames(obj)}) as a number that
+  gives the position in \code{layers(obj)}.
 }
 
 \value{
-  \code{layer} and \code{layernumber} return a vector equal in length to
-  \code{nrow(species(obj))}.
+  \code{layer} returns a character vector of length \code{nrow(species(obj))} and
+  \code{layernumber} a numeric vector of length \code{ncol(obj)}.
 }
 
 \author{ Roland Kaiser }
 
 \note{
-  The function will be renamed to avoid typos with method \code{layers} or
-  even dropped -- it is not very useful and simple minded?
+  Do not confuse with \code{\link{layers}}, that returns the unique layers of an
+  object.
 }
 
 \seealso{
-\code{\link{layers}}, \code{\linkS4class{Vegsoup}}
+\code{\link{layers}}, \code{\link{splitAbbr}}, \code{\linkS4class{Vegsoup}}
 }
 
 \examples{
@@ -61,8 +62,9 @@ table(layer(x))
 # alternative
 table(species(x)$layer)
 
-# layer as integer
-layernumber(x) 
+# number of species in each layer
+layernumber(x)
+table(layers(x)[layernumber(x)])
 }
 \keyword{ methods }
 

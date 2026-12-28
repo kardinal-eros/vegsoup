@@ -4,10 +4,9 @@
 \docType{methods}
 
 \alias{extract}
-\alias{extract,Vegsoup-method}
 \alias{extract,SpatRaster,Vegsoup-method}
 
-\title{ Extract values from Raster objects }
+\title{ Extract Values from Raster Objects }
 
 \description{
   Extract the values of the cells of a \code{"SpatRaster"} object for the
@@ -16,7 +15,7 @@
 }
 
 \usage{
-\S4method{extract}{Vegsoup}(x, y, ...) 
+\S4method{extract}{SpatRaster,Vegsoup}(x, y, ...)
 }
 
 \arguments{
@@ -32,18 +31,24 @@
 }
 
 \details{
-  See the the documentation of \code{\link[terra:extract]{extract}} in
+  See the documentation of \code{\link[terra:extract]{extract}} in
   \pkg{terra} for details and additional arguments.
 }
 
 \value{
-  A vector for a single band SpatRaster object and a matrix for a
-  multi band SpatRaster object. A list if a \code{buffer} argument
-  is used or data.frame {\code{df=TRUE}}.
+  See \code{\link[terra:extract]{extract}} in \pkg{terra}. By default a
+  \code{data.frame} with a row for each plot (in the order of
+  \code{rownames(y)}) and a column for each layer of the raster.
 }
 
-%%\seealso{
-%%}
+\note{
+  Both objects need the same coordinate reference system, see
+  \code{\link{spTransform}}.
+}
+
+\seealso{
+\code{\link{over}} for polygons, \code{\link{coordinates}}
+}
 
 \author{ Roland Kaiser }
 
@@ -59,15 +64,14 @@ x <- coenoflex()
 plot(r1)
 points(x)
 
-extract(r1, x) # a vector
+extract(r1, x)
 
 # SpatRaster with 2 layers
 r2 <- rast(ncol = 10, nrow = 10, xmin = 0, xmax = 1, ymin = 0, ymax = 1)
 r2[] <- sample(1:ncell(r2))
 
 s <- c(r1, r2)
-extract(s, x) # a matrix
-
+extract(s, x)
 }
 
 \keyword{methods}

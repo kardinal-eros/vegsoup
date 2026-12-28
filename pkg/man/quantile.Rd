@@ -22,7 +22,7 @@ Returns sample quantiles corresponding to the given probabilities for each speci
 
 \arguments{
   \item{ x }{
-	A \code{VegsoupPartition} object.
+	A \code{Vegsoup*} object.
   }
   \item{ probs }{
 	numeric vector of probabilities. See \code{\link[stats:quantile]{quantile}}.
@@ -34,11 +34,11 @@ Returns sample quantiles corresponding to the given probabilities for each speci
 	Not used.
   }  
   \item{ type }{
-	Selecting one of the nine quantile algorithms. See \code{\link[stats:quantile]{quantile}}.
+	Not used, algorithm 7 is applied. See \code{\link[stats:quantile]{quantile}}.
   }
   \item{ coverscale }{
-	Recode abundances and return original scale. Only applies if \code{is.ordinal(x)}
-	evaluates to \code{TRUE}.
+	logical. Return codes of the original scale instead of numbers. Only applies if
+	\code{is.ordinal(x)} evaluates to \code{TRUE}. A standardization is ignored.
   }
   \item{ \dots }{
 	Not used.
@@ -46,13 +46,14 @@ Returns sample quantiles corresponding to the given probabilities for each speci
 }
 
 \details{
-%%There is special meaning of argument \code{na.rm} that is used to handle missing observations of species in the community matrix. Those absences are conveniently coded as zeros. If \code{na.rm = TRUE} all zeros are replaced by \code{NA} and the function returns \code{NA} for absence of a particular species in a respective cluster. If \code{na.rm = FALSE} zeros are treated as is.
-If the input object has layers the summary statistics are calculated for each layer. If abundances are ordinal \code{as.numeric(obj)} is used to obtain numeric values for calculation. If \code{coverscale = TRUE} results are back converted to ordinal scale (e.g. Braun-Blanquet scale), otherwise will be returned as class midpoints as defiuned in \code{coverscale(x)}. Note, supplying presence/absence data is supported, however, results may be meaningless.
+Quantiles are calculated only from plots where a species occurs, absences are ignored. If a species is missing in a partition the value is \code{NA}.
+
+If the input object has layers the summary statistics are calculated for each layer. If abundances are ordinal, numeric values are those defined by \code{coverscale(x)}, usually class midpoints. If \code{coverscale = TRUE} results are back converted to the ordinal scale (e.g. Braun-Blanquet scale). Note, supplying presence/absence data is supported, however, results are meaningless.
 
 For \code{Vegsoup} objects values for the whole (unpartitioned) data set are returned.
 }
 \value{
-An array with as many dimensions as \code{length(probs)} containing the summary information of  \code{\link[stats:quantile]{quantile}} for a species by cluster matrix.
+An array with three dimensions: species, partitions and probabilities. Names of the latter are values of \code{probs} with prefix \code{"q"}, e.g. \code{"q0.5"} for the median.
 }
 
 \author{ Roland Kaiser }
@@ -62,19 +63,20 @@ An array with as many dimensions as \code{length(probs)} containing the summary 
 }
 
 \examples{
-
 require(vegsoup)
 
 data(barmstein)
 x <- VegsoupPartition(barmstein, k = 2)
 
 x1 <- quantile(x, probs = seq(0, 1, 0.25))
-x1[ , , 3]
+dim(x1)
+head(x1[ , , "q0.5"]) # median
 
 x2 <- quantile(x, probs = c(0, 0.5, 1), coverscale = TRUE)
+head(x2[ , , "q0.5"])
 
-x2[ , , 2] # probs[2]
-
+# all quantiles of a single species
+x2["amel.oval@hl", , ]
 }
 
 \keyword{ univar }

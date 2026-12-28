@@ -6,14 +6,13 @@
 
 \alias{VegsoupOptimstride-class}
 
-\alias{summary,VegsoupOptimstride-methods}
-
 \title{ VegsoupOptimstride Class }
 
 \description{
   Class \code{"VegsoupOptimstride"} is a class directly extending class
-  \code{\linkS4class{Vegsoup}} and contains a series of calls to \code{\link{VegsoupPartition}}
-  with varying arguments.
+  \code{\linkS4class{Vegsoup}} and contains the number of faithful species for a
+  series of partitionings with different methods and increasing numbers of
+  partitions.
 }
 
 \section{ Objects from the Class }{
@@ -23,32 +22,75 @@
 
 \section{ Slots }{
   \describe{
-	\item{\code{optimstride}:}{Object of class \code{"list"} ~~ }
+	\item{\code{optimstride}:}{
+	  Object of class \code{"list"} with two components.
+	  \code{indicators} is a list with one element for each method, that are
+	  lists itself, giving the number of faithful species in each partition for
+	  all numbers of partitions.
+	  \code{settings} holds the function call and its arguments.
+	  Use the methods below to access the slot.
+	}
   }
 }
 
-\section{ Extend s}{
+\section{ Extends }{
 Class \code{"\linkS4class{Vegsoup}"}, directly.
 }
 
 \section{ Methods }{
+  All methods have \code{signature(x = "VegsoupOptimstride")} and are explained in
+  \code{\link{OptimStride}} if not stated otherwise.
   \describe{
-	\item{summary}{\code{signature(object = "VegsoupOptimstride")}: ... }
-	 }
+	\item{summary}{
+	  prints a summary, see \code{\link{summary}}.
+	}
+	\item{plot}{
+	  plots the curves of OptimClass1 or OptimClass2, see
+	  \code{\link{plot-methods}}.
+	}
+	\item{method}{
+	  names of the computed methods.
+	}
+	\item{getK}{
+	  the maximum number of partitions.
+	}
+	\item{threshold}{
+	  the threshold of the Fisher test.
+	}
+	\item{stride}{
+	  the number of faithful species in each partition.
+	}
+	\item{optimclass1, optimclass2}{
+	  the counts that are used to select the number of partitions.
+	}
+	\item{peaks, which.max}{
+	  local maxima and the maximum of the curve of OptimClass1.
+	}
+  }
 }
 
 \references{
-Add references!
+  Tichy, L., Chytry, M., Hajek, M., Talbot, S.S., and Botta-Dukat, Z. (2010).
+  Optimclass: Using species-to-cluster fidelity to determine the optimal
+  partition in classification of ecological communities. Journal of Vegetation
+  Science, 21(2):287-299.
 }
 
 \author{ Roland Kaiser }
 
 \seealso{
-\link{VegsoupPartition}, \linkS4class{VegsoupPartition}
+\code{\link{OptimStride}},
+\code{\link{VegsoupPartition}},
+\code{\linkS4class{VegsoupPartition}}
 }
 
 \examples{
 showClass("VegsoupOptimstride")
+
+data(windsfeld)
+x <- OptimStride(windsfeld, k = 6, method = "ward")
+x
+optimclass1(x)
 }
 
 \keyword{classes}

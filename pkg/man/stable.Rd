@@ -23,13 +23,13 @@
     \code{\link{VegsoupPartition}} object.
   }
   \item{ nitr }{
-    number of iterations.
+    number of random subsets.
   }
   \item{ nitr.lambda }{
-    number of iteration to calculate random values of lambda.
+    number of iterations to calculate random values of lambda.
   }
   \item{ seed }{
-    to make things reproducible.
+    integer. Passed to \code{\link{set.seed}} to make results reproducible.
   }
   \item{ \dots }{
     arguments passed to \code{\link{VegsoupPartition}} except argument \code{method}
@@ -50,12 +50,13 @@
   }
 }
 \references{
-  Tichý, L. and Chytrý, M. and Šmarda, P. (2011) Evaluating the stability of
-  the classification of community data. Ecography 34:807-813
+  \enc{Tichý}{Tichy}, L., \enc{Chytrý}{Chytry}, M. and \enc{Šmarda}{Smarda}, P. (2011).
+  Evaluating the stability of the classification of community data.
+  \emph{Ecography}, \bold{34}, 807--813.
 }
-\author{ adapted by Kaiser based on \R-code supplied with the JUICE software }
+\author{ adapted by Roland Kaiser based on \R-code supplied with the JUICE software }
 \seealso{
-\code{\link{OptimStride}},
+\code{\link{OptimStride}}, \code{\link{predstride}}, \code{\link{confusion}},
 \code{\link{sample}}
 }
 \examples{

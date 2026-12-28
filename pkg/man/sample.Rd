@@ -29,7 +29,7 @@ The methods take a sample of the specified size from the elements of \code{x} us
 	\code{Vegsoup*} object.
   }
   \item{ size }{
-	non-negative integer giving the number of items to choose. For \code{hcr} defaults to \code{floor(nrow(x) * 0.1)} and for \code{sample} to \code{nrow(x)}.
+	non-negative integer giving the number of items to choose. For \code{hcr} defaults to \code{floor(nrow(x) * 0.1)} and for \code{sample} to \code{nrow(x)}. The \code{hcr} method for class \code{VegsoupPartition} selects \code{size} plots of each partition.
   }
   \item{ replace }{
 	should sampling be with replacement?
@@ -39,27 +39,33 @@ The methods take a sample of the specified size from the elements of \code{x} us
 	being sampled.
   }
   \item{ nperm }{
-	the number of permutations.
+	the number of random subsets. Class \code{VegsoupPartition} always uses the
+	default.
   }
   \item{ fast }{
-	accelerate computations using package \code{'parallel'}.
+	logical. Accelerate computations using package \pkg{parallel}. Not used for
+	class \code{VegsoupPartition}.
   }
   \item{ \dots }{
-	additional arguments \code{replace} and \code{prob} passed to \code{\link{sample}}.
+	additional arguments passed to \code{\link[base]{sample}}.
   }
 }
 
 \details{
-See \code{\link{sample}} for details. If \code{replace = TRUE} and size is missing, all duplicated plots are removed from the sample. Method \code{hcr} returns \emph{the most representative} subsample of specified size by selecting from \code{nperm} independent subsets the one that has lowest mean dissimilarity and highest variance.
+See \code{\link[base]{sample}} for details. If \code{replace = TRUE} plots drawn repeatedly are contained only once, thus the object has less than \code{size} plots. Method \code{hcr} returns \emph{the most representative} subsample of specified size by selecting from \code{nperm} independent subsets the one that has the highest mean dissimilarity and the lowest variance of dissimilarities (Lengyel et al. 2011).
 }
 
 \value{
   An object of the same class as the input object.
 }
-\author{ Roland Kaiser, method \code{hcr} is an re-implementation of function \code{hcr} in package \pkg{vegclust} by Miquel De \enc{Cáceres}{Caceres} that is capable of forking parallel processes. }
+\author{ Roland Kaiser, method \code{hcr} was written as a re-implementation of function \code{hcr} in package \pkg{vegclust} by Miquel De \enc{Cáceres}{Caceres} that is capable of forking parallel processes. }
+
+\section{Warning}{
+Currently \code{hcr} ranks subsets by the mean only and in opposite directions, therefore all of them are ranked equal and the first one is returned. The result is an ordinary random sample. Use \code{vegclust::hcr(as.dist(x), nout, nsampl)} for heterogeneity-constrained resampling.
+}
 
 \references{
-Lengyel, A., Chytry, M., Tichy, L. (2011). Heterogeneity-constrained random resampling of phytosociological databases. Journal of Vegetation Science 22: 175-183.
+Lengyel, A., \enc{Chytrý}{Chytry}, M., \enc{Tichý}{Tichy}, L. (2011). Heterogeneity-constrained random resampling of phytosociological databases. Journal of Vegetation Science 22: 175-183.
 }
 \seealso{
 \code{\link[vegclust:hcr]{hcr}} in \pkg{vegclust}, \code{\linkS4class{Vegsoup}}, \code{\link{seriation}}
@@ -70,6 +76,7 @@ library(vegsoup)
 data(windsfeld)
 x <- windsfeld
 
+set.seed(1)
 rownames(sample(x))            # order is permuted
 rownames(sample(x, size = 3))  # 3 random plots
 

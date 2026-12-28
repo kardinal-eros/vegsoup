@@ -6,10 +6,11 @@
 \alias{compspec}
 \alias{compspec,Vegsoup-method}
 
-\title{ Compositional Indicator Species Analysis }
+\title{ Compositional Specificity of Species }
 
 \description{
-Calculates the mean similarity of all plots in which a species occurs.
+Calculates the mean similarity of all plots in which a species occurs. Species
+with a high value are restricted to plots of similar composition.
 }
 
 \usage{
@@ -21,37 +22,51 @@ Calculates the mean similarity of all plots in which a species occurs.
 	A \code{Vegsoup*} object.
   }
   \item{ method }{
-   Nothing here yet.
+   not used.
   }
   \item{\dots}{
-	arguments passed to \code{labdsv::indspc} to specify \code{numitr}.
+	arguments passed to \code{\link[labdsv:compspec]{compspec}} in package
+	\pkg{labdsv}, e.g. \code{numitr}, the number of random permutations.
   }
 }
 
 \details{
-  See \code{\link[labdsv:indspc]{indspc}} for details.
+  The method uses the presence and absence of species in plots and the
+  dissimilarities returned by \code{\link{as.dist}(obj)}. Similarity is taken as
+  \code{1 - dissimilarity}, therefore a measure that is bounded by 1 is needed,
+  e.g. \code{vegdist(obj) <- "bray"}. An error is raised if any value is greater
+  than 1. See \code{\link[labdsv:compspec]{compspec}} for further details.
 }
 
 \value{
-  An object of class \code{"indspc"}. See \code{\link[labdsv:indspc]{indspc}}
-  in package \pkg{labdsv}.
+  An object of class \code{"compspec"}, a list with components \code{vals}, a
+  \code{data.frame} with the mean similarity (\code{compval}), the number of
+  occurrences (\code{numocc}) and the probability (\code{pval}) for each
+  species, \code{quantiles}, the values expected for species with a given number
+  of occurrences, and \code{mean}, the mean similarity of all plots.
 }
 
 \author{
-Interfaced from Roland Kaiser for package vegsoup from function
-\code{indspc} by \emph{David. W. Roberts} in package \pkg{labdsv}.
+Interfaced by Roland Kaiser for package \pkg{vegsoup} from function
+\code{compspec} by \emph{David W. Roberts} in package \pkg{labdsv}.
 }
 
 \seealso{
-\code{\link{fidelity}}
+\code{\link{fidelity}}, \code{\link{Indpower}}
 }
 
 \examples{
-require(labdsv)
+data(windsfeld)
+x <- windsfeld
+vegdist(x) <- "bray"
+decostand(x) <- "pa"
 
-data(barmstein)
+r <- vegsoup::compspec(x)
+r$mean
 
-vegsoup::compspec(barmstein)
+# species with at least 5 occurrences and the highest values
+v <- r$vals[r$vals$numocc >= 5, ]
+head(v[order(v$compval, decreasing = TRUE), ])
 }
 \keyword{ methods }
 

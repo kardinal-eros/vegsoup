@@ -1,51 +1,49 @@
 \encoding{UTF-8}
 
 \name{Species}
-\docType{methods} 
-
+\docType{methods}
 
 \alias{species,Vegsoup-method}
 
 \alias{species<-}
-\alias{species<-,Vegsoup-method}
 \alias{species<-,Vegsoup,Species-method}
 \alias{species<-,Vegsoup,SpeciesTaxonomy-method}
-\alias{species<-,Vegsoup,data.frame-method}
 \alias{species<-,Species,data.frame-method}
 
 \title{ Methods to Retrieve or Manipulate Slot Species of \code{Vegsoup*} Objects }
 \description{
-Accessor method to retrieve the species data in \emph{long format} as stored as class \code{}inside the object.
+Accessor and replacement methods for the species data. These are stored in \emph{long format} as an object of class \code{\linkS4class{Species}}.
 }
 \usage{
 \S4method{species}{Vegsoup}(obj)
 \S4method{species}{Vegsoup,Species}(obj) <- value
 \S4method{species}{Vegsoup,SpeciesTaxonomy}(obj) <- value
-\S4method{species}{Vegsoup,data.frame}(obj) <- value
+
 \S4method{species}{Species,data.frame}(obj) <- value
 }
 
 \arguments{
   \item{ obj }{
-	A \code{Vegsoup*} object.
+	A \code{Vegsoup*} object, or a \code{Species} object.
   }
   \item{ value }{
-	Not yet implemented.
-  }  
+	An object of class \code{Species}, or a \code{data.frame} to replace
+	abbreviations. See \sQuote{Details}.
+  }
 }
 \details{
-Merely a set of accessor and replacement methods for \emph{slot 'Species'} of \verb{Vegsoup} objects. The \code{"species<-"} method for value class \verb{Species} can be used to take a subset based on \emph{slot 'Species'} (see \sQuote{Examples}). Note, this method works only for subsetting an object and you can't add new species observations by this method. The \code{"SpeciesTaxonomy"} replacement is needed in such circumstances. In either case, the \code{value} object can't add any plots that not already exist (those returned by \code{rownames(obj)}). However, changes in the taxonomy component (an addition of new species) can be achieved using this replacement method. The \code{"data.frame"} exists for completeness, but is currently not implemented.
+The \code{"species<-"} method for value class \verb{Species} can be used to take a subset of observations or to modify cover values (see \sQuote{Examples}). Plots and taxa not contained in \code{value} are dropped. Species that are not part of \code{taxonomy(obj)} and plots that not already exist can not be added, use \code{\link{bind}} or create a new object with \code{\link{Vegsoup}}. The method for value class \code{"SpeciesTaxonomy"} is not implemented yet, it gives a warning and returns \code{obj} unchanged.
 
-The \code{"species<-"} method for value class \code{"data.frame"} allows for the manipulation (replacement) of the \code{'abbr'} column, e.g for cases where there are no valid strings that match a reference list. \code{value} has to be a data.frame with two columns named \code{"abbr"} and \code{"taxon"}. The elements of \code{taxon} have to match column \code{abbr} in \code{obj}, these will be replaced by column \code{abbr} of the \code{value} object.
+The method for \code{Species} objects and value class \code{"data.frame"} replaces column \code{'abbr'}, e.g. for cases where there are no valid strings that match a reference list. \code{value} has to be a data.frame with two columns named \code{"abbr"} and \code{"taxon"}. Column \code{taxon} has to contain all values of column \code{abbr} in \code{obj}, these will be replaced by column \code{abbr} of \code{value}.
 }
 \value{
-\verb{Species} object or a subset of the input object depending on value.
+An object of class \code{\linkS4class{Species}}, or for the replacement methods an object of the same class as \code{obj}.
 }
 
 \author{ Roland Kaiser }
 
 \seealso{
-\code{\linkS4class{Vegsoup}}
+\code{\linkS4class{Vegsoup}}, \code{\linkS4class{Species}}, \code{\link[vegsoup:Extract by Index]{[}}
 }
 
 \examples{
@@ -54,7 +52,7 @@ require(vegsoup)
 data(barmstein)
 x <-  barmstein
 
-# retrieve data.frame from an Vegsoup object
+# retrieve the species data of a Vegsoup object
 spc <- species(x)
 class(spc)
 barplot(table(spc$cov))
@@ -74,7 +72,7 @@ species(x) <- species(x)[i, ]
 richness(x)
 
 # subset Vegsoup object by Species object
-x <- y<- barmstein
+x <- y <- barmstein
 n <- nrow(species(x))
 # random subsample of 10 % of all recorded occurrences
 species(y) <- species(x)[sample(1:n, ceiling(n * 0.1))]
@@ -82,6 +80,16 @@ species(y) <- species(x)[sample(1:n, ceiling(n * 0.1))]
 dim(x)
 dim(y)
 
+# modify cover values
+z <- species(x)
+z$cov[z$cov == "r"] <- "+"
+species(x) <- z
+
+# replace abbreviations, e.g. scientific names by valid strings
+z <- species(x)
+z$abbr <- taxonomy(x)$taxon[match(z$abbr, taxonomy(x)$abbr)]
+species(z) <- data.frame(abbr = taxonomy(x)$abbr, taxon = taxonomy(x)$taxon)
+z
 }
 \keyword{ methods }
 

@@ -5,22 +5,24 @@
 \alias{Extract}
 
 \alias{[}
-\alias{[,Vegsoup-method}
 \alias{[,Vegsoup,ANY,ANY,missing-method}
 \alias{[,VegsoupPartition,ANY,ANY,missing-method}
 
 \alias{partition}
 \alias{partition,VegsoupPartition-method}
-\alias{[,partition,ANY,ANY,missing-method}
 
 \title{ Indexing to Extract Values of a Vegsoup* Object }
 
 \description{
-  Extract parts of an object. Currently, a replace method is not implemented!
+  Extract plots, species or partitions of an object. There is no replacement
+  method for \code{[}.
 }
 
 \usage{
-\S4method{[}{Vegsoup}(x, i, j, ... , drop = TRUE)
+\S4method{[}{Vegsoup,ANY,ANY,missing}(x, i, j, ... , drop = TRUE)
+
+\S4method{[}{VegsoupPartition,ANY,ANY,missing}(x, i, j, ... , drop = TRUE)
+
 \S4method{partition}{VegsoupPartition}(x, value)
 }
 
@@ -28,38 +30,52 @@
   \item{ x }{
     \code{Vegsoup*} object, for \code{partition} a \code{VegsoupPartition} object.
   }
-   \item{ i, j, \dots }{
-    Elements to extract or replace.
+  \item{ i, j }{
+    Rows (plots) and columns (species in layers) of the species matrix to
+    extract. Either numeric (negative values drop elements), logical, or
+    character (\code{\link{rownames}} and \code{\link{colnames}}). Missing values
+    are not allowed.
+  }
+  \item{ \dots }{
+    Not used.
   }
   \item{ drop }{
     Not used. The method will always return a valid \code{Vegsoup*} object!
   }
   \item{ value }{
-    \code{integer}. An \code{integer} defining a partition to be subsetted.
-    Can also be a vector.
+    \code{integer}. Number(s) of the partitions to select. Partitions given as
+    negative numbers are dropped. Logical indices are not supported.
   }
-
 }
 
 \details{
-  If only one plot is requested for indexing (e.g. \code{x[1,]}) the
-  \code{summary} and \code{show} methods additionally print a species list.
-  
-  Any doubled numerical indices are silently ignored.
+  The order of plots is changed according to \code{i}, whereas \code{j} only
+  selects species. Species that do not occur in the selected plots and plots that
+  have none of the selected species are dropped, also from the sites data and
+  taxonomy. An error is raised if nothing is left.
+
+  Any doubled indices are silently ignored.
+
+  If only one plot is requested (e.g. \code{x[1, ]}) the \code{summary} and
+  \code{show} methods additionally print a species list.
+}
+
+\value{
+  An object of the same class as \code{x}.
 }
 
 \note{
-  When objects of class \code{VegsoupPartition} are subsetted it is likely that
-  the partitioning vector (\code{partitioning(obj)}) has to be subsetted too.
-  If this is the case, the number of partitions \code{k} (\code{getK(obj)}) is
-  changed (lowered) accordingly.
+  If all plots of a partition are dropped from an object of class
+  \code{VegsoupPartition}, the number of partitions (\code{getK(x)}) is lowered
+  and the remaining ones are renumbered consecutively, e.g.
+  \code{partition(x, c(2,3))} returns partitions 1 and 2.
 }
 
 \author{ Roland Kaiser }
 
 \seealso{
-\code{\link[vegsoup]{subset}},
-\code{\link[vegsoup]{reorder}}
+\code{\link{names}} for operator \code{$}, \code{\link{species<-}} to select
+species observations, \code{\link{seriation}}, \code{\link{reorder}}
 }
 
 \examples{
@@ -76,19 +92,21 @@ x[ 1:2, ]
 # select columns (the species) including layer replicates
 # 10 random species
 x[ , sample(ncol(x), size = 10) ]
-# note, sample may result in an object that holds less then 'size' species
-# because of layer replication
 
-# remove species with equal or less than three occurrences,
+# select by name
+x["bs01", ]
+x[, grep("@ml", colnames(x))] # moss layer
+# plots selected by a sites variable
+x[x$scov > 20, ]
+
+# reorder plots
+rownames(x[order(x$elevation), ])
+
+# remove species with less than three occurrences,
 # exact if there is no layer replication
 x[, colSums(x) >= 3]
 
 any(colSums(x[, colSums(x) >= 3]) < 3)
-
-# assignment using object slots
-rownames(x)
-sites(x) <- sites(x)[ sample(nrow(x)), ]
-rownames(x)
 
 # extract partitions
 x <- VegsoupPartition(x, k = 3)
@@ -96,11 +114,9 @@ x <- VegsoupPartition(x, k = 3)
 partition(x, 1)
 # drop partition 2 and 3
 partition(x, -c(2,3))
-# extract partition 2 and 3
-partition(x, c(2,3))
-# as above using logical index vector
-partition(x, c(FALSE, TRUE, TRUE))
-
+# extract partition 2 and 3, these are renumbered
+partitioning(x)
+partitioning(partition(x, c(2,3)))
 }
 
 \keyword{ methods }

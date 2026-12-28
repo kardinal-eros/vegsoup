@@ -31,8 +31,10 @@
 \title{ Compute a Series of Partitions/Clusterings }
 
 \description{
-  Compute a series of clusterings (strides) by different methods and quantify their quality using
-  a Fisher test.
+  Compute a series of clusterings (strides) by different methods and quantify
+  their quality by the number of faithful species, those with a significant
+  Fisher test. This is a means to select a clustering method and the number of
+  partitions.
 }
 
 \usage{
@@ -59,106 +61,124 @@ OptimStride(x, k, ft.threshold = 1e-3, alternative = "greater",
 
 \arguments{
   \item{ x }{
-   for \code{OptimStride} a \code{VegsoupPartition} object, otherwise a
-   \code{VegsoupOptimstride} object
+	for \code{OptimStride} a \code{Vegsoup*} object, otherwise a
+	\code{VegsoupOptimstride} object.
   }
   \item{ k }{
-	maximum number of cluster to compute (\code{seq(1:k)})
+	maximum number of partitions, all from 2 to \code{k} are computed. Supply a
+	number, not the name of a variable, if you want to use \code{getK} or
+	\code{plot} afterwards.
   }
   \item{ ft.threshold }{
-	threshold value of Fisher test, defaults to a not very strict value of
-	\verb{1e-03}.
+	threshold value of the Fisher test, a species is faithful to a partition if
+	its p-value is lower. The default \verb{1e-03} is not very strict, Tichy et
+	al. (2010) recommend to try several values.
   }
   \item{ alternative }{
 	alternative indicates the alternative hypothesis of the Fisher exact test
-	and must be one of "two.sided", "greater" or "less" (see
-	\code{\link{FisherTest}} and \link{fisher.test}).
+	and must be one of \code{"two.sided"}, \code{"greater"} or \code{"less"} (see
+	\code{\link{FisherTest}} and \code{\link{fisher.test}}).
   }
   \item{ threshold }{
-	threshold value for OptimClass2. See \sQuote{Details}
+	number of faithful species a partition must have to be counted by
+	OptimClass2. See \sQuote{Details}.
   }
   \item{ method }{
-	any method supported by \code{\link{VegsoupPartition}}. For \code{OptimStride}
-	if method is missing, "ward", "flexible", "pam", "kmeans", "wards", "fanny",
-	"FCM", and "KM" are computed. Computationally expensive methods, such as
-	"isopam" and "optpart" are omitted to reduce run duration.
+	for \code{OptimStride} one or several methods supported by
+	\code{\link{VegsoupPartition}}, or a function. If it is missing, all listed
+	methods are computed. Select some of them to save time, \code{"optpart"} is
+	the slowest one. For \code{stride} one or several of the computed methods.
   }
   \item{ fast }{
-	accelerate computations using package \code{parallel}. If \code{FALSE} a
+	accelerate computations using package \pkg{parallel}. If \code{FALSE} a
 	progress bar is printed. Depending on the dimension of the community matrix
-	and the value of k, computations may consume a serious amount of time. If the
-	host system provides 4 or more cores, setting\code{fast = TRUE} will
-	significantly reduce run time.
+	and the value of \code{k}, computations may consume a serious amount of time.
+	It has no effect on Windows.
   }
   \item{ \dots }{
 	additional arguments passed to \code{VegsoupPartition}, otherwise not used.
+	For \code{fast = TRUE} they are also passed to \code{\link{mclapply}}, e.g.
+	\code{mc.cores}.
   }
 }
 \details{
   The implementation follows the method of Tichy et al. (2010) and uses a
   Fisher test (\code{\link{FisherTest}}) to identify the number of
-  \sQuote{faithful} species. This sensitivity of this statistic can be
-  controlled by setting a threshold value. Per default this value (argument
-  \code{ft.threshold}) is set to it's lowest meaningful bound \code{1e-3}.
-  
-  Partitioning/clustering methods, type of distance matrix and standardization
-  are taken from the input object. Generic methods for
-  \code{'VegsoupOptimstride'} are detailed in the \sQuote{Methods} section.
+  \sQuote{faithful} species. The sensitivity of this statistic is controlled by
+  a threshold value (argument \code{ft.threshold}).
+
+  OptimClass1 is the total number of faithful species summed over all
+  partitions. A species counts repeatedly if it is faithful to several
+  partitions. The value usually increases with the number of partitions, reaches
+  a maximum and decreases again. OptimClass2 is the number of partitions with at
+  least \code{threshold} faithful species. Ideally, it is equal to the number of
+  partitions.
+
+  The dissimilarity measure and standardization are taken from the input object
+  (see \code{\link{vegdist}} and \code{\link{decostand}}).
 }
 \section{ Methods }{
   \describe{
 	\item{ method }{
-	  \code{ signature(obj = "VegsoupOptimstride") }:
-		 retrieves the names of the computed method(s). These are the method arguments as accepted
-		 by \code{VegsoupPartition}.
+	  \code{ signature(x = "VegsoupOptimstride") }:
+		retrieves the names of the computed method(s). These are the method
+		arguments as accepted by \code{VegsoupPartition}.
 	}
 	\item{ stride }{
-	  \code{ signature(obj = "VegsoupOptimstride") }:
-		returns the number of faithful species for each partition and number of k.
+	  \code{ signature(x = "VegsoupOptimstride") }:
+		returns the number of faithful species in each partition for all numbers
+		of partitions.
 	}
 	\item{ threshold }{
-	  \code{ signature(obj = "VegsoupOptimstride") }:
-		 retrieves the threshold values set for the Fisher test.
+	  \code{ signature(x = "VegsoupOptimstride") }:
+		retrieves the threshold value set for the Fisher test.
 	}
 	\item{ optimclass1, optimclass2 }{
-	  \code{ signature(obj = "VegsoupOptimstride") }:
-		returns a matrix with the counts of faithful species, those achieving
-		\code{ft.trshold}.
+	  \code{ signature(x = "VegsoupOptimstride") }:
+		return the values of OptimClass1 and OptimClass2 as a matrix.
 	}
 	\item{ getK }{
-	  \code{ signature(obj = "VegsoupOptimstride") }:
-		the computed maximum value of \code{k}, the length of each stride.
+	  \code{ signature(x = "VegsoupOptimstride") }:
+		the maximum number of partitions, the length of each stride.
 	}
 	\item{ peaks }{
-	  \code{ signature(obj = "VegsoupOptimstride") }:
-		the peaks along the stride.
+	  \code{ signature(x = "VegsoupOptimstride") }:
+		numbers of partitions with a local maximum of OptimClass1. At least four
+		partitions are needed.
 	}
 	\item{ which.max }{
-	  \code{ signature(obj = "VegsoupOptimstride") }:
-		returns the number of k that coincides with the highest number of faithful
-		species, per method.
+	  \code{ signature(x = "VegsoupOptimstride") }:
+		the number of partitions with the highest value of OptimClass1 for each
+		method.
+	}
+	\item{ plot }{
+	  \code{ signature(x = "VegsoupOptimstride", y = "missing") }:
+		plots the values, see \code{\link{plot-methods}}.
 	}
   }
 }
 
 \value{
-  \item{ Optimstride }{
-  \code{VegsoupOptimstride} object
+  \item{ OptimStride }{
+  an object of class \code{\linkS4class{VegsoupOptimstride}}.
   }
   \item{ method }{
-  character. The computed methods.
+  character, the computed methods.
   }
   \item{ stride }{
-  list. A list with length equal to \code{length(method(x))}. Each nested list
-  gives the number of significant indicator species (faithful species) for each
-  partition for a particular value of \code{k}.
+  a list with an element for each method. Each nested list gives the number of
+  significant indicator species (faithful species) in each partition for a
+  particular number of partitions.
   }
   \item{ optimclass1, optimclass2 }{
-  matrix with dimnames. Rows are methods and columns are the respective values
-  of \code{k}.
+  a matrix with dimnames. Rows are methods and columns are the respective
+  numbers of partitions.
   }
   \item{ peaks }{
-  peaks of the curve.
+  a list, or a vector or matrix if all methods have the same number of peaks.
+  }
+  \item{ which.max }{
+  a named vector, one element for each method.
   }
 }
 
@@ -172,7 +192,9 @@ OptimStride(x, k, ft.threshold = 1e-3, alternative = "greater",
 \author{ Roland Kaiser }
 
 \seealso{
+\code{\linkS4class{VegsoupOptimstride}},
 \code{\link{VegsoupPartition}},
+\code{\link{predstride}},
 \code{\link{fidelity}}
 }
 
@@ -196,6 +218,9 @@ threshold(x)
 optimclass1(x)
 boxplot(t(optimclass1(x)))
 
+# partitions with at least 5 faithful species
+optimclass2(x, threshold = 5)
+
 # the number of faithful species for each partition and method
 stride(x)
 stride(x, method = "flexible") # for method flexible
@@ -203,6 +228,7 @@ stride(x, method = "flexible") # for method flexible
 # plot method for class VegsoupOptimstride
 plot(x)
 plot(x, method = "flexible")
+plot(x, mode = 2) # OptimClass2
 
 # get k where the curve peaks
 peaks(x)
@@ -210,6 +236,9 @@ peaks(x)
 # get k with the maximum number of faithful species
 which.max(x)
 
+# partition the object with that number and a method
+k <- which.max(x)["pam"]
+VegsoupPartition(x, k = k, method = "pam")
 }
 \keyword{ methods }
 \keyword{ multivariate }

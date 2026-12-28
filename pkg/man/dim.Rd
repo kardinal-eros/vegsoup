@@ -9,16 +9,13 @@
 \alias{ncol}
 \alias{ncol,Vegsoup-method}
 
-\alias{ncol}
-\alias{nrow,Vegsoup-method}
-
 \alias{dim}
 \alias{dim,Vegsoup-method}
 
 \alias{ncell}
 \alias{ncell,Vegsoup-method}
 
-\title{ Number or Rows, Columns, and Cells }   
+\title{ Number of Rows, Columns, and Cells }
 
 \description{
 Get the number of rows, columns, or cells of the species matrix contained in a Vegsoup* object.
@@ -32,19 +29,12 @@ Get the number of rows, columns, or cells of the species matrix contained in a V
 \S4method{dim}{Vegsoup}(x)
 
 \S4method{ncell}{Vegsoup}(x)
-
-\S4method{nrow}{Vegsoup}(x)
-
-## not yet implemented, subsample to discard dimension
-## ncol(x) <- value
-## nrow(x) <- value
-## ncell(x) <- value
 }
 
 \details{
   \code{nrow(x)} always equals the number of plots. \code{ncol(x)} gives the number of species
   including layer duplicates. For species richness see \code{\link{richness}}. \code{dim}
-  retrieves the dimension of the species matrix of an object and \code{ncell} the numbder of
+  retrieves the dimension of the species matrix of an object and \code{ncell} the number of
   cells in the species matrix.
 }
 
@@ -76,7 +66,10 @@ x <- barmstein
 dim(x)
 nrow(x)  # number of plots
 ncol(x)  # number of (pseudo-)species
-ncell(x) # number of cells, short hand for prod(dim(dta))
+ncell(x) # number of cells, short hand for prod(dim(x))
+
+# number of species, if occurrences in different layers are counted once
+ncol(layers(x, collapse = "0l"))
 }
 
 \keyword{methods}

@@ -20,7 +20,7 @@
 
 \description{
   The function \code{read.verbatim(file)} reads data from text files
-  as  encountered in published tables typesetted with monospaced fonts. It's
+  as encountered in published tables typeset in monospaced fonts. Its
   main purpose is to help digitizing literature data. The corresponding
   \code{write.verbatim(obj)} method performs the reverse operation on objects
   inheriting from class \code{\linkS4class{Vegsoup}}.
@@ -50,11 +50,9 @@ header(x)
 }
 
 \arguments{
-## Arguments to functions
   \item{ file }{
     character. Path to a plain text file (text array).
 }
-## Arguments to function \code{read.verbatim}
   \item{ colnames }{
     character. String to be searched for in the header section and used to
     assign plot names. Note, do not use any characters defined for argument
@@ -71,8 +69,8 @@ header(x)
     Note, all layer assignment characters have to align vertically!
   }
   \item{ replace }{
-    logical. Vector of characters to be replaced by blanks. Note, both the hyphen and
-    dash characters are defined in default set. See \sQuote{Details}.
+    character. Vector of characters to be replaced by blanks. Note, both the hyphen and
+    dash characters are defined in the default set. See \sQuote{Details}.
   }
   \item{ schema }{
     character. Vector of characters of length 3 to be used to split character strings.
@@ -83,7 +81,7 @@ header(x)
     See \sQuote{Details}.
   }
   \item{ species.first }{
-    logical. If \code{TRUE} each row constitutes of species at one or several
+    logical. If \code{TRUE} each row consists of a species at one or several
     plots. If \code{FALSE} each row gives plots with species occurrences
     (and abundances).
   }
@@ -93,11 +91,10 @@ header(x)
     available and the value of argument \code{abundance} is assigned.
   }
   \item{ multiple }{
-    logical. If \code{TRUE} several obersations per species or plot (\code{schema[ 2 ]}).
-    If \code{FALSE} a single obersavtion per line. \code{schema[ 3 ]} specifies the split
-    and \code{schema[ 2 ]} is not uased at all.
-  }  
-  
+    logical. If \code{TRUE} several observations per species or plot (\code{schema[ 2 ]}).
+    If \code{FALSE} a single observation per line. \code{schema[ 3 ]} specifies the split
+    and \code{schema[ 2 ]} is not used at all.
+  }
   \item{ species.only }{
     logical. Just return a vector of species extracted from the data set.
   }
@@ -107,8 +104,6 @@ header(x)
   \item{ verbose }{
     Print diagnostic messages.
   }
-
-## Arguments to function \code{read.verbatim.append}
   \item{ x }{
     \code{VegsoupVerbatim} object. Usually created by calls to function
     \code{read.verbatim}.
@@ -117,11 +112,14 @@ header(x)
     character. Defines how the species occurrences in rows are organized.
     See \sQuote{Details}.
   }
-  \item{ sep }{
-    character. Separator between successive species. Defaults to \code{","}.
+  \item{ collapse }{
+    character. Separator between successive entries of a line. Defaults to \code{","}.
   }
   \item{ abundance }{
-    For \code{mode = "species"} a single \code{character} recycled for all
+    For \code{castFooter} a single \code{character}, the cover value assigned if
+    \code{abundance.first = NA}.
+
+    For \code{read.verbatim.append} and \code{mode = "species"} a single \code{character} recycled for all
     observations and setting a dummy cover value if no abundance for a species
     is supplied in the data source. Defaults to \code{"+"}.
 
@@ -133,9 +131,8 @@ header(x)
     value.
 }
 
-## Arguments for S4 method \code{write.verbatim} for signature \code{'Vegsoup'} and \code{'VegsoupPartition'}
   \item{ obj }{
-    \verb{Vegsoup} object.
+    \verb{Vegsoup*} object.
   }
   \item{ select }{
     character. Vector matching \code{names(obj)} or indices to columns in
@@ -146,7 +143,7 @@ header(x)
   \item{ absence }{
     Character to code absences, defaults to \code{"."}.
   }
-  \item{ collapse }{
+  \item{ sep }{
     Character to be used as separator in columns of abundances (plots).
   }
   \item{ pad }{
@@ -160,7 +157,7 @@ header(x)
   \item{ rule }{
     Integer vector of length equal to the number of plots \code{nrow(obj)}.
     The lengths of runs of equal values in this vector are used to insert
-    vertical rule mimicked by the pipe glyph (\code{'|'}).
+    vertical rules mimicked by the pipe glyph (\code{'|'}).
   }
   \item{ short.names }{
     Use taxon abbreviation instead of long scientific names. Dots are
@@ -170,7 +167,7 @@ header(x)
     Add blank lines separating header section.
   }
   \item{ latex.input }{
-    Warp output in LaTex verbatim environment.
+    Wrap output in a LaTeX verbatim environment.
   }
   \item{ table.nr }{
     Create a short running number.
@@ -183,32 +180,32 @@ header(x)
 \details{
 The data format of the input file equals in its fundamentals the output format of traditional software such as \sQuote{TWINSPAN} and users are assumed to be familiar with such data structures. Also editing plain text files where matrix like data structures are achieved using monospaced fonts is presupposed. In order to create a fully valid input file a text editor allowing hidden characters to be displayed is essential. At least the editor must be capable of displaying line end special characters (see below).
 
-In general, the data layout consists of species abundances measured on plots where species performance is coded nothing but as a single character. Species or variables are in rows and plots are columns. As a consequence, using a monospaced font each observation on a plot aligns to a column composed of single characters. Only in the header section (see 1. below) values of width longer than one are supported. Adopting the previous logic, these figures have to be aligned vertically. For example, a value of \sQuote{1000} needs for lines, one line for each digit. See \sQuote{Examples} for a valid input file. 
+In general, the data layout consists of species abundances measured on plots where species performance is coded nothing but as a single character. Species or variables are in rows and plots are columns. As a consequence, using a monospaced font all observations on a plot align to a column composed of single characters. Only in the header section (see 1. below) values of width longer than one are supported. Adopting the previous logic, these figures have to be aligned vertically. For example, a value of \sQuote{1000} needs four lines, one line for each digit. See \sQuote{Examples} for a valid input file. 
 
-Horizontal and vertical table rules are often found in printed tables. When digitizing such a table the it is often handy to use some special characters to align with the original table strokes. Because of their non informative properties these characters are discarded when parsing the input file and all characters supplied with \code{replace} are replaced with blanks. Care has to be taken with hyphens and dashes (see defaults of \code{replace}). \R treats the minus sign as a dash (\code{"\uad"}). Warning, problems might arise on non UTF-8 platforms.
+Horizontal and vertical table rules are often found in printed tables. When digitizing such a table it is often handy to use some special characters to align with the original table strokes. Because of their non informative properties these characters are discarded when parsing the input file and all characters supplied with \code{replace} are replaced with blanks. Care has to be taken with hyphens and dashes (see defaults of \code{replace}). \R treats the minus sign as a dash (\code{"\uad"}). Warning, problems might arise on non UTF-8 platforms.
 
 The S3 function \code{read.verbatim()} makes the following additional assumptions about the input file format (not a file format in the strict sense, but a set of conventions).
 
 \enumerate{
-\item The table header and table body must be enclosed within a pair of keywords. Lines giving the keywords \sQuote{BEGIN HEAD} and \sQuote{END HEAD} must be present at the beginning and end, respectively, of the table header. This block of data has to by enclosed with \sQuote{'BEGIN TABLE'} and \sQuote{END TABLE} to identify the main table structure.
+\item The table header and table body must be enclosed within a pair of keywords. Lines giving the keywords \sQuote{BEGIN HEAD} and \sQuote{END HEAD} must be present at the beginning and end, respectively, of the table header. The main table has to be enclosed with \sQuote{BEGIN TABLE} and \sQuote{END TABLE}.
 \item The data blocks (HEADER and TABLE) can have empty lines and/or columns of spaces separating plots.
 \item The width of the table (number of monospaced font characters) should align at right side. It is crucial to ensure that all line end characters align vertically!
 \item All species absences have to be coded with a dot (\sQuote{.}). This is often found in published tables. At least when digitizing using dots for absences helps in aligning columns.
 \item Given that absences are coded as \sQuote{.} each cell of the community table has a value. This also ensures that the left margin of the community table can be filtered automatically.
-\item The width (number of characters) of the header and the table body data blocks has to perfectly match. The values found in the header (possibly of length longer than one and aligned vertically) exactly corresponds the species abundances on the same plot. In other words, they align to the same column in a monospaced font layout.
+\item The width (number of characters) of the header and the table body data blocks has to perfectly match. The values found in the header (possibly of length longer than one and aligned vertically) exactly correspond to the species abundances on the same plot. In other words, they align to the same column in a monospaced font layout.
 \item Tab characters (\code{"\t"}) are not allowed in the input file!
-\item If layer assignment is supplied the character(s) has to align vertically.
+\item If layer assignment is supplied the characters have to align vertically.
 \item Empty lines, if present, are not allowed to have as many spaces as the whole text block.
 }
 
 Plot identifiers can be assigned using one of the attributes on the resulting object or by supplying an argument \code{colnames}.
-Function \code{header} can be used to retrieve the header part stared as additional object matrix attributes.
+Function \code{header} can be used to retrieve the header part stored as additional attributes of the object.
 
-It is often the case that rare species are only given in the table footer but not in the main table. The function \code{read.verbatim.append()} takes an object created by calls to \code{read.verbatim()} and adds species given in argument \code{file}. The function currently accepts two formats specified by argument \code{mode}. Input files in \code{mode = "species"} requires a simple text file, where each row corresponds to a unique species, followed by a colon (\sQuote{:}) and subsequent strings matching \code{colnames(x)} and separated with commas (see argument \code{collapse}). All spaces found after the colon will be discarded. See \sQuote{Examples} for a valid input file in species mode. Files applicable to \code{mode = "plots"} have plots (must match \code{colnames(x)}) in each row, followed by a colon. Note, if the plot identifier can be interpreted as numeric leading zeros are stripped of. This is also the behavior of \code{read.verbatim}. The part after the colon has to be an enumeration of taxa for a respective plot; again separated by argument \code{collapse}. If argument \code{abundance} is \code{TRUE} the single last character after the species name is treated as an abundance value. \code{mode = "layers"} allows also a layer to be parsed.
+It is often the case that rare species are only given in the table footer but not in the main table. The function \code{read.verbatim.append()} takes an object created by calls to \code{read.verbatim()} and adds species given in argument \code{file}. The function currently accepts two formats specified by argument \code{mode}. The function is deprecated, use \code{castFooter} instead. Input files in \code{mode = "species"} require a simple text file, where each row corresponds to a unique species, followed by a colon (\sQuote{:}) and subsequent strings matching \code{colnames(x)} and separated with commas (see argument \code{collapse}). All spaces found after the colon will be discarded. See \sQuote{Examples} for a valid input file in species mode. Files applicable to \code{mode = "plots"} have plots (must match \code{colnames(x)}) in each row, followed by a colon. Note, if the plot identifier can be interpreted as numeric leading zeros are stripped off. This is also the behavior of \code{read.verbatim}. The part after the colon has to be an enumeration of taxa for a respective plot; again separated by argument \code{collapse}. If argument \code{abundance} is \code{TRUE} the single last character after the species name is treated as an abundance value. \code{mode = "layers"} is not implemented.
 
-Function \code{castFooter} is a stand-alone utility function to cast a three column matrix from plain text consisting of (1) plot, (2) species and (3) abundance values character strings given on a single row of the input file. Suppose the following example: \code{"30: 1 Empetrum nigrum ssp. hermaphroditum, + Arabis ciliata, + Luzula campestris"}. In this case, \code{30:} gives the plot identifier, it is separated with a colon from the listing of species with their associated abundance values. Each species and cover combination is further separated with a comma. Finally, the abundance value can be unscrambled by searching for the first space. The \code{schema} argument must be used to define the particular patterning of the input file. For this particular case it is \code{c(":", ",", " ")}. Unfortunately there are no standards and there is an overwhelming number of variants in the literature. The main practical effect of the \code{castFooter} function is to transpose the data to a matrix representation for further manipulation.
+Function \code{castFooter} is a stand-alone utility function to cast species observations from plain text consisting of (1) plot, (2) species and (3) abundance values character strings given on a single row of the input file. Suppose the following example: \code{"30: 1 Empetrum nigrum ssp. hermaphroditum, + Arabis ciliata, + Luzula campestris"}. In this case, \code{30:} gives the plot identifier, it is separated with a colon from the listing of species with their associated abundance values. Each species and cover combination is further separated with a comma. Finally, the abundance value can be unscrambled by searching for the first space. The \code{schema} argument must be used to define the particular patterning of the input file. For this particular case it is \code{c(":", ",", " ")}. Unfortunately there are no standards and there is an overwhelming number of variants in the literature. The main practical effect of the \code{castFooter} function is to transpose the data to a matrix representation for further manipulation.
 
-Finally the S4 method \code{write.verbatim()} creates output honoring the set of definitions given above. See \sQuote{Arguments} for possible customization of the output file. If called on an object of class \code{"VegsoupPartition"} argument \code{rule} is taken form \code{partitioning(obj)}. To get partition aligned properly it might be necessary to apply \code{seriation(obj)} beforehand.
+Finally the S4 method \code{write.verbatim()} creates output honoring the set of definitions given above. See \sQuote{Arguments} for possible customization of the output file. If called on an object of class \code{"VegsoupPartition"} argument \code{rule} is taken from \code{partitioning(obj)}. To get partitions aligned properly it might be necessary to apply \code{seriation(obj)} beforehand.
 
 The print method for objects of class \code{VegsoupVerbatim} uses \code{as.data.frame(x)} as a means to get rid of quotes and to provide clean screen output.
 }
@@ -219,12 +216,16 @@ The print method for objects of class \code{VegsoupVerbatim} uses \code{as.data.
 \code{write.verbatim} writes a file to disk and invisibly returns the vector of characters written to the file.
 
 \code{castFooter} returns an object of class \code{\linkS4class{Species}}.
+
+\code{header} returns a \code{data.frame} with the header section, plots are in rows.
 }
 
 \note{
-It is hard to avoid typos when editing mono spaced table structures, especially, when the are a lot of rows and columns. The human eye easily gets impaired by the overwhelming number of values. The \code{read.verbatim} function will report any instance that is not valid and diagnostic messages are printed to the console to aid the user in correcting the input file. The probability of typos increases if there are columns of spaces separating columns of data.
+It is hard to avoid typos when editing mono spaced table structures, especially when there are a lot of rows and columns. The human eye easily gets impaired by the overwhelming number of values. The \code{read.verbatim} function will report any instance that is not valid and diagnostic messages are printed to the console to aid the user in correcting the input file. The probability of typos increases if there are columns of spaces separating columns of data.
 
-Leading zeros in \code{ colnames } if it can be coerced to \code{as.numeric}, as well as in the header block as a whole, are not preserved but are subject to a call to \code{\link{type.convert}}!
+\code{castFooter} currently fails for plots followed by species with preceding abundance values (\code{species.first = FALSE} and \code{abundance.first = TRUE}), these are the defaults.
+
+Leading zeros in \code{colnames} if it can be coerced to \code{as.numeric}, as well as in the header block as a whole, are not preserved but are subject to a call to \code{\link{type.convert}}!
 }
 
 \author{
@@ -235,7 +236,7 @@ The demonstration data set used in the example is taken from:
 
 Erschbamer, B. (1992). Zwei neue Gesellschaften mit Krummseggen (\emph{Carex curvula} ssp. \emph{rosae}, \emph{Carex curvula} ssp. \emph{curvula}) aus den Alpen -- ein Beitrag zur \enc{Klärung}{Klaerung} eines alten \enc{ökologischen}{oekologischen} \enc{Rätsels}{Raetsels}. Phytocoenologia, 21:91-116.
 
-The are three text files. \code{"Erschbamer1992Tab4.txt"} has the main vegetation table plus some header rows. Species names were taxonomically interpreted to a match a reference list supplied as \code{"Erschbamer1992Taxonomy.txt"}. \code{"Erschbamer1992Tab4Tablefooter.txt"} has a list of rare species, those with frequency lower than 4. \code{"Erschbamer1992Tab4Locations.txt"} has geographic coordinates interpreted from the data source.
+There are three text files and a taxonomic reference list. \code{"Erschbamer1992Tab4.txt"} has the main vegetation table plus some header rows. Species names were taxonomically interpreted to match a reference list supplied as \code{"Erschbamer1992Taxonomy.txt"}. \code{"Erschbamer1992Tab4Tablefooter.txt"} has a list of rare species, those with frequency lower than 4. \code{"Erschbamer1992Tab4Locations.txt"} has geographic coordinates interpreted from the data source.
 }
 \examples{
 file <- system.file("extdata", "Erschbamer1992Tab4.txt",
@@ -305,13 +306,13 @@ X$cov <- gsub("b", "2b", X$cov)
 ( x <- Vegsoup(X, Y, Z, "braun.blanquet") )
 
 # plot of the dissimilarity matrix
-coldiss(x, diag = T)
+coldiss(x)
 
 # see if we can reproduce the grouping in the original table
 prt1 <- VegsoupPartition(x, 3, "wards")
 prt0 <- VegsoupPartition(x, 3, clustering = "block")
 
-# block/group 3 is ambigously assigned
+# block/group 3 is ambiguously assigned
 confusion(prt1, prt0)
 
 # write object of class Vegsoup

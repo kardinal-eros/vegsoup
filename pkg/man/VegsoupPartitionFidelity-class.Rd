@@ -28,12 +28,12 @@ Objects can be created by calls to the function \code{\link{fidelity}}.
       the significance of fidelity values.
     }
     \item{\code{lowerCI}:}{
-      Object of class \verb{matrix} containing boot strap confidence
-      intervals. All values are \code{NA} if no bootstrap was performed
-      by a call to \code{\link{fidelity}}.
+      Object of class \verb{matrix} containing the lower limits of bootstrap
+      confidence intervals. All values are \code{NA} if no bootstrap was
+      performed (see argument \code{nboot} of \code{\link{fidelity}}).
     }
     \item{\code{upperCI}:}{
-      Same as \code{lowerCI}
+      As above, but the upper limits.
     }
     \item{\code{nboot}:}{
       Object of class \verb{integer} giving the number of bootstrap
@@ -58,10 +58,21 @@ Class \code{\linkS4class{Vegsoup}}, by class \verb{VegsoupPartition}, distance 2
   (See \sQuote{Extends}).
   \describe{
     \item{ getStat }{
-      Method to return \emph{slot(obj, 'stat')}
+      returns \emph{slot 'stat'}, the matrix of fidelity values.
     }
     \item{ summary }{
-      Summary method
+      prints a summary, see \code{\link{summary}}.
+    }
+    \item{ hist }{
+      plots a histogram of the fidelity values, see \code{\link{hist}}.
+    }
+    \item{ Latex }{
+      writes a synoptic table with species ordered by fidelity, see
+      \code{\link{Latex}}.
+    }
+    \item{ decostand<-, vegdist<- }{
+      recompute the partitioning. The fidelity values are dropped if this is the
+      case, see \code{\link{vegdist}}.
     }
   }
 }
@@ -70,12 +81,11 @@ Class \code{\linkS4class{Vegsoup}}, by class \verb{VegsoupPartition}, distance 2
 
 \seealso{
 \code{\link{fidelity}},
+\code{\linkS4class{VegsoupPartition}},
 \code{\linkS4class{VegsoupOptimstride}}
 }
 
 \examples{
-require(parallel)
-
 showClass("VegsoupPartitionFidelity")
 
 data(barmstein)
@@ -84,9 +94,11 @@ x <- fidelity(VegsoupPartition(barmstein, k = 2),
               method = "IndVal")
 x
 
-x <- fidelity(VegsoupPartition(coenoflex(1000, 50), k = 10),
-              method = "IndVal", fast = TRUE)
-x
+# the values of the index
+head(getStat(x))
+
+# p-values of Fisher's exact test
+head(slot(x, "fisher.test"))
 }
 
 \keyword{ classes }

@@ -49,8 +49,8 @@
 }
 
 \details{
-  The current implementation for \code{reshapeSpecies} support only a single
-  case. The values of \code{schema} are seeked in the column names of
+  The current implementation of \code{reshapeSpecies} supports only a single
+  case. The values of \code{schema} are searched for in the column names of
   \code{x}, respectively, \code{file} to tabulate observations for layers.
   The first element of \code{schema} identifies plots, the second species
   abbreviations or taxon names, and the remaining columns contain the
@@ -58,8 +58,8 @@
  \code{names(x)}. See \sQuote{Examples}.
 
   \code{shapeSpecies} reverts what is done by \code{reshapeSpecies}. The
-  main purpose of that function is print a compact and more readable species
-  list including when there are more than one layer.
+  main purpose of that function is to print a compact and more readable species
+  list if there is more than one layer.
 }
 
 \value{
@@ -73,7 +73,8 @@
 \note{
   \code{shapeSpecies} will change the order of taxa based on
   \code{taxonomy(obj)}. The order of plots equals that of the input object.
-  The same is true for the order of layer columns.
+  The same is true for the order of layer columns. The object needs at least two
+  plots.
 }
 
 \author{ Roland Kaiser }
@@ -84,8 +85,6 @@
 }
 
 \examples{
-# create dummy data
-# only a single plot for demonstartion
 require(vegsoup)
 
 data(barmstein)
@@ -98,7 +97,13 @@ head(spc)
 
 # then stack again
 r <- reshapeSpecies(spc, schema = c("plot", "abbr", "hl", "sl", "ml"))
+r
 
+# identical to the original data
+nrow(r) == nrow(species(x))
+
+# selected plots
+shapeSpecies(x[1:2, ])[1:10, ]
 }
 
 \keyword{ import }

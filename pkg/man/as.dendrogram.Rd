@@ -15,7 +15,8 @@
 \title{ Dendrograms of Partitions }
 
 \description{
-The functions compute a contingency table (\code{\link{contingency}(object)}) and call \code{\link{hclust}} on this matrix.
+Compute a hierarchical clustering of the partitions of an object based on a
+synoptic table and use it to renumber partitions.
 }
 
 \usage{
@@ -31,31 +32,40 @@ The functions compute a contingency table (\code{\link{contingency}(object)}) an
     \code{VegsoupPartition} object. 
   }
   \item{ table }{
-    character. Either \code{\link{contingency}}, \code{\link{constancy}} or
-    \code{\link{average}}.
+    character. The table to be used, either \code{"\link{constancy}"},
+    \code{"\link{contingency}"} or \code{"\link{average}"}.
   }
   \item{ labels }{
-    character. Column of \code{object} to label dendrogram. This must of course be in line with partitioning.
+    character. The name of a column in the sites data to label the dendrogram.
+    All plots of a partition should have the same value, otherwise the first one
+    is used. The default are the numbers of partitions.
   }
   \item{ dendrogram }{
-    dendrogram. Object to be used to reorder the partitions as to reflect the topology (order of tips) of a dendrogram.
+    an object of class \code{"dendrogram"} or one that can be coerced to it,
+    e.g. of class \code{"hclust"}.
   }
   \item{ \dots }{
-    Arguments passed to \code{\link{hclust}} and \code{\link{as.dendrogram}}, respectively.
+    Arguments passed to \code{\link{hclust}}, e.g. \code{method}.
   }
 }
 
 \details{
-The \code{as*} methods coerce objects to the class indicated by their name.  
-Plotting the topology of partitions can provide insights into relations of clusters to each other.  
-As the \code{\link{VegsoupPartition}} constructor function looses the information that could be retained from hierarchical clustering methods, this is a way to rediscover parts of this information.
+The dissimilarity of partitions is calculated from the columns of the table with
+the measure set for the object, \code{\link{vegdist}(x)}. The defaults of
+\code{\link{hclust}} apply, i.e. complete linkage. Plotting the dendrogram
+provides insights into the relations of partitions to each other. As the
+\code{\link{VegsoupPartition}} constructor function does not retain the hierarchy
+of clustering methods, this is a way to rediscover parts of this information.
 
-Method \code{reorder} uses the topology of a dendrogram to reorder the partitioning vector of an object.  
-This can be useful to define an order for methods like \code{constancy} or \code{latex.}.  
+Method \code{reorder} renumbers partitions, such that they follow the order of
+tips in the dendrogram. This is useful to define the order of partitions for
+tables, e.g. \code{\link{constancy}} or \code{\link{Latex}}.
 }
 
 \value{
-\code{\link{hclust}}, \code{\link{dendrogram}}, or \code{VegsoupPartition} object.
+\code{as.hclust} returns an object of class \code{\link{hclust}},
+\code{as.dendrogram} of class \code{\link{dendrogram}}, and \code{reorder} the
+modified \code{VegsoupPartition} object.
 }
 
 \author{
@@ -63,10 +73,11 @@ This can be useful to define an order for methods like \code{constancy} or \code
 }
 
 \seealso{
-\code{\link{VegsoupPartition}}
+\code{\link{VegsoupPartition}}, \code{\link{seriation}}, \code{\link{isolate}}
 }
 
 \examples{
+data(windsfeld)
 x <- VegsoupPartition(windsfeld, k = 10)
 
 par(mfrow = c(3,3))
@@ -89,9 +100,9 @@ plot(as.hclust(x, "average"))
 plot(as.hclust(x, "contingency"))
 
 # set method in hclust
-plot(as.hclust(x, "constancy", "single"))
-plot(as.hclust(x, "constancy", "complete"))
-plot(as.hclust(x, "constancy", "average"))
+plot(as.hclust(x, method = "single"))
+plot(as.hclust(x, method = "complete"))
+plot(as.hclust(x, method = "average"))
 
 # as.dendrogram
 par(mfrow = c(2,1))
@@ -101,11 +112,13 @@ plot(as.dendrogram(x))
 x$label <- LETTERS[partitioning(x)]
 plot(as.dendrogram(x, labels = "label"))
 
-# reorder slot 'partition' with a dendrogram
+# renumber partitions according to the dendrogram
+labels(as.dendrogram(x))
+xx <- reorder(x, as.dendrogram(x))
+labels(as.dendrogram(xx))
+
 # see the difference using a constancy table
 head(constancy(x))
-
-xx <- reorder(x, as.dendrogram(x))
 head(constancy(xx))
 }
 

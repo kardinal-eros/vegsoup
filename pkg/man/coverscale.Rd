@@ -28,11 +28,12 @@
 \title{ Set or Retrieve an Abundance Scale for \code{Vegsoup*} Objects }
 
 \description{
-  Function \code{Coverscale} creates an object of class \code{\linkS4class{Coverscale}} containing a
-  definition for an ordinal scale, or alternatively setting up a \code{Coverscale} object
-  representing species abundances on a continuous scale (counts, frequencies
-  or percentages). Objects of this class are mandatory for \verb{Vegsoup} and
-  it's extending classes.
+  Function \code{Coverscale} creates an object of class
+  \code{\linkS4class{Coverscale}} containing the definition of an ordinal scale,
+  or alternatively of a continuous scale (counts, frequencies or percentages).
+  Objects of this class are mandatory for \verb{Vegsoup} and its extending
+  classes. Method \code{coverscale} retrieves or sets the scale of a
+  \verb{Vegsoup*} object.
 }
 
 \usage{
@@ -55,16 +56,17 @@ is.occurence(x) # deprecated, use is.occurrence
 
 \arguments{
   \item{ name }{
-	character. Giving a name of a built in abundance scale, or a name to be
-	referred to a user supplied definition.
+	character. The name of a built in abundance scale, partial matches are
+	allowed, or a name for a user supplied definition. If missing, the names of
+	all built in scales are printed.
   }
   \item{ codes }{
 	character. Vector assigning the level codes (ordinal scales).
-	No need to define zero.
+	Do not define a code for absences.
   }
   \item{ lims }{
 	numeric. Vector defining the mean percentage cover for each entry
-	in \code{codes}. Need to not define zero.
+	in \code{codes}. Do not define zero.
   }
   \item{ x }{
 	A \code{Vegsoup*} object.
@@ -76,43 +78,61 @@ is.occurence(x) # deprecated, use is.occurrence
 }
 
 \details{
-The constructor Function \code{Coverscale} creates an object of class
+The constructor function \code{Coverscale} creates an object of class
 \code{"Coverscale"}, whereas method \code{coverscale} (lower case letters!)
-returns the abundance scale set up for an \code{Vegsoup*} object. The
-corresponding replacement method (\code{"coverscale<-"}) can be used to assign
-a different scale for an object where it has already been set. Most of the time
-it is convenient to use one of the built in definitions. Call
-\code{Coverscale()} without arguments to see which ones are available. Note, a
-continuous scale can simply be defined by having a value of \code{NULL} for
-slots \emph{'codes'} and \emph{'lims'} (cf. \code{Coverscale("percentage")}).
-%If the later are defined abundance values are broken into intervals and the original data is modified.
-\code{Coverscale("as.is")} is an alternative to percentage, frequency or counts.
-All treat the data as it is and do not translate it to percentage cover values.
-\code{"as.is"} is appropriate, for example, if the data is coded with integers
-(e.g. Van der Maarel scale). \code{Coverscale("ordinal")} defines breakpoints
-to translate to percentage cover values.
+returns the abundance scale of a \code{Vegsoup*} object.
 
-The methods \code{is.continuous} and \code{is.ordinal} test objects of class
-\code{"Coverscale"} if they conform to the given type of cover scale. Note,
-this is just a simple test if slots \emph{'codes'} and \emph{'lims'} are
-\code{NULL}. If so, the coverscale is treated as continuous, otherwise as
-ordinal. There are methods defined for \code{Vegsoup*} object (see
-\sQuote{Examples}).
+\strong{Ordinal scales} translate codes to the mean cover of the class in
+percent whenever a numeric matrix is requested, see \code{\link{as.numeric}}. The
+built in scales are:
+\tabular{ll}{
+  \code{"braun.blanquet"} \tab Braun-Blanquet, extended: r, +, 1, 2m, 2a, 2b, 3, 4, 5\cr
+  \code{"braun.blanquet2"} \tab Braun-Blanquet, original: r, +, 1, 2, 3, 4, 5\cr
+  \code{"hult"} \tab Hult, Sernander, Du Rietz: 1 to 5\cr
+  \code{"ordinal"} \tab extended Braun-Blanquet scale coded as 1 to 9 (Van der Maarel)\cr
+  \code{"domin"} \tab Domin (Currall 1987): +, 1 to 9, X\cr
+  \code{"carolina"} \tab North Carolina (Peet & Roberts 2013): 1 to 9, X\cr
+  \code{"doing"} \tab Doing: r, p, a, m, 01 to 10\cr
+  \code{"doing2"} \tab Barkman, Doing & Segal (1964)\cr
+  \code{"londo"}, \code{"londo2"} \tab Londo, with two different spellings of codes\cr
+  \code{"dengler"} \tab Dengler: r, +, 1, A, B, 3, 4, 5\cr
+  \code{"pfadenhauer"}, \code{"pfadenhauer2"} \tab Pfadenhauer et al. (1986), and with rounded means\cr
+}
+Print the scale to see all codes and values, e.g. \code{Coverscale("domin")}.
 
-The replacement function can also be used to transform a continuous scale to an
-ordinal one. This functionality is restricted to situations where
-\code{is.continuous(x)} evaluates to \code{TRUE} and the \code{"Coverscale"}
-object that is assigned (argument \code{value}) can be treated as ordinal
-(\code{is.ordinal(value)} evaluates to \code{TRUE}). When doing so, the cover
-values stored in the \code{Vegsoup*} object are transformed (the original data
-is lost) and a message is issued. Such a type of transformation makes sense,
-for example, when an output of function \code{link{write.verbatim}} is intended.
+\strong{Continuous scales} have a value of \code{NULL} for slots \emph{'codes'}
+and \emph{'lims'}. The built in scales are \code{"percentage"},
+\code{"frequency"}, \code{"counts"} and \code{"as.is"}. All treat the data as it
+is and do not translate it. \code{"as.is"} is appropriate, for example, if
+ordinal codes should be used as numbers.
+
+\strong{Presence/absence} is represented by scale \code{"pa"}.
+
+The methods \code{is.continuous}, \code{is.ordinal} and \code{is.occurrence}
+test the type of the scale of an object. Note, \code{is.continuous} is also
+\code{TRUE} for scale \code{"pa"}.
+
+The replacement method assigns a different scale and transforms the cover values
+if necessary. The original values are lost. The following transformations are
+possible:
+\itemize{
+  \item to \code{"pa"} from any other scale.
+  \item from the extended to the original Braun-Blanquet scale, see
+	\code{\link{BraunBlanquetReduce}}.
+  \item from a continuous scale to an ordinal one. The mean cover values
+	(\emph{slot 'lims'}) of the ordinal scale serve as the lower bounds of its
+	classes, lower values are assigned to the first class. Values must not
+	exceed 100. This is useful, for example, for
+	\code{\link{write.verbatim}} or \code{\link{Latex}}.
+}
+Transformations between other ordinal scales are not implemented. Create the
+object with a suitable scale in this case, see \code{\link{Vegsoup}}.
 }
 
 \value{
-Function \code{Coverscale} returns an object of class \code{"Coverscale"}.
-
-Method \code{coverscale} modifies a \code{Vegsoup*}.
+Function \code{Coverscale} and method \code{coverscale} return an object of class
+\code{\linkS4class{Coverscale}}. The replacement method returns the modified
+\code{Vegsoup*} object. All other methods return a logical value.
 }
 
 \references{
@@ -121,9 +141,11 @@ in:
 
 Peet, R.K. & Roberts D.W. (2013). Classification of natural and semi-natural vegetation. In Vegetation Ecology (van der Maarel, E. & Franklin, J. eds). Wiley-Blackwell.
 
+Barkman, J.J., Doing, H. & Segal, S. (1964). Kritische Bemerkungen und \enc{Vorschläge}{Vorschlaege} zur quantitativen Vegetationsanalyse. Acta Botanica Neerlandica, 13:394-419.
+
 Currall, J. (1987). A transformation of the Domin scale. Vegetatio, 72(2):81-87.
 
-Pfadenhauer, J., Poschlod, P., and Buchwald, R. (1986). \enc{Überlegungen}{Ueberlegungen} zu einem Konzept geobotanischer \enc{Dauerbeobachtungsflächen}{Dauerbeobachtungsflaechen} für Bayern, Teil I. Berichte der ANL, 10:41-60.
+Pfadenhauer, J., Poschlod, P., and Buchwald, R. (1986). \enc{Überlegungen}{Ueberlegungen} zu einem Konzept geobotanischer \enc{Dauerbeobachtungsflächen}{Dauerbeobachtungsflaechen} \enc{für}{fuer} Bayern, Teil I. Berichte der ANL, 10:41-60.
 }
 
 \author{ Roland Kaiser }
@@ -131,7 +153,7 @@ Pfadenhauer, J., Poschlod, P., and Buchwald, R. (1986). \enc{Überlegungen}{Uebe
 \seealso{
   \code{\link{Coverscale-class}},
   \code{\link{BraunBlanquetReduce}},
-  \code{\link{Vegsoup}} in package \pkg{vegsoup},
+  \code{\link{Vegsoup}},
   \code{\link[vegdata]{tv.coverperc}} in package \pkg{vegdata} and
   \code{\link[vegan]{coverscale}} in package \pkg{vegan} for the
   ancestor of this implementation.
@@ -146,8 +168,11 @@ is.ordinal(Coverscale("ordinal"))
 is.occurrence(Coverscale("pa"))
 is.continuous(Coverscale("percentage"))
 
+# codes and mean cover of a built in scale
+Coverscale("domin")
+
 # create coverscale from scratch
-Coverscale("foo", letters[1:5], 1:5)
+Coverscale("foo", letters[1:5], c(1, 5, 20, 50, 80))
 
 # real data
 data(barmstein)
@@ -162,16 +187,30 @@ is.ordinal(x)
 is.continuous(x)
 is.occurrence(x)
 
+# codes are translated if a numeric matrix is requested
+as.character(x)[1:2, 1:5]
+as.numeric(x)[1:2, 1:5]
 
-# use replace method to tarnsform covervalues
-# lower 9 point to 7 point Braun-Blanquet scale
+# use the replacement method to transform cover values,
+# from the 9 point to the 7 point Braun-Blanquet scale
 x1 <- x2 <- x
 
 coverscale(x1) <- "braun.blanquet2"
 coverscale(x2) <- Coverscale("braun.blanquet2")
 
 identical(coverscale(x1), coverscale(x2))
+table(species(x)$cov)
+table(species(x1)$cov)
 
+# presence/absence
+coverscale(x1) <- "pa"
+table(species(x1)$cov)
+
+# from percentage cover to an ordinal scale
+y <- coenoflex(30, 20, seed = 1)
+coverscale(y)@name
+coverscale(y) <- "braun.blanquet"
+table(species(y)$cov)
 }
 
 \keyword{ methods }

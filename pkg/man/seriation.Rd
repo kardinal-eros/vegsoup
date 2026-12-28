@@ -17,7 +17,6 @@ The method rearranges the species matrix according to ordination coordinates, cl
 \S4method{seriation}{Vegsoup}(obj, method, mode, ...)
 
 \S4method{seriation}{VegsoupPartition}(obj, method, mode, ...)
-
 }
 \arguments{
   \item{ obj }{
@@ -28,36 +27,35 @@ The method rearranges the species matrix according to ordination coordinates, cl
 	\code{"dca"}. See \sQuote{Details}.
   }
   \item{ mode }{
-	\code{Q} or \code{R} mode analysis passed to \code{\link{as.matrix}}.
+	character. If \code{"Q"} only plots are reordered, if \code{"R"} only
+	species. Both are reordered if missing.
   }
   \item{ \dots }{
-	Additional arguments passed to \code{\link[vegan:decorana]{decorana}}.
-	See \sQuote{Note}.
+	Currently not used.
   }
 }
 \details{
-For objects of class \verb{Vegsoup} the default method \code{"dca"} uses function \code{\link[vegan:decorana]{decorana}} in \pkg{vegan} with default settings. Method \code{"hclust"} uses \code{\link{hclust}} with argument \code{method = "ward"}, \code{"ward"} calls \code{\link[cluster:agnes]{agnes}} with argument \code{method = "ward"} and \code{"flexible"} invokes \code{agnes} with arguments \code{method = "flexible"} and \code{par.method = c(0.625, 0.625, 1 - 2 * 0.625, 0)}. Finally, method \code{"packed"} simply performs ordering by row and col sums.
+For objects of class \verb{Vegsoup} the default method \code{"dca"} uses function \code{\link[vegan:decorana]{decorana}} in \pkg{vegan} with default settings. Method \code{"hclust"} uses \code{\link{hclust}} with argument \code{method = "ward"} (Ward's criterion for squared distances, now called \code{"ward.D"}), \code{"ward"} calls \code{\link[cluster:agnes]{agnes}} with argument \code{method = "ward"} and \code{"flexible"} invokes \code{agnes} with arguments \code{method = "flexible"} and \code{par.method = c(0.625, 0.625, 1 - 2 * 0.625, 0)}. Finally, method \code{"packed"} simply performs ordering by row and column sums, i.e. the number of species of plots and the number of occurrences of species.
 
-The method defined for class \code{"VegsoupPartition"} equals separate calls to subsets defined by \code{partitioning(obj)}, same as a call to objects of class \verb{Vegsoup}, followed by final combination of all subsets into a single object. Note that this orders plots within each group based on the defined method, but the order of species is determined by order they appear in single subsets. So the order of species might not be satisfactory.
+Clustering is based on the dissimilarity measure given by \code{\link{vegdist}(obj)}. Any standardization set by \code{\link{decostand}} applies to all methods except \code{"packed"}. If \code{decorana} fails the order is not changed.
 
-Ordering by explicit indexing is available by using the method \code{\link[vegsoup]{Extract}} method for \code{Vegsoup*} objects.
+The method defined for class \code{"VegsoupPartition"} equals separate calls to subsets defined by \code{partitioning(obj)}, same as a call to objects of class \verb{Vegsoup}, followed by final combination of all subsets into a single object. Only plots are ordered within each partition, always by method \code{"dca"}. Arguments \code{method} and \code{mode} are not used. Partitions are arranged by their numbers, see \code{\link{reorder}} to change them. The order of species is determined by the order they appear in the plots.
+
+Use \code{\link[vegsoup:Extract by Index]{[}} to reorder plots by explicit indexing.
 }
 \value{
-An object of class depending of the input class.
+An object of the same class as \code{obj}.
 }
 \references{
-Missing!
+Hill, M. O. and Gauch, H. G. 1980 Detrended correspondence analysis: an improved ordination technique. \emph{Vegetatio}, \bold{42}, 47--58.
 }
 \author{
 Roland Kaiser
 }
-\note{
-Currently there are only very limited ways to pass down arguments to functions and. Only presence/absence data is used in. Arguments to method \code{"dca"} (\code{\link[vegan:decorana]{decorana}}, \code{"iweigh"}, \code{ira}, etc. ) can be specified using the "\dots" argument.
-}
 \seealso{
 \code{\link[vegan:vegemite]{vegemite}} in package \pkg{vegan} for the ancestor of all vegetation table functions,
 \code{\link[labdsv:ordcomm]{ordcomm}} for an interactive implementation in package \pkg{labdsv},
-and \code{\link{VegsoupPartition}} for creating a partitions.
+and \code{\link{VegsoupPartition}} for creating partitions.
 }
 
 \examples{
@@ -69,10 +67,19 @@ x <- barmstein
 rownames(seriation(x))
 rownames(seriation(x, "packed"))
 
+# only plots, or only species
+rownames(seriation(x, mode = "Q"))
+head(colnames(seriation(x, mode = "R")))
+
 # use default print method of package Matrix
 require(Matrix)
 # zero are printed as dots and decimals are truncated to 0
 t(as(seriation(x, "dca"), "sparseMatrix"))
+
+# order plots within partitions
+data(windsfeld)
+y <- seriation(VegsoupPartition(windsfeld, k = 4))
+partitioning(y)
 }
 \keyword{ methods }
 

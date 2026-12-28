@@ -19,7 +19,6 @@
 
 \alias{bind,Species-method}
 
-\alias{species,Species-method}
 
 \alias{species,character-method}
 \alias{species,data.frame-method}
@@ -27,7 +26,7 @@
 \alias{species,Species-method}
 \alias{species,VegsoupVerbatim-method}
 
-\title{ Species Class}
+\title{ Species Class }
 
 \description{
   Data representation of species data in \emph{long format}, where each
@@ -42,7 +41,6 @@
   method with appropriate objects is also convenient (see \sQuote{Methods}).
   The \code{\link{stackSpecies}} function is useful when the data is in \emph{wide}
   format (plot by species matrix).
-
 }
 
 \section{Slots}{
@@ -57,17 +55,17 @@
 	  species observation, any numeric values are coerced to characters.
 	\item \code{"abbr"} typically contains unique abbreviations of a scientific
 	  latin name, although, any character string might be used (the full species name for example).
-	  It's handy however, to keep \code{abbr} short and intuitive. In any case, syntactic valid
+	  It is handy however, to keep \code{abbr} short and intuitive. In any case, syntactically valid
 	  names are automatically created using \code{\link{make.names}} (e.g. blanks will be dots).
 	\item \code{"layer"} assigns a layer/stratum to each observation, even if they are all the same
 	  (e.g. the data includes only a single herb layer)
 	\item \code{"cov"} contains an estimate of species abundance or performance (e.g. plant cover)
-	  coerced to as character, regardless if it is ordinal (e.g. Braun-Blanquet scale),
+	  coerced to character, regardless if it is ordinal (e.g. Braun-Blanquet scale),
 	  continuous (frequencies or counts) or simple presence.
    }
    
    The above outlined data columns must be available in order to create a \verb{Species} object
-   and the species methods detailed below relies they are present, named or in the order above.
+   and the methods detailed below rely on their presence, named or in the order above.
    
    Besides these mandatory columns and their rigid names and order, it is possible
    for an object of class \verb{Species} to contain more columns with
@@ -102,7 +100,7 @@
 		Returns class \code{data.frame}.
 
 	  \code{signature(obj = "SpeciesTaxonomy")}:
-		accessor function (\emph{slot 'taxonomy'}).
+		accessor function (\emph{slot 'species'}).
 		Returns class \code{Species}.
 		
 	  \code{signature(obj = "Vegsoup")}:
@@ -110,14 +108,15 @@
 		an object of class \verb{Species}. Use \code{species(species(obj))} to get the
 		\emph{slot 'data'}. \code{species(obj)@data} should be avoided.
 
-	  \code{signature(obj = "VergsoupVerbatim")}:
+	  \code{signature(obj = "VegsoupVerbatim")}:
 		promote \code{"VegsoupVerbatim"} object to class \verb{Species}.
 
 	}
 
 	\item{ species<- }{
 	  \code{signature(obj = "Vegsoup", value = "Species")}:
-		assign (possibly subset) with object of class \verb{Species}. 
+		assign (possibly subset) with object of class \verb{Species}, see
+		\code{\link{species<-}}.
 	}
 
 	\item{ nrow }{
@@ -128,7 +127,7 @@
 
 	\item{ dimnames }{
 	  \code{signature(x = "Species")}:
-		non unique dimnames. The dimnames that are constructed by pasting plot and layer collapsed
+		non unique dimnames. The dimnames are plots and abbreviations and layers collapsed
 		with \code{@}. Not to be called by the user.
 	}
 
@@ -155,17 +154,16 @@
 
 \section{Details}{
   The initialization step for the class involves some basic checks of data
-  integrity. If duplicated species are identified for a specific plot a
-  warning is issued and duplicates are dropped automatically. The same applies
-  to duplicated species abundances for plots. Finally an ordering of the form
-  \code{order(plot, layer, data)} is performed during initialization. None of
+  integrity. If a species is found repeatedly in the same layer of a plot a
+  message is given and only the first observation is retained, also if
+  abundances differ. The order of observations is not changed. None of
   the first four columns can contain \code{NA}, as this will not allow a valid
   object of the class to be built.
 
-  The design of the the class initialization method allows for data
+  The design of the class initialization method allows for data
   that have not been checked for data stringency. Such data might arise when
   field data was digitized without the help of a database system, for example, by
-  using spread sheet software. The default behavior is to  discard all ambiguities
+  using spread sheet software. The default behavior is to discard all ambiguities
   in the data (e.g. duplicated observations of species in the same plot
   and/or in the same stratum).
 
@@ -209,10 +207,20 @@ spc <- species(species(barmstein))
 s1 <- species(as.matrix(spc))
 class(s1)
 
+# create an object from scratch, the duplicated observation is dropped
+species(data.frame(plot = c("a1", "a1", "a1", "a2"),
+                   abbr = c("care firm", "sesl albi", "sesl albi", "care firm"),
+                   layer = "hl",
+                   cov = c("3", "1", "+", "2a")))
+
+# subset, observations of the moss layer
+s1[s1$layer == "ml", ]
+
 # combine two objects
 data(windsfeld)
 s2 <- species(windsfeld)
 ( s <- bind(s1, s2) )
+nrow(s) == nrow(s1) + nrow(s2)
 }
 \keyword{ classes }
 

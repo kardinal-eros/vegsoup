@@ -3,21 +3,21 @@
 \name{accuracy}
 
 \alias{accuracy}
-\alias{accuracy,VegsoupPartition-method}
+
 \alias{accuracy,VegsoupPartition,VegsoupPartition-method}
 
 \title{ Accuracy Statistics for Objects of class VegsoupPartition }
 
 \description{
   \code{accuracy} takes two objects inheriting from class
-  \code{'VegsoupPartition'} (\code{obj1} and \code{obj1}) and computes a
+  \code{'VegsoupPartition'} (\code{obj1} and \code{obj2}) and computes a
   cross-tabulation (contingency table) of reference (observed) (\code{obj1})
-  vs. compoarison (predicted) class memberships (\code{obj2}), and calculates
+  vs. comparison (predicted) class memberships (\code{obj2}), and calculates
   a range of statistics about prediction accuracy.
 }
 
 \usage{
-  accuracy(obj1, obj2)
+\S4method{accuracy}{VegsoupPartition,VegsoupPartition}(obj1, obj2)
 }
 
 \arguments{
@@ -27,7 +27,16 @@
 
 	\item{ obj2 }{
 	  a second object of class \code{'VegsoupPartition'} to compare to \code{obj1}.
+	  Both need the same plots in the same order and the same number of partitions.
 	}
+}
+
+\details{
+Partitions are compared by their numbers: a plot is classified correctly if it
+belongs to partition 1 in both objects, and so on. Clustering methods number
+partitions arbitrarily, even identical groups will appear as different if they are
+numbered differently. Relabel partitions beforehand if necessary, see
+\sQuote{Examples}.
 }
 
 \value{
@@ -52,16 +61,30 @@ A list with the following components:
 }
 
 \author{
-Adopted by Roland Kaiser for vegsoup from code by \emph{Antti Arppe} for function \code{crosstable.statistics} in package \pkg{polytomous}
+Adapted by Roland Kaiser for \pkg{vegsoup} from code by \emph{Antti Arppe} for
+function \code{crosstable.statistics} in package \pkg{polytomous}.
+}
 
+\seealso{
+\code{\link{confusion}}
 }
 
 \examples{
 require(vegsoup)
 data(windsfeld)
 
-prt1 <- VegsoupPartition(windsfeld, k = 10, method = "flexible")
-prt2 <- VegsoupPartition(windsfeld, k = 10, method = "pam")
+prt1 <- VegsoupPartition(windsfeld, k = 3, method = "flexible")
+prt2 <- VegsoupPartition(windsfeld, k = 3, method = "pam")
+
+accuracy(prt1, prt2)$accuracy
+
+# find the numbering of the second object that fits best
+p <- partitioningCombinations(prt1)
+perm <- as.matrix(expand.grid(1:3, 1:3, 1:3))
+perm <- perm[apply(perm, 1, function (x) !any(duplicated(x))), ]
+a <- apply(perm, 1, function (x) mean(x[partitioning(prt2)] == partitioning(prt1)))
+best <- perm[which.max(a), ]
+prt2 <- VegsoupPartition(windsfeld, clustering = best[partitioning(prt2)])
 
 accuracy(prt1, prt2)
 }

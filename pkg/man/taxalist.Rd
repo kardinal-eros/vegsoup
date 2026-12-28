@@ -15,7 +15,7 @@
 
 \description{
   Function \code{taxalist} simply returns a list of taxon names and a corresponding
-  unique key \code{"abbr"}. A listing for a particular plot (s single releveé) can be
+  unique key \code{"abbr"}. A listing for a particular plot (a single \enc{relevé}{releve}) can be
   obtained with function \code{relevee}.
 }
 
@@ -34,7 +34,7 @@
     \sQuote{Details}.
   }  
   \item{ format }{
-    logical. Format output.
+    logical. If \code{TRUE} return formatted text instead of a list.
   }
   \item{ plot }{
     Index or character giving a rowname (\code{rownames(obj)}), defaults to \code{1}, the first plot
@@ -47,14 +47,19 @@
 }
 
 \value{
-  A \code{"data.frame"} with two columns if \code{layered = FALSE}, or three
-  columns if \code{layered = FALSE}. The first giving the unique taxon key
-  (\code{'abbr'}), the second the full taxon name \code{'taxon'}, and the last
-  the layer (\code{'layer'}) where the taxon occurs in.
+  For \code{taxalist} a \code{"data.frame"} returned invisibly. If
+  \code{layered = FALSE} it has a row for each taxon and all columns of the
+  taxonomy, among them the unique taxon key (\code{'abbr'}) and the full taxon name
+  (\code{'taxon'}). If \code{layered = TRUE} it has a row for each combination of
+  taxon and layer and three columns, \code{'abbr'}, \code{'layer'} and
+  \code{'taxon'}.
+
+  For \code{relevee} a list with components \code{species} and \code{sites}, or a
+  character vector of lines if \code{format = TRUE}.
 }
 
-\note{
-  The taxalist method will not print anything to console.
+\seealso{
+\code{\link{taxon}}, \code{\link{splitAbbr}}, \code{\link{shapeSpecies}}
 }
 
 \author{ Roland Kaiser }

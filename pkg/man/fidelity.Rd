@@ -8,7 +8,6 @@
 
 \alias{FisherTest}
 \alias{FisherTest,VegsoupPartition-method}
-\alias{FisherTest,VegsoupPartitionFidelity-method}
 
 \alias{Phi}
 \alias{Phi,VegsoupPartition-method}
@@ -26,17 +25,17 @@
   \code{'VegsoupPartition'} and returns an extended object of class
   \code{\linkS4class{VegsoupPartitionFidelity}}. Function \code{fidelity} is
   based on the implementation of function \code{\link[indicspecies]{strassoc}}
-  in \pkg{indicspecies} and offers all it's methods plus some more
+  in \pkg{indicspecies} and offers all its methods plus some more
   (see \sQuote{Details}).
 
-  Functions \code{Phi} and \code{Indval} calculates the \emph{phi} and \emph{Indval}
+  Functions \code{Phi} and \code{Indval} calculate the \emph{phi} and \emph{Indval}
   statistics according to \code{phi} in package
   \pkg{optpart}, respectively, \code{\link[labdsv:indval]{indval}} of package
   \pkg{labdsv}. Function \code{FisherTest} is a slightly faster alternative to
-  \code{fidelity(obj, method = "fisher")}. \code{Phi} and \code{Indval} are
+  \code{fidelity(obj, method = "Fisher")}. \code{Phi} and \code{Indval} are
   also faster implementations compared to \code{fidelity} without option
-  \code{fast = TRUE}. All three methods do not return an \code{'VegsoupPartitionFidelity'}
-  object, but the requested statistic as a \code{"data.frame"}! \code{Indval(x)}
+  \code{fast = TRUE}. All three methods do not return a \code{'VegsoupPartitionFidelity'}
+  object, but just the requested statistic! \code{Indval(x)}
   returns the same values as \code{fidelity(x, method = "IndVal.g")}.
 }
 
@@ -45,8 +44,6 @@
 		 alternative = "greater", fast = FALSE, verbose = TRUE, ...)
 
 \S4method{FisherTest}{VegsoupPartition}(obj, alternative = "greater")
-
-\S4method{FisherTest}{VegsoupPartitionFidelity}(obj)
 
 \S4method{Phi}{VegsoupPartition}(obj)
 
@@ -57,25 +54,33 @@
 
 \arguments{
   \item{ obj }{
-	\code{'VegsoupPartition'} object.
+	\code{'VegsoupPartition'} object, \code{'VegsoupPartitionFidelity'} for
+	\code{getStat}.
    }
   \item{ method }{
-	indicator measure.
+	character. The fidelity measure, see \sQuote{Details}. Upper and lower case
+	letters are distinguished.
   }
   \item{ group }{
-	grouping variable.
+	integer. Number of a single partition to calculate values for. All
+	partitions are used if \code{NULL}.
   }
   \item{ nboot }{
-	number of boot straps, defaults to.
+	integer. Number of bootstrap samples to calculate confidence limits, none by default.
+	At least \code{2 / alpha} samples are necessary, i.e. 40 for the default of
+	\code{alpha}.
   }
   \item{ alpha }{
-	significance.
+	numeric. Significance level of confidence limits.
   }
   \item{ c }{
-	Forgot what that this is?
+	numeric. Only for individual based indices (\code{r.ind}, \code{r.ind.g},
+	\code{s.ind} and \code{s.ind.g}), the maximum number of individuals (or
+	abundance) of a species in a plot. Set it to the maximum of the cover scale,
+	e.g. 100 for percent cover.
   }
   \item{ fast }{
-	accelerate computations using package \code{parallel}.
+	logical. Accelerate computations using package \pkg{parallel}.
   }
   \item{ verbose }{
 	display computation status bar.
@@ -90,6 +95,8 @@
 }
 
 \details{
+Fidelity is calculated from presence/absence of species, except for methods \code{r.ind}, \code{r.ind.g}, \code{s.ind}, \code{s.ind.g} and \code{TCR}, that need abundances. \code{TCR} always uses the original cover values, whereas any standardization set by \code{\link{decostand}} applies to the others. Occurrences of a species in different layers are evaluated separately, use \code{\link{layers}} to combine them.
+
 Methods currently implemented for method \code{fidelity} include the following:
 
   \itemize{
@@ -101,8 +108,8 @@ Methods currently implemented for method \code{fidelity} include the following:
 	 \item \code{r.ind.g:} phi individual based, group equalised
 	 \item \code{s.ind:} square root of Indval A times Indval B
 	 \item \code{s.ind.g:} square root of Indval A.g * Indval B, group equalised
-	 \item \code{IndVal.g:} Indval, group equalised
-	 \item \code{IndVal:} Indval
+	 \item \code{IndVal.g:} Indval (A.g times B), group equalised
+	 \item \code{IndVal:} square root of Indval (A times B)
 	 \item \code{A.g:} Indval A, group equalised
 	 \item \code{A:} Indval A
 	 \item \code{B:} Indval B
@@ -124,9 +131,9 @@ Methods currently implemented for method \code{fidelity} include the following:
   a maximum of 100 and 1000. \code{TCR} needs a cover scale in percent.
 }
 \value{
-For \code{fidelity} an object of class \code{'VegsoupPartitionFidelity'}.
+For \code{fidelity} an object of class \code{\linkS4class{VegsoupPartitionFidelity}}. Values are accessed by \code{getStat} as a \code{matrix} with species as rows and partitions as columns. Bootstrap confidence limits are stored in slots \code{lowerCI} and \code{upperCI}.
 
-For \code{FisherTest} and \code{Phi} a \code{'matrix'} of values with species as rows and partitions as columns. Note, for class \code{\linkS4class{VegsoupPartitionFidelity}} \code{FisherTest} just extracts what was already calculated.
+For \code{FisherTest} and \code{Phi} a \code{matrix}, and for \code{Indval} a \code{data.frame} of values with species as rows and partitions as columns. Note, \code{FisherTest} returns probabilities, low values indicate high fidelity.
 }
 \references{
 Willner, W., Tichy, L., and Chytry, M. (2009). Effects of different fidelity measures and contexts on the determination of diagnostic species. Journal of Vegetation Science, 20(1):130-137.
@@ -149,7 +156,9 @@ Bruelheide, H. (2000). A new measure of fidelity and its application to defining
 Roland Kaiser, based on code from Miquel De \enc{Cáceres}{Caceres} Ainsa taken from function \code{\link[indicspecies:strassoc]{strassoc}} in package \pkg{indicspecies}.
 }
 \seealso{
-\code{\linkS4class{VegsoupPartitionFidelity}}
+\code{\linkS4class{VegsoupPartitionFidelity}}, \code{\link{SigFidelity}},
+\code{\link{Isamic}}, \code{\link{Indspc}}, \code{\link{Indpower}},
+\code{\link{differential}} and \code{\link{Latex}}
 }
 \note{
   Calculations can be computationally intensive -- be patient.
@@ -165,6 +174,24 @@ f <- fidelity(x)
 head(getStat(f))
 
 hist(f)
+
+# species with the highest values in each partition
+data(barmstein)
+x <- VegsoupPartition(barmstein, k = 2)
+f <- fidelity(x, "IndVal.g", verbose = FALSE)
+apply(getStat(f), 2, function (x) names(head(sort(x, decreasing = TRUE), 5)))
+
+# the same values
+all.equal(getStat(f), as.matrix(Indval(x)), check.attributes = FALSE)
+
+# other measures
+head(Phi(x))
+head(FisherTest(x))
+head(getStat(fidelity(x, "TCR", verbose = FALSE)))
+
+# bootstrap confidence limits
+f <- fidelity(x, nboot = 40, verbose = FALSE)
+head(cbind(lower = f@lowerCI[, 1], phi = getStat(f)[, 1], upper = f@upperCI[, 1]))
 }
 \keyword{ methods }
 \keyword{ multivariate }
