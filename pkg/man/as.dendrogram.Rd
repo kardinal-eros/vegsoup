@@ -82,7 +82,7 @@ x <- VegsoupPartition(windsfeld, k = 10)
 
 par(mfrow = c(3,3))
 
-# vegdist defaults to euclidean
+# vegdist defaults to bray
 vegdist(x)
  
 plot(as.hclust(x, "constancy"))
@@ -92,7 +92,7 @@ plot(as.hclust(x, "contingency"))
 # resetting invokes recalculation of the partitioning vector!
 # we will regenerate it afterwards
 p <- partitioning(x)
-vegdist(x) <- "bray"
+vegdist(x) <- "euclidean"
 x <- VegsoupPartition(x, method = "external", clustering = p)
 
 plot(as.hclust(x, "constancy"))

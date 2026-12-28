@@ -160,3 +160,12 @@ st <- function (...) {
 	c(ncol(species(species(r))), ncol(taxonomy(taxonomy(r))))
 }
 stopifnot(st() == c(5, 3), st(skip = TRUE) == c(4, 2))
+
+#	a cluster with a single plot is not taken for the name of a sites column
+data(barmstein)
+x <- VegsoupPartition(barmstein, k = 2)
+stopifnot(any(table(partitioning(x)) == 1))
+i <- which(table(partitioning(x)) == 1)[1]
+y <- partition(x, i)
+stopifnot(nrow(y) == 1, nrow(abundant(y)) > 0)
+stopifnot(getK(VegsoupPartition(barmstein[1, ], clustering = 1)) == 1)

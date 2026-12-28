@@ -32,7 +32,7 @@ VegsoupPartition(obj, k, method = c("ward", "flexible", "pam", "kmeans",
   }
   \item{ method }{
     clustering method, either one of the given names or a function. The default
-    is \code{"flexible"}. See \sQuote{Details}.
+    is \code{"ward"}. See \sQuote{Details}.
   }
   \item{ clustering }{
     an existing grouping, either a vector with one element for each plot or the
@@ -61,7 +61,9 @@ The function creates a partitioned object of class \code{'Vegsoup'} using
 several clustering methods. All methods except \code{"kmeans"} take a
 \code{'dist'} object as data argument, \code{\link{as.dist}(obj)}. Therefore the
 standardization and the dissimilarity measure set for the object
-(\code{\link{decostand}} and \code{\link{vegdist}}) determine the result.
+(\code{\link{decostand}} and \code{\link{vegdist}}) determine the result. If
+nothing was set these are untransformed cover values and Bray-Curtis
+dissimilarities (\code{"bray"}).
 \code{"kmeans"} uses the data matrix (\code{as.matrix(obj)}). Specific
 implementation details are given below:
 

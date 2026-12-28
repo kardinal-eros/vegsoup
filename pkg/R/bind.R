@@ -13,8 +13,8 @@
 		scale <- coverscale(allargs[[1]])
 	
 	#	test if all objects have the same distance set
-	#	if FALSE fall back to default eucliden
-	dist <- "euclidean"
+	#	if FALSE fall back to the default
+	dist <- "bray"
 	#	test for overlapping plot ids
 	tmp <- test <- unlist(sapply(allargs, rownames))
 	test <- length(test) == length(unique(test))

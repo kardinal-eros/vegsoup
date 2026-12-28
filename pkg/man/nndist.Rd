@@ -28,7 +28,7 @@
 \details{
   Dissimilarities are obtained by \code{\link{as.dist}(X)}. All
   measures are possible, also those without an upper limit such as
-  \code{"euclidean"}, the default of \code{\link{Vegsoup}}.
+  \code{"euclidean"}. The default is \code{"bray"}, see \code{\link{vegdist}}.
 
   If several plots are equally close the first one is returned.
 }

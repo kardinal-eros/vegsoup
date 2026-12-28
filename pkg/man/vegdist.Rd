@@ -57,7 +57,11 @@ Set or query the dissimilarity measure of an object (\code{vegdist}) and compute
   }
 }
 \details{
-  The default measure is \code{"euclidean"}. Note, the method returned by \code{decostand(x)} will be applied before
+  The default measure is \code{"bray"} (Bray-Curtis). It was \code{"euclidean"} up to
+  version 0.3-17. Objects saved with these versions keep the measure they were saved with.
+  Bray-Curtis dissimilarities need non-negative data. Set \code{"euclidean"} for
+  standardizations that are meant for, or result in negative values, e.g.
+  \code{"hellinger"}, \code{"chi.square"} and \code{"standardize"}. Note, the method returned by \code{decostand(x)} will be applied before
   calculation of the distance matrix. Use \code{vegdist(x)} to query which
   method is active for an object. The \code{print}, \code{show} and
   \code{summary} methods will report this value for a \code{Vegsoup*} object.
@@ -108,8 +112,8 @@ x <- barmstein
 # query dissimilarity measure set for the object
 vegdist(x)
 
-# change the default distance 'euclidean'
-vegdist(x) <- "bray"
+# change the default 'bray'
+vegdist(x) <- "jaccard"
 
 ( d <- as.dist(x) )
 class(d)
@@ -130,7 +134,7 @@ vegdist(x)
 p1 <- partitioning(x)
 
 # change vegdist
-vegdist(x) <- "bray"
+vegdist(x) <- "euclidean"
 p2 <- partitioning(x)
 
 table(p1, p2)
