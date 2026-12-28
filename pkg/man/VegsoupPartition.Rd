@@ -12,7 +12,7 @@ clustering algorithm, an existing grouping or a function.
 }
 
 \usage{
-VegsoupPartition(obj, k, method = c("ward", "flexible", "pam", "kmeans",
+VegsoupPartition(obj, k, method = c("flexible", "ward", "pam", "kmeans",
                  "optpart", "wards", "fanny", "FCM", "KM", "external"),
                  clustering, polish = FALSE, seed = NULL, verbose = FALSE,
                  ...)
@@ -32,7 +32,7 @@ VegsoupPartition(obj, k, method = c("ward", "flexible", "pam", "kmeans",
   }
   \item{ method }{
     clustering method, either one of the given names or a function. The default
-    is \code{"ward"}. See \sQuote{Details}.
+    is \code{"flexible"}. See \sQuote{Details}.
   }
   \item{ clustering }{
     an existing grouping, either a vector with one element for each plot or the

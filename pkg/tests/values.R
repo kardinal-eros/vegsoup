@@ -284,7 +284,7 @@ stopifnot(all.equal(as.matrix(as.dist(x))["p02", "p03"],
 x <- capture.output(show(X[1, ]))
 stopifnot(any(grepl("Taxon aa (hl) 10, Taxon cc (hl) 1", x, fixed = TRUE)))
 
-#	Bray-Curtis is the default dissimilarity, Ward the default clustering method
+#	Bray-Curtis is the default dissimilarity, flexible beta the default clustering method
 stopifnot(vegdist(X) == "bray", vegdist(bind(X[1, ], X[2, ])) == "bray")
 data(windsfeld)
 data(berchtesgaden)
@@ -292,7 +292,8 @@ data(barmstein)
 stopifnot(vegdist(windsfeld) == "bray", vegdist(berchtesgaden) == "bray",
 	vegdist(barmstein) == "bray")
 p <- VegsoupPartition(windsfeld, k = 8)
-stopifnot(p@partitioning.method == "ward",
-	identical(partitioning(p), partitioning(VegsoupPartition(windsfeld, k = 8, method = "ward"))))
+stopifnot(p@partitioning.method == "flexible",
+	identical(partitioning(p), partitioning(VegsoupPartition(windsfeld, k = 8, method = "flexible"))))
 d <- vegan::vegdist(as.matrix(windsfeld), "bray")
-stopifnot(all(partitioning(p) == cutree(cluster::agnes(d, method = "ward"), 8)))
+stopifnot(all(partitioning(p) == cutree(cluster::agnes(d, method = "flexible",
+	par.method = c(0.625, 0.625, -0.25, 0)), 8)))

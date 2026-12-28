@@ -2,7 +2,7 @@
 
 #	low level function to allow distance matrix as argument Xd and raw species matrix as argument X
 #	this speeds up calculation in OptimStride() 
-.VegsoupPartition <- function (obj, k, method = c("ward", "flexible", "pam", "kmeans", "optpart", "wards", "fanny", "FCM", "KM", "external"), clustering, polish = FALSE, seed = NULL, verbose = FALSE, X, Xd, ...) {
+.VegsoupPartition <- function (obj, k, method = c("flexible", "ward", "pam", "kmeans", "optpart", "wards", "fanny", "FCM", "KM", "external"), clustering, polish = FALSE, seed = NULL, verbose = FALSE, X, Xd, ...) {
 
 	CALL <- match.call()
 	
@@ -28,7 +28,7 @@
 	#	test function arguments
 	if (missing(method) & missing(clustering)) {
 		# the default
-		M <- method <- "ward"
+		M <- method <- "flexible"
 		if (verbose) cat("... Set default option", M)
 	}
 	else {
@@ -38,7 +38,7 @@
 		}
 		else {
 			# what we have in the function signature
-			METHODS <- c("ward", "flexible", "pam",
+			METHODS <- c("flexible", "ward", "pam",
 						 "kmeans", "optpart", "wards", "fanny",
 						 "FCM", "KM", "external")
 			M <- match.arg(method, METHODS)
@@ -284,7 +284,7 @@
 }
 
 #	exported function
-VegsoupPartition <- function (obj, k, method = c("ward", "flexible", "pam", "kmeans", "optpart", "wards", "fanny", "FCM", "KM", "external"), clustering, polish = FALSE, seed = NULL, verbose = FALSE, ...) {
+VegsoupPartition <- function (obj, k, method = c("flexible", "ward", "pam", "kmeans", "optpart", "wards", "fanny", "FCM", "KM", "external"), clustering, polish = FALSE, seed = NULL, verbose = FALSE, ...) {
 	
 	.VegsoupPartition(obj = obj, k = k, method = method, clustering = clustering, polish = polish,
 		seed = seed, verbose = verbose, ...)
