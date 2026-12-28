@@ -14,7 +14,7 @@ importFrom("utils", head, tail, str)
 
 importFrom("graphics", abline, plot, hist)
 
-importFrom("grDevices", "cm.colors", "heat.colors", "rgb", "xy.coords")
+importFrom("grDevices", "cm.colors", "hcl.colors", "heat.colors", "rgb", "xy.coords")
 
 importFrom("graphics", "axis", "frame", "identify", "image", "legend", "lines", "par",
            "plot.window", "points", "rect", "rug", "text", "title")
@@ -53,7 +53,7 @@ importFrom("cluster", ellipsoidhull, agnes, pam, silhouette, fanny)
 
 importFrom("vegclust", vegclustdist, defuzzify, hcr)
 
-importFrom("sf", st_as_sf, st_coordinates, st_crs,
+importFrom("sf", st_as_sf, st_coordinates, st_crs, "st_crs<-",
 	st_drop_geometry, st_geometry, st_intersects, st_is, st_is_empty,
 	st_point, st_set_crs, st_sf, st_sfc, st_transform)
 
