@@ -497,6 +497,9 @@ optimized using the below set of methods.
   \item{ \code{\link{opttdv}} }{
     modify partitioning as to optimize the total differential value
   }
+  \item{ \code{\link{optpred}} }{
+    modify partitioning as to optimize the prediction of species lists
+  }
  }
 
 }
