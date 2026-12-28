@@ -81,11 +81,14 @@
 		}
 		#	pad space to taxa (right) and layer (both sides)
 		#	this also ensures equal widths 
-		taxon <- .pad(taxon, max(sapply(taxon, nchar)) + pad, "right")
+		#	names of sites variables are in the same column and might be longer
+		width <- max(nchar(c(taxon, names(sites(obj)[, select, drop = FALSE]), "plot")))
+		taxon <- .pad(taxon, width + pad, "right")
 		layer <- .pad(.pad(txa$layer, nchar.layer + pad, "left"),
 						nchar.layer + (2 * pad), "right")
 		#	recode absences
-		m <- gsub("0", absence, m, fixed = TRUE)
+		#	compare complete values, zeros are also part of numbers and codes
+		m[m == "0"] <- absence
 		
 		#	species data block
 		x <- cbind(taxon, layer, m)
@@ -98,6 +101,11 @@
 					function (x) abbreviate(x, minlength = 1, strict = TRUE)
 				)
 			}
+		}
+		#	align values wider than a single character
+		width <- max(nchar(x[, -c(1,2)]))
+		if (width > 1) {
+			x[, -c(1,2)] <- .pad(x[, -c(1,2)], width, "left")
 		}
 		#	sparse layer annotation
 		x[duplicated(x[,2]), 2] <- format("", width = nchar(layer[1]))
@@ -150,6 +158,11 @@
 		z[, 2] <- format("", width = nchar(layer[1]))
 		#	add label
 		z[1,1] <- format("plot", width = nchar(taxon[1]))
+		
+		#	header has the same column width as the table
+		width <- max(nchar(x[, -c(1,2)]))
+		z[, -c(1,2)] <- .pad(z[, -c(1,2)], width, "left")
+		y[, -c(1,2)] <- .pad(y[, -c(1,2)], width, "left")
 		
 		#	combine parts
 		res <- rbind(z, y, x)

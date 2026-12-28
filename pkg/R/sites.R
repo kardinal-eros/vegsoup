@@ -39,7 +39,7 @@ setReplaceMethod("sites",
 	signature(obj = "Vegsoup", value = "sf"),
 	function (obj, value) {
 		pt <- st_geometry(value)
-		.checkPoints(pt)
+		.checkPoints(pt, empty = TRUE)
 		value <- st_drop_geometry(value)
 		#	added by as.sf()
 		if (identical(as.character(value$plot), rownames(value))) value$plot <- NULL

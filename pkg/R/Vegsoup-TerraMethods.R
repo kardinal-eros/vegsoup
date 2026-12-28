@@ -34,6 +34,7 @@ setMethod("ext",
 	signature(x = "Vegsoup"), 
 	function (x){ 
 		b <- bbox(x)
+		if (any(is.na(b))) stop("object has no coordinates", call. = FALSE)
 		e <- ext(x = c(b[ 1, ], b[ 2, ]))
 		return(e) 
 	}

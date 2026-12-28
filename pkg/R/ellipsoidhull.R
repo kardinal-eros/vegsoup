@@ -2,10 +2,12 @@
 ".ellipsoidhull" <- function (x, ...) {
 	res <- vector("list", length = getK(x))
 	names(res) <- seq_len(getK(x))
-	xy <- as.matrix(coordinates(x))[, 1:2, drop = FALSE]
+	i <- .located(x)
+	xy <- as.matrix(coordinates(x))[i, 1:2, drop = FALSE]
+	p <- partitioning(x)[i]
 
 	for (i in seq_len(getK(x))) {
-		xyi <- xy[partitioning(x) == i, , drop = FALSE]
+		xyi <- xy[p == i, , drop = FALSE]
 		#	there is no hull for less than 3 plots
 		if (nrow(xyi) >= 3) {
 			res[[i]] <- cluster::ellipsoidhull(x = xyi, ...)

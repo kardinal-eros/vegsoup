@@ -22,8 +22,11 @@
 		sub("/+$", "", server), as.integer(zoom),
 		utils::URLencode(language, reserved = TRUE), ll[, 2], ll[, 1])
 
+	#	plots without coordinates can't be located
+	query[st_is_empty(pt)] <- NA
+
 	#	plots can share coordinates
-	ask <- setdiff(unique(query), ls(.nominatimCache))
+	ask <- setdiff(unique(query[!is.na(query)]), ls(.nominatimCache))
 	failed <- 0
 	for (i in seq_along(ask)) {
 		Sys.sleep(wait)
@@ -43,7 +46,9 @@
 		x <- jsonlite::fromJSON(paste(x, collapse = "\n"), simplifyVector = FALSE)
 		assign(ask[i], list(x$address), envir = .nominatimCache)
 	}
-	return(lapply(query, function (x) get0(x, .nominatimCache, ifnotfound = list(NULL))[[1]]))
+	return(lapply(query, function (x) {
+		if (is.na(x)) NULL else get0(x, .nominatimCache, ifnotfound = list(NULL))[[1]]
+	}))
 }
 
 #	from country to settlement and optionally road
@@ -66,9 +71,11 @@
 ".coordinateString" <- function (ll, elevation, precision) {
 	masl <- ifelse(is.na(elevation), "", sprintf("%.0f masl, ", round(elevation / 10) * 10))
 	pm <- ifelse(is.na(precision), "", sprintf(", \u00B1%s m", format(precision, trim = TRUE)))
-	return(paste0(masl,
+	r <- paste0(masl,
 		sprintf("%.6f%s", abs(ll[, 2]), ifelse(ll[, 2] < 0, "S", "N")), ", ",
-		sprintf("%.6f%s", abs(ll[, 1]), ifelse(ll[, 1] < 0, "W", "E")), pm))
+		sprintf("%.6f%s", abs(ll[, 1]), ifelse(ll[, 1] < 0, "W", "E")), pm)
+	r[is.na(ll[, 1]) | is.na(ll[, 2])] <- NA
+	return(r)
 }
 
 #	pt: geometry of class sfc, data: data frame that might give the precision

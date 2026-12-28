@@ -133,9 +133,12 @@ The geometry always is in the same order as sites data and species. Function
   to set coordinates, where they have already been set (accounts for class
   Vegsoup only)! The coordinates method for class \code{\linkS4class{Sites}}
   tries to get coordinates from named variables longitude and latitude,
-  otherwise simulated coordinates in the unit square
-  (\code{runif(length(unique(obj$plot)), min = 0, max = 1)}) are returned.
-  A warning is raised if coordinates are present, but incomplete or invalid.
+  otherwise coordinates are missing (\code{NA}).
+  A warning is raised if coordinates are present, but incomplete or invalid,
+  the plots concerned have missing coordinates.
+  The geometry of plots without coordinates is an empty point. Such plots are
+  omitted from maps and by \code{bbox}. Methods \code{over} and \code{extract} return
+  \code{NA} for them, and \code{SpatialPointsVegsoup} raises an error.
   Columns of the matrix are named x and y (and z).
   Western longitudes and southern latitudes are either given with a minus sign
   or with the letters W and S.

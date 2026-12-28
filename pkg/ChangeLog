@@ -15,6 +15,15 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-28, version 0.3-20
+
+errors fixed that changed data without notice:
+write.verbatim() replaced any zero with the code for absences, 10 percent was printed as "1.", columns of values wider than one character are aligned, also if names of sites variables are longer than those of taxa
+layers() removed cover values below 0.5 percent from the species matrix, argument dec is increased if necessary
+bind() retains vegdist and decostand if they are the same for all objects, and gives a warning otherwise
+Vegsoup() raises an error for cover values that are not valid for the scales percentage (0 to 100), counts and frequency, a comma is accepted as decimal sign
+plots without coordinates have empty points, coordinates(x) returns NA, were random points in the unit square, only plots with invalid coordinates are affected if others are valid; random numbers are not used any more, results that depend on set.seed() before calling Vegsoup() may change
+
 --- 2026-12-28, version 0.3-19
 
 the default method of VegsoupPartition() is "flexible" (flexible beta, beta = -0.25), was "ward", use method = "ward" to obtain former results

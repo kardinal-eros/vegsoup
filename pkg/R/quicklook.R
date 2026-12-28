@@ -7,7 +7,8 @@ setGeneric("quicklook",
 #	group: partitions of plots or NULL
 ".quicklook" <- function (x, group = NULL, provider, radius = 6, ...) {
 	.needs("leaflet")
-	pt <- .geometry(x)
+	i <- .located(x)
+	pt <- .geometry(x)[i]
 	if (is.na(st_crs(pt))) {
 		#	coordinates without reference system can only be used if they are degrees
 		xy <- st_coordinates(pt)
@@ -19,9 +20,10 @@ setGeneric("quicklook",
 	}
 	xy <- st_coordinates(st_transform(pt, 4326))
 
-	label <- rownames(x)
+	label <- rownames(x)[i]
 	color <- "#D7301F"
 	if (!is.null(group)) {
+		group <- group[i]
 		label <- paste0(label, ", partition ", group)
 		k <- sort(unique(group))
 		pal <- hcl.colors(length(k), "Dark 3")

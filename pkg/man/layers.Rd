@@ -42,8 +42,8 @@
   }
   \item{ dec }{
 	integer. Number of decimals for calculation, defaults to \code{0}. If this
-	is not appropriate for \code{coverscale(obj)}, the value is increased as
-	necessary.
+	is not appropriate for \code{coverscale(obj)}, or if the lowest cover value
+	would be rounded to zero, the value is increased as necessary.
   }
   \item{ value }{
 	character. Permutation of \code{layers(obj)} to reorder layers.

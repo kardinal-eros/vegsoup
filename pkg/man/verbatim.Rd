@@ -152,7 +152,9 @@ header(x)
   }
   \item{ abbreviate }{
     Truncate abundance values to width 1 using \code{abbreviate(x, minlength =
-    1, strict = TRUE)}.
+    1, strict = TRUE)}. This applies to ordinal cover scales only. Wider values,
+    e.g. percentages, are aligned to the right, but \code{read.verbatim} can't read
+    such a table.
   }
   \item{ rule }{
     Integer vector of length equal to the number of plots \code{nrow(obj)}.

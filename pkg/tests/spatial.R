@@ -26,7 +26,7 @@ stopifnot(all.equal(
 	cbind(c(-13.45, -13.45, -13.45, 13.45, 13.45, 13.45),
 		c(47.1, -47.1, -47.1, 47.1, 47.1, 47.1))))
 
-#	random coordinates only with a warning if there was something to use
+#	missing coordinates, with a warning only if there was something to use
 stopifnot(warns(coordinates(st(c("13.45", "abc"), c("47.1", "47.2")))))
 stopifnot(warns(coordinates(st(c("13.45", NA), c("47.1", "47.2")))))
 x <- st("13.45", "47.1")

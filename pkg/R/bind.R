@@ -12,9 +12,22 @@
 	else
 		scale <- coverscale(allargs[[1]])
 	
-	#	test if all objects have the same distance set
-	#	if FALSE fall back to the default
-	dist <- "bray"
+	#	retain dissimilarity and standardization if they are the same for all objects,
+	#	otherwise fall back to the defaults
+	dist <- unique(lapply(allargs, vegdist))
+	if (length(dist) == 1) {
+		dist <- dist[[1]]
+	} else {
+		dist <- "bray"
+		warning("different values for vegdist, set to default \"bray\"", call. = FALSE)
+	}
+	stand <- unique(lapply(allargs, decostand))
+	if (length(stand) == 1) {
+		stand <- stand[[1]]
+	} else {
+		stand <- NULL
+		warning("different values for decostand, set to default NULL", call. = FALSE)
+	}
 	#	test for overlapping plot ids
 	tmp <- test <- unlist(sapply(allargs, rownames))
 	test <- length(test) == length(unique(test))
@@ -62,6 +75,7 @@
 		taxonomy = z,
 		coverscale = scale,
 		dist = dist,
+		decostand = new("decostand", method = stand),
 		layers = as.character(unique(x$layer)),
 		group = rep(integer(1), nrow(y))
 		)
@@ -91,10 +105,16 @@ setMethod("bind",
 	k <- sapply(allargs, getK)
 	p <- sapply(allargs, partitioning, simplify = FALSE)
 	d <- sapply(allargs, vegdist)
-	s <- sapply(allargs, decostand)
+	s <- lapply(allargs, decostand)
 	
 	if (length(unique(d)) != 1)
-		warning("different values for vegdist")
+		warning("different values for vegdist, use the most frequent", call. = FALSE)
+	if (length(unique(s)) != 1)
+		warning("different values for decostand, use the most frequent", call. = FALSE)
+	#	most frequent settings
+	d <- names(sort(table(d), decreasing = TRUE))[1]
+	i <- match(s, unique(s))
+	s <- unique(s)[[which.max(tabulate(i))]]
 	#	vector to add to partition
 	a <- cumsum(k)
 	a <- c(0, a[-n])
@@ -103,17 +123,18 @@ setMethod("bind",
 	p <- unlist(sapply(seq_len(n), function (i) p[[i]] + a[i], simplify = FALSE))
 	
 	#	revert to Vegsoup and bind, this implies reordering!
-	r <- do.call("bind", sapply(allargs, as, "Vegsoup"))
+	r <- do.call("bind", lapply(allargs, function (x) {
+		x <- as(x, "Vegsoup")
+		x@dist <- d
+		x@decostand <- new("decostand", method = s)
+		return(x)
+	}))
 	
 	#	reorder to partitioning vector
 	r <- r[match(names(p), rownames(r)), ]
 	
 	r <- VegsoupPartition(r, method = "external", clustering = p)
 	
-	#	set vegdist and decostand to the most frequent
-	r@dist <- names(sort(table(d), decreasing = TRUE))[1]
-	r@decostand <- new("decostand", method = names(sort(table(s), decreasing = TRUE))[1])
-
 	return(r)
 }	
 
