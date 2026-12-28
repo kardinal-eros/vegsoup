@@ -143,7 +143,7 @@ obj <- Vegsoup(XZ, Y, coverscale = "braun.blanquet")
 obj
 @
 
-Coordinates are taken from the variables \verb@longitude@ and \verb@latitude@ (decimal degrees, WGS 84). These names are mandatory. If they are missing, \emph{random} coordinates in the unit square are assigned, without a warning if neither variable is present. Check with \verb@coordinates(obj)@ before using spatial methods.
+Coordinates are taken from the variables \verb@longitude@ and \verb@latitude@ (decimal degrees, WGS 84). These names are mandatory. If they are missing, the object has no coordinates, \verb@coordinates(obj)@ returns \verb@NA@, and spatial methods omit these plots.
 
 \subsection{From files}
 \label{sec:files}

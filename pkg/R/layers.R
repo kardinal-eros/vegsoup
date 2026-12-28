@@ -57,6 +57,17 @@
 					min(coverscale(obj)@lims), "!")
 			}	
 		}
+	} else {
+		#	rounding must not remove species with low cover
+		test <- suppressWarnings(as.numeric(species(obj)$cov))
+		test <- test[is.finite(test) & test > 0]
+		if (length(test) > 0) {
+			d <- dec
+			while (round(min(test), dec) == 0 & dec < 15) dec <- dec + 1
+			if (verbose & dec > d) {
+				message("set dec to ", dec, ", lowest cover is ", min(test), "!")
+			}
+		}
 	}
 
 	ii <- rownames(obj)	# original order
@@ -129,7 +140,7 @@
 						round((1 - prod(1 - x / max(Y@lims))) * max(Y@lims), dec)
 					})
 			}
-			#	critical! returns 0 for e.g. 0.1 if dec = 0
+			#	dec has been increased if low cover values demand it
 			else {
 				aggregate(cov ~ plot + abbr + layer, data = X,
 					FUN = function (x) {

@@ -64,11 +64,26 @@
 }
 
 #	hidden function to check geometry supplied by the user
-".checkPoints" <- function (x) {
-	if (!all(st_is(x, "POINT")) || any(st_is_empty(x))) {
+#	empty: allow empty points, they represent missing coordinates
+".checkPoints" <- function (x, empty = FALSE) {
+	if (!all(st_is(x, "POINT")) || (!empty && any(st_is_empty(x)))) {
 		stop("need geometry type POINT for all plots", call. = FALSE)
 	}
 	invisible(TRUE)
+}
+
+#	hidden function to find plots with coordinates, returns a logical vector
+#	raises an error if there are none
+".located" <- function (obj) {
+	r <- !st_is_empty(.geometry(obj))
+	if (!any(r)) {
+		stop("object has no coordinates", call. = FALSE)
+	}
+	if (any(!r)) {
+		warning("omit plot(s) without coordinates: ",
+			paste(rownames(obj)[!r], collapse = ", "), call. = FALSE)
+	}
+	return(r)
 }
 
 #	hidden function to check argument sp.points, returns geometry in order of plots
@@ -149,7 +164,11 @@ setMethod("bbox",
 	signature(obj = "Vegsoup"),
 	function (obj) {
 		xy <- coordinates(obj)
-		r <- t(apply(xy, 2, range))
+		#	plots without coordinates have no extent
+		r <- t(apply(xy, 2, function (x) {
+			x <- x[!is.na(x)]
+			if (length(x) > 0) range(x) else c(NA_real_, NA_real_)
+		}))
 		dimnames(r) <- list(colnames(xy), c("min", "max"))
 		return(r)
 	}
@@ -215,7 +234,7 @@ setMethod("proj4string",
 	return(r)
 }
 
-#	hidden function to find coordinates, otherwise generate random points
+#	hidden function to find coordinates, missing coordinates are NA
 ".coordinatesSites" <- function (obj) {
 	#	objects of class Sites are ordered by plot and variable
 	p <- unique(obj$plot)
@@ -232,19 +251,18 @@ setMethod("proj4string",
 			warning("missing or invalid coordinates for plot",
 				ifelse(sum(test) > 1, "s: ", " "),
 				paste(p[test], collapse = ", "),
-				"\nuse random pattern for all plots", call. = FALSE)
+				call. = FALSE)
+			r[test, ] <- NA
 		}
-		random <- any(test)
 	} else {
 		if (!is.null(x) | !is.null(y)) {
 			warning("need both variables longitude and latitude, ",
-				"use random pattern for all plots", call. = FALSE)
+				"coordinates are missing for all plots", call. = FALSE)
 		}
-		random <- TRUE
+		r <- matrix(NA_real_, nrow = n, ncol = 2, dimnames = list(NULL, c("x", "y")))
 	}
 
-	if (random) r <- cbind(x = runif(n), y = runif(n))
-	dimnames(r)[[1]] <- p
+	rownames(r) <- p
 	return(r)
 }	
 
@@ -280,6 +298,10 @@ setGeneric("SpatialPointsVegsoup",
 setMethod("SpatialPointsVegsoup",
 	signature(obj = "Vegsoup"),
 	function (obj) {
+		if (any(st_is_empty(.geometry(obj)))) {
+			stop("class SpatialPointsDataFrame does not allow missing coordinates, ",
+				"use as.sf()", call. = FALSE)
+		}
 		xy <- coordinates(obj)
 		d <- data.frame(plot = rownames(xy), row.names = rownames(xy),
 			stringsAsFactors = FALSE)

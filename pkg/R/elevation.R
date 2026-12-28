@@ -78,8 +78,9 @@
 				" (CC BY 3.0 AT, geoland.at, (c) 2017 Manfred Egger)")
 		}
 	}
-	if (source != "austria" & any(is.na(r))) {
-		i <- which(is.na(r))
+	if (source != "austria" & any(is.na(r) & !st_is_empty(pt))) {
+		#	plots without coordinates can't be located
+		i <- which(is.na(r) & !st_is_empty(pt))
 		r[i] <- .elevationOpentopodata(pt[i], dataset)
 		n <- sum(!is.na(r[i]))
 		if (n > 0) {

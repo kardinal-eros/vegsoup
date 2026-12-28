@@ -55,11 +55,14 @@ setMethod("show",
 }
 
 .spatial.summary <- function (x) {
+	n <- sum(st_is_empty(.geometry(x)))
+	if (n == nrow(x)) return("\nextent           : no coordinates")
 	res <- paste(
 		"\nproj4string      :", proj4string(x),
 		"\nextent           :",
 			paste(paste(bbox(x)[1,], bbox(x)[2,]), collapse = " "),
-			" (lng lat / min max)")
+			" (lng lat / min max)",
+		if (n > 0) paste0("\nno coordinates   : ", n, " plot(s)"))
 	res
 }
 

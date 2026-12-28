@@ -69,7 +69,10 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
   }
   \item{ coverscale }{
     Abundance scale of the observations. Possible choices include all
-    definitions given by \code{\link{Coverscale}}.
+    definitions given by \code{\link{Coverscale}}. An error is raised if the data
+    does not match the scale. Values of scale \code{"percentage"} must be numbers
+    from 0 to 100, those of \code{"counts"} and \code{"frequency"} must not be
+    negative. A comma is accepted as decimal sign.
   }
   \item{ group }{
     integer. A-priori grouping of plots, can be missing. See \code{\link{apriori}}.
@@ -81,8 +84,8 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
   \item{ sp.points }{
     Points of class \code{"sf"} or \code{SpatialPointsDataFrame}. If missing, it is tried
     to obtain coordinates from argument \code{'y'}, the sites data. If
-    coordinate information can not be successfully extracted, a random point
-    pattern in the unit square is generated. The object needs a column
+    coordinate information can not be successfully extracted, plots have no
+    coordinates (\code{NA}), see \code{\link{coordinates}}. The object needs a column
     \code{plot} with an entry for each plot in \code{x}. Its coordinate
     reference system is retained, \code{proj4string} only applies if there is none.
   }

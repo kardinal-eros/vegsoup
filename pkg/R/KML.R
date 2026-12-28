@@ -118,7 +118,7 @@
 		"</Document>",
 		"</kml>")
 	
-	#	obj = sp
+	x <- x[.located(x), ]
 	sl <- species(species(x)) #! get slot data
 	sl$taxon <- taxon(x)[match(sl$abbr, taxonomy(x)$abbr)]
 	#	resort to layers(x)
@@ -276,6 +276,8 @@ stylemap <- c(sapply(paddle.file, .stylemap.numbers))
 
 points <- data.frame(partitioning = paddle.identifier,
 	coordinates(x), plot = rownames(x), stringsAsFactors = FALSE)
+
+points <- points[.located(x), ]
 
 #	in case coordinates returns dimnames other than x and y
 names(points)[ 2:3 ] <- c("x", "y")

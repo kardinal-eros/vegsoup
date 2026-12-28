@@ -140,7 +140,7 @@
       \code{signature(x = "Sites")}:
         method to retrieve matrix of coordinates from object.
         The method assumes to find values for variables \code{longitude} and
-        \code{latitude}. If not present a random pattern is returned, see
+        \code{latitude}. If not present coordinates are \code{NA}, see
         \code{\link{coordinates}}.
     }
   }

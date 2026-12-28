@@ -1,3 +1,27 @@
+#	hidden function to check values of continuous cover scales
+#	x: object of class Species, returns cover with decimal points
+".validCover" <- function (x, scale) {
+	r <- x$cov
+	i <- grep("^[[:blank:]]*[+-]?[0-9]*,[0-9]+[[:blank:]]*$", r)
+	r[i] <- sub(",", ".", r[i], fixed = TRUE)
+	
+	v <- suppressWarnings(as.numeric(r))
+	test <- !is.finite(v) | v < 0
+	#	other scales have no upper limit
+	if (scale == "percentage") test <- test | v > 100
+	
+	if (any(test)) {
+		i <- which(test)
+		n <- length(i)
+		i <- head(i, 10)
+		stop("coverscale does not match data, invalid value(s) for scale \"",
+			scale, "\":\n",
+			paste0("plot ", x$plot[i], ", ", x$abbr[i], ": ", x$cov[i], collapse = "\n"),
+			if (n > 10) paste0("\n... and ", n - 10, " more"), call. = FALSE)
+	}
+	return(r)
+}
+
 Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4string = "EPSG:4326", stringsAsFactors = TRUE, verbose = FALSE) {
 	if (!missing(sp.polygons))
 		stop("argument sp.polygons is defunct, objects do not store polygons any more", call. = FALSE)
@@ -130,8 +154,10 @@ Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4st
 		test <- any(is.na(factor(x$cov,	xs@codes, xs@lims)))
 		if (test) stop("coverscale does not match data", call. = FALSE)
 	}
-	#	test needed if continuous?
-	if (is.continuous(xs)) {
+	#	test if values of continuous scales are valid,
+	#	"as.is" and "pa" accept any value
+	if (is.continuous(xs) && xs@name %in% c("percentage", "counts", "frequency")) {
+		x$cov <- .validCover(x, xs@name)
 	}
 	#	grouping
 	if (missing(group))	{
