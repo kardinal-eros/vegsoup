@@ -166,6 +166,8 @@ seriation(dta, "packed")
 as.data.frame(as.matrix(seriation(dta, "packed"), "character", "r"))
 
 #	partitioning methods
+#	Euclidean distances give two clusters of three plots, the default a singleton
+vegdist(dta) <- "euclidean"
 prt <- VegsoupPartition(dta, k = 2)
 
 fid <- fidelity(prt, verbose = TRUE)

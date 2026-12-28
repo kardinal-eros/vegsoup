@@ -157,7 +157,7 @@ Vegsoup <- function (x, y, z, coverscale, group, sp.points, sp.polygons, proj4st
 		coverscale = xs,
 		layers = as.character(unique(x$layer)),
 		decostand = new("decostand", method = NULL),
-		dist = "euclidean",
+		dist = "bray",
 		group = group)
 		
 	return(r)

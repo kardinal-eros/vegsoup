@@ -30,5 +30,8 @@ for (i in names(windsfeld)) {
 	windsfeld@sites[[i]] <- utf8(list(windsfeld@sites[[i]]))[[1]]
 }
 
+#	the object in vegsoup-data was saved with the former default
+vegdist(windsfeld) <- "bray"
+
 stopifnot(validObject(windsfeld, complete = TRUE))
 save(windsfeld, file = file.path("data", "windsfeld.rda"), compress = "xz", version = 2)

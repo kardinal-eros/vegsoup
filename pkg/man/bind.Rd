@@ -39,7 +39,7 @@ the first object. An error is raised if it is missing for some, but not all
 objects. See \code{\link{proj4string}} to assign it.
 
 The dissimilarity measure and the standardization of \code{Vegsoup} objects are
-not retained, but set to the defaults (\code{"euclidean"} and none), see
+not retained, but set to the defaults (\code{"bray"} and none), see
 \code{\link{vegdist}} and \code{\link{decostand}}. For \code{VegsoupPartition}
 objects they are set to the most frequent values obtained from the input objects.
 

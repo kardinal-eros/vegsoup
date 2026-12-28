@@ -43,6 +43,8 @@ best <- function (x, p, minsiz) {
 }
 
 #	each iteration carries out the best move, until there is none
+#	Euclidean distances give two clusters of three plots, the default a singleton
+vegdist(barmstein) <- "euclidean"
 x <- VegsoupPartition(barmstein, k = 2)
 p <- partitioning(x)
 stopifnot(partitioning(optindval(x, maxitr = 1, minsiz = 1)) == best(x, p, 1))

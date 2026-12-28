@@ -15,6 +15,12 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-28, version 0.3-18
+
+the default of vegdist(x) is "bray", was "euclidean", this changes the result of VegsoupPartition() and all other methods that use dissimilarities if vegdist(x) was not set, use vegdist(x) <- "euclidean" to obtain former results, the data sets are changed accordingly
+VegsoupPartition() without argument method uses "ward" as before, the help page and the code named "flexible"
+abundant() and quantile() of an object with a single plot failed
+
 --- 2026-12-28, version 0.3-17
 
 quicklook() draws an interactive map with package leaflet, Google Maps requires a registered API key by now, package googleVis is not needed any more

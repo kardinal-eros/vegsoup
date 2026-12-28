@@ -28,7 +28,7 @@
 	#	test function arguments
 	if (missing(method) & missing(clustering)) {
 		# the default
-		M <- method <- "flexible"
+		M <- method <- "ward"
 		if (verbose) cat("... Set default option", M)
 	}
 	else {
@@ -53,7 +53,8 @@
 
 			M <- method <- "external"
 			
-			if (length(clustering) == 1) {
+			#	a single plot can have a single value
+			if (length(clustering) == 1 && !(nrow(obj) == 1 && is.numeric(clustering))) {
 				sel <- pmatch(clustering, names(obj))
 				if (!is.na(sel)) {
 					clustering <- as.vector(sites(obj)[, sel])
