@@ -1,5 +1,5 @@
 Package: vegsoup
-Version: 0.3-16
+Version: 0.3-17
 Date: 2026-12-28
 Title: Classes and Methods for Phytosociology
 Authors@R: c(person("Roland", "Kaiser", role = c("aut", "cre"),
@@ -14,7 +14,7 @@ Imports: methods, parallel,
 	mefa, gclus,
 	pbapply, Matrix, XML, RColorBrewer, coenocliner
 Suggests: misc3d, maps, mapdata, vegdata, Hmisc,
-	googleVis, jsonlite
+	leaflet, jsonlite
 Description: S4 classes for phytosociological data. The classes document
 	community samples, sites data, taxonomy and spatial representation.
 	Methods are provided for data manipulation, multivariate analysis,

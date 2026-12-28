@@ -15,6 +15,11 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-28, version 0.3-17
+
+quicklook() draws an interactive map with package leaflet, Google Maps requires a registered API key by now, package googleVis is not needed any more
+quicklook() has a method for partitions with colors and a legend, new argument provider to select background maps, coordinates are transformed to longitude and latitude
+
 --- 2026-12-28, version 0.3-16
 
 reverseGeocode() uses OpenStreetMap data served by Nominatim and the services of elevation(), a registration is not needed, new arguments route, language and server

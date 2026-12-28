@@ -612,7 +612,7 @@ with the following methods.
     histogram of species occurrences, richness or fidelity values
   }
   \item{ \code{\link{quicklook}} }{
-    open a browser window and plot pushpins of plot coordinates
+    open an interactive map of plot locations
   }
   \item{ \code{\link{ellipsoidhull}} }{
     add ellipsoid hulls of partitions to a map

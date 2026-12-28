@@ -255,3 +255,36 @@ if (requireNamespace("jsonlite", quietly = TRUE)) {
 stopifnot(identical(vegsoup:::.coordinateString(cbind(c(13.0044, -3), c(47.7125, -40)),
 	c(1234, NA), c(5, NA)),
 	c("1230 masl, 47.712500N, 13.004400E, \u00B15 m", "40.000000S, 3.000000W")))
+
+#	quicklook(), the map is not opened in non-interactive sessions
+if (requireNamespace("leaflet", quietly = TRUE)) {
+	data(windsfeld)
+	calls <- function (m, method) {
+		Filter(function (i) i$method == method, m$x$calls)
+	}
+	m <- quicklook(windsfeld)
+	stopifnot(inherits(m, "leaflet"), length(calls(m, "addProviderTiles")) == 2,
+		length(calls(m, "addLayersControl")) == 1, length(calls(m, "addLegend")) == 0)
+	a <- calls(m, "addCircleMarkers")[[1]]$args
+	stopifnot(all.equal(cbind(a[[2]], a[[1]]), unname(coordinates(windsfeld))))
+	#	projected coordinates are transformed
+	y <- spTransform(windsfeld, CRS("EPSG:31287"))
+	b <- calls(quicklook(y), "addCircleMarkers")[[1]]$args
+	stopifnot(all.equal(b[1:2], a[1:2], tolerance = 1e-7))
+	#	without reference system only degrees can be used
+	y@sites <- sf::st_set_crs(y@sites, NA)
+	stopifnot(fails(quicklook(y), "reference system is missing"))
+	y <- windsfeld
+	y@sites <- sf::st_set_crs(y@sites, NA)
+	b <- calls(quicklook(y), "addCircleMarkers")[[1]]$args
+	stopifnot(all.equal(b[1:2], a[1:2]))
+	#	one color for each partition, a single map does not need a control
+	x <- VegsoupPartition(windsfeld, k = 3)
+	m <- quicklook(x, provider = "BasemapAT.basemap", radius = 4)
+	stopifnot(length(calls(m, "addLayersControl")) == 0)
+	l <- calls(m, "addLegend")[[1]]$args[[1]]
+	b <- calls(m, "addCircleMarkers")[[1]]$args
+	stopifnot(length(unique(l$colors)) == 3, b[[3]] == 4,
+		all(b[[6]]$fillColor == l$colors[partitioning(x)]))
+	stopifnot(fails(quicklook(x, provider = "none"), "."))
+}

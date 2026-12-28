@@ -442,7 +442,7 @@ before 0.3-0.
 	}
 	\item{quicklook}{
 	  \code{signature(obj = "Vegsoup")}:
-	  opens a map in a browser window.
+	  opens an interactive map in a browser window.
 	}
 
 %% 16
