@@ -15,6 +15,11 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-28, version 0.3-22
+
+decostand method "cap" is much faster, the values are unchanged
+decostand method "cap" gives a warning if layers with the usual names are not ordered from the lowest to the uppermost, sums were calculated in the wrong direction without notice, e.g. for the default order of data set windsfeld
+
 --- 2026-12-28, version 0.3-21
 
 predict() assigns new plots to the partitions of an existing partitioning, either by distance to centroids or by the frequencies of species, and gives the assignment of the plots of the partitioning if left out

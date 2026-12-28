@@ -114,33 +114,30 @@ setReplaceMethod("decostand",
 
 #	cumulative abundance profile
 #	De Caceres et al. 2013 Methods in Ecology and Evolution 4: 1167-1177
+#	the value in a layer is the cover in this layer plus the cover in all layers above,
+#	only layers where the species was observed get a value
+#	layers(x) must be ordered from the lowest to the uppermost layer
 cap <- function (x, asVegsoup = FALSE) {
-	a <- as.array(x, mode = "numeric") # default is ?
-	X <- species(species(x))
-		
-	#	reverse array, bring upper layer in front
-	#	hl > sl > tl 
-	a <- a[, , dim(a)[3]:1, drop = FALSE]
-	#	we need the names
-	n <- dimnames(a)
-	
-	#	apply cumsum over array
-	#	we get values for lower layers if an upper one has a value
-	#	we fix that by comparison with species object X
-	r <- sapply(apply(a, 2:1, cumsum), unlist)
+	.checkLayerOrder(layers(x))
+	X <- species(species(x))[, 1:4] #! get slot data
+	v <- indices(x, "numeric")$x
+	if (anyNA(v)) stop("cover scale codes do not match data", call. = FALSE)
 
-	#	cast to long format
-	#	dim(a)[1] = plot, dim(a)[2] = abbr, dim(a)[3] = layer
-	i <- rep(n$plot, each = dim(a)[2] * dim(a)[3])         # plots
-	j <- rep(n$abbr, each = dim(a)[3], times = dim(a)[1])  # species
-	z <- rep(n$layer, dim(a)[2] * dim(a)[1])               # layers
-	r <- data.frame(plot = i, abbr = j, layer = z, cov = as.character(r))
+	#	species in plots, running sums from the uppermost layer downwards
+	i <- match(X$abbr, unique(X$abbr))
+	g <- (match(X$plot, unique(X$plot)) - 1) * max(i, 0) + i
+	g <- match(g, unique(g))
+	s <- numeric(max(g, 0))
+	for (l in rev(layers(x))) {
+		i <- which(X$layer == l)
+		s[g[i]] <- s[g[i]] + v[i]
+		v[i] <- s[g[i]]
+	}
+	X$cov <- as.character(v)
 
-	#	we must compare plot, abbr and layer select the observations to retain
-	xi <- sprintf("%s%s%s", X[, 1], X[, 2], X[, 3])
-	ri <- sprintf("%s%s%s", r[, 1], r[, 2], r[, 3])
-	
-	r <- species(r[match(xi, ri), ])
+	#	plots, species and layers are the same, no need to validate again
+	r <- x@species
+	r@data <- X
 	if (asVegsoup) {
 		x@species <- r
 		x@coverscale <- Coverscale("as.is") # must change
@@ -148,4 +145,20 @@ cap <- function (x, asVegsoup = FALSE) {
 	} else {
 		return(r)
 	}
+}
+
+#	the order of layers can only be tested for the usual names, e.g. tl1, tl2, sl, hl and ml
+.checkLayerOrder <- function (x) {
+	i <- match(sub("[0-9]*$", "", x), c("ml", "hl", "sl", "tl"))
+	if (anyNA(i)) return(invisible(TRUE))
+	#	tl1 is above tl2
+	n <- as.integer(sub("^[a-z]*", "0", x))
+	r <- !is.unsorted(order(order(i, -n)))
+	if (!r) {
+		warning("cumulative abundance profiles need layers ordered from the lowest",
+			" to the uppermost, but layers(x) is ", paste(x, collapse = ", "),
+			", use layers(x) <- c(", paste0("\"", x[order(i, -n)], "\"", collapse = ", "), ")",
+			call. = FALSE)
+	}
+	return(invisible(r))
 }

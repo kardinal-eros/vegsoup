@@ -59,7 +59,18 @@
   \enc{Cáceres}{Caceres} et al. 2013). It is always applied first, any additional
   method follows. This standardization is
   especially suited for forest vegetation when vertical stand structure
-  is available (vegetation layers).
+  is available (vegetation layers). The value of a species in a
+  layer is its cover in this layer plus its cover in all layers above. Hence, \code{layers(x)} must be ordered from
+  the lowest to the uppermost layer, use \code{\link{layers<-}} to change the
+  order. A warning is given if layers have the usual names (e.g. \code{"ml"},
+  \code{"hl"}, \code{"sl"}, \code{"tl2"} and \code{"tl1"}) and their order
+  differs. The order of layers with other names is not tested. Sums can exceed
+  100 percent.
+
+  In contrast to the original definition, only layers where a species was
+  observed in a plot get a value. A tree without regeneration has no value in the
+  layers below. The occurrences of species (\code{as.logical(x)}) are thus not
+  affected.
 }
 
 \value{
@@ -142,9 +153,9 @@ x <- windsfeld
 # subset forest plots
 x <- x[x$tcov1 != 0 | x$tcov2 != 0, ]
 
-#	order layers
+# order layers from the lowest to the uppermost
 layers(x)
-layers(x) <- layers(x)[c(2,1,3,5,4)]
+layers(x) <- c("ml", "hl", "sl", "tl2", "tl1")
 
 # select woody species
 j <- c("lari.deci", "pinu.mugo", "sorb.aucu",

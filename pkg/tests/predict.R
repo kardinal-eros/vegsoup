@@ -118,7 +118,10 @@ for (j in i) {
 decostand(z) <- "wisconsin"
 stopifnot(warns(predict(z, windsfeld[i, ]), "depend on the whole data set"))
 decostand(z) <- "cap"
-stopifnot(!warns(predict(z, windsfeld[i, ]), "."))
+layers(z) <- c("ml", "hl", "sl", "tl2", "tl1")
+y1 <- windsfeld[i, ]
+layers(y1) <- layers(z)[layers(z) %in% layers(y1)]
+stopifnot(!warns(predict(z, y1), "."))
 
 #	objects with new plots, numbers of partitions don't change
 b <- predict(y, windsfeld[i, ], type = "partition")
