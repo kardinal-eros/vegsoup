@@ -95,7 +95,7 @@ Retrieve the row or column names of the species matrix (see \code{\link[vegsoup]
 \details{
 Function \code{dimnames} returns \code{dimnames(as.matrix(x))}. Correspondingly, \code{colnames} equals \code{dimnames(as.matrix(x))[[2]]}. This applies only to the species matrix which is of class \code{matrix}. Note, function \code{names} if called on an object of class \code{matrix} will return \code{NULL} in base \R. Therefore the \code{names} method is only defined for the sites slot and equals \code{names(sites(x))}. As both, the species matrix and the sites data frame, have the same number of rows (plots) in exactly the same order, the \code{\link[base]{rownames}} and \code{\link[base]{row.names}} methods  return identical values for both data partitions (matrices and data.frames respectively).
 
-The \code{"$"} operator can be used to access columns of the sites slot which is of class \code{data.frame} by name and to modify or add columns. Use \code{\link[vegsoup:Extract by Index]{[}} to select plots and species.
+The \code{"$"} operator can be used to access columns of the sites slot which is of class \code{data.frame} by name and to modify or add columns. Use \code{\link[vegsoup]{Extract}} to select plots and species.
 }
 
 \value{

@@ -18,7 +18,7 @@ partitions in ordination space, or display the results of
 }
 
 \usage{
-\S4method{plot}{Vegsoup,missing}(x, ...)
+\S4method{plot}{Vegsoup,missing}(x, y, ...)
 
 \S4method{plot}{VegsoupPartition,missing}(x, y, ...)
 

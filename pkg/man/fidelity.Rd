@@ -157,7 +157,7 @@ Roland Kaiser, based on code from Miquel De \enc{Cáceres}{Caceres} Ainsa taken 
 }
 \seealso{
 \code{\linkS4class{VegsoupPartitionFidelity}}, \code{\link{SigFidelity}},
-\code{\link{Isamic}}, \code{\link{Indspc}}, \code{\link{Indpower}},
+\code{\link{isamic}}, \code{\link{compspec}}, \code{\link{Indpower}},
 \code{\link{differential}} and \code{\link{Latex}}
 }
 \note{

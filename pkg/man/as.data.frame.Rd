@@ -4,8 +4,8 @@
 \docType{methods}
 
 \alias{as.data.frame}
-\alias{as.data.frame,Vegsoup-method}
-\alias{as.data.frame,Sites-method}
+\alias{as.data.frame.Vegsoup}
+\alias{as.data.frame.Sites}
 
 \title{ Coerce to data.frame }
 

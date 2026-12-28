@@ -41,7 +41,7 @@ Clustering is based on the dissimilarity measure given by \code{\link{vegdist}(o
 
 The method defined for class \code{"VegsoupPartition"} equals separate calls to subsets defined by \code{partitioning(obj)}, same as a call to objects of class \verb{Vegsoup}, followed by final combination of all subsets into a single object. Only plots are ordered within each partition, always by method \code{"dca"}. Arguments \code{method} and \code{mode} are not used. Partitions are arranged by their numbers, see \code{\link{reorder}} to change them. The order of species is determined by the order they appear in the plots.
 
-Use \code{\link[vegsoup:Extract by Index]{[}} to reorder plots by explicit indexing.
+Use \code{\link[vegsoup]{Extract}} to reorder plots by explicit indexing.
 }
 \value{
 An object of the same class as \code{obj}.

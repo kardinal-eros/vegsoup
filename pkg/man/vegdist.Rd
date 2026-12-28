@@ -27,7 +27,7 @@ Set or query the dissimilarity measure of an object (\code{vegdist}) and compute
 \S4method{vegdist}{Vegsoup}(x, method = "bray", binary = FALSE, diag = FALSE,
 	upper = FALSE, na.rm = FALSE, ...)
 
-\S4method{vegdist}{Vegsoup}(x) <- value
+\S4method{vegdist}{Vegsoup,character}(x) <- value
 
 \S4method{distconnected}{Vegsoup}(dis, toolong, trace)
 }

@@ -35,7 +35,8 @@ moved to a single new partition, which gets the highest number. Call the
 method repeatedly to obtain a partition for each of them. The partitions the plots
 belonged to must not become empty, i.e. at least one other plot has to remain.
 
-Use \code{\link{partitioning<-}} for any other modification of partitions.
+Use \code{VegsoupPartition(x, clustering = value)} with a modified copy of
+\code{\link{partitioning}(x)} for any other changes.
 }
 
 \value{

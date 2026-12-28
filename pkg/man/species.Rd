@@ -43,7 +43,7 @@ An object of class \code{\linkS4class{Species}}, or for the replacement methods 
 \author{ Roland Kaiser }
 
 \seealso{
-\code{\linkS4class{Vegsoup}}, \code{\linkS4class{Species}}, \code{\link[vegsoup:Extract by Index]{[}}
+\code{\linkS4class{Vegsoup}}, \code{\linkS4class{Species}}, \code{\link[vegsoup]{Extract}}
 }
 
 \examples{
