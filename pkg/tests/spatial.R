@@ -225,3 +225,33 @@ if (requireNamespace("jsonlite", quietly = TRUE)) {
 	stopifnot(grepl("/v1/eudem25m?locations=47.712500,13.004400%7C", files[1], fixed = TRUE))
 	stopifnot(identical(r, c(NA, 2:100 + 0.25, rep(NA, 100), NA, 2:5 + 0.25)))
 }
+
+#	reverseGeocode(), without internet connection
+if (requireNamespace("jsonlite", quietly = TRUE)) {
+	files <- character()
+	read <- function (x) {
+		files <<- c(files, x)
+		if (grepl("lon=13.45", x, fixed = TRUE)) return("{\"error\":\"Unable to geocode\"}")
+		if (grepl("lon=-3", x, fixed = TRUE)) return(NULL) # server is not available
+		"{\"address\": {\"village\": \"A\", \"county\": \"B\", \"state\": \"C\", \"country\": \"D\", \"road\": \"E\"}}"
+	}
+	geocode <- function (pt) {
+		vegsoup:::.nominatim(pt, 14, "de,en", "https://example.org/", read, wait = 0)
+	}
+	#	plots share coordinates
+	pt2 <- pt[c(1, 1, 3, 4)]
+	r <- geocode(pt2)
+	#	a failed request is repeated once
+	stopifnot(length(files) == 4, files[1] == paste0("https://example.org/reverse?format=jsonv2",
+		"&layer=address&zoom=14&accept-language=de%2Cen&lat=47.712500&lon=13.004400"))
+	stopifnot(identical(vapply(r, vegsoup:::.locality, ""), c("D, C, B, A", "D, C, B, A", NA, NA)))
+	stopifnot(vegsoup:::.locality(r[[1]], route = TRUE) == "D, C, B, A, E")
+	#	results are kept, only failed requests are sent again
+	r <- geocode(sf::st_transform(pt2, 31287))
+	stopifnot(length(files) == 6)
+	#	names are not repeated
+	stopifnot(vegsoup:::.locality(list(city = "Wien", state = "Wien", country = "A")) == "A, Wien")
+}
+stopifnot(identical(vegsoup:::.coordinateString(cbind(c(13.0044, -3), c(47.7125, -40)),
+	c(1234, NA), c(5, NA)),
+	c("1230 masl, 47.712500N, 13.004400E, \u00B15 m", "40.000000S, 3.000000W")))

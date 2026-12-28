@@ -8,7 +8,7 @@
 \title{ Reverse Geocoding }
 
 \description{
-Performs reverse geocoding using function \code{\link[ggmap:revgeocode]{revgeocode}} of package \pkg{ggmap}.
+Obtains names of localities from coordinates of plots using OpenStreetMap data.
 }
 
 \usage{
@@ -19,21 +19,59 @@ Performs reverse geocoding using function \code{\link[ggmap:revgeocode]{revgeoco
 
 \arguments{
   \item{ x }{
-\code{Vegsoup*} or \code{SpatialPointsDataFrame} object.
-}
+	\code{Vegsoup*} or \code{SpatialPointsDataFrame} object.
+  }
   \item{ \dots }{
-not used.
-}
+	arguments \code{route}, \code{language} and \code{server}, see
+	\sQuote{Details}.
+  }
 }
 
 \details{
-The function returns a formatted string of coordinates including elevation (as returned by \code{\link[geonames:GNsrtm3]{GNsrtm3}} of package \pkg{geonames}) and a locality description based on administrative units. The SpatialPointsDataFrame method seeks variables \code{"accuracy"} or \code{"precision"} from the object.
+The locality is composed of the names of country, state, county or district,
+municipality and settlement. The following arguments are available:
 
-Both services require a registration. A key of the Google Maps Platform has to be set by \code{ggmap::register_google}. For \pkg{geonames} you will need to create a user (see the documentation of the package). In the authorization step, don't forget to activate free web services!
+  \describe{
+	\item{\code{route}}{
+	  logical. Add the name of the nearest road or path, which needs a second
+	  request for each plot. Defaults to \code{FALSE}.
+	}
+	\item{\code{language}}{
+	  character. Preferred language of names, e.g. \code{"de"}, or several
+	  separated by commas. Defaults to \code{"en"}. Local names are used if there
+	  is no translation.
+	}
+	\item{\code{server}}{
+	  character. Address of a server running \emph{Nominatim}. Defaults to the
+	  public server \code{"https://nominatim.openstreetmap.org"}.
+	}
+  }
+
+Neither a registration nor a key is needed. The usage policy of the public
+server allows one request per second, therefore the method takes about a second
+for each plot. It is not intended for large data sets. Plots with the same
+coordinates are requested once and results are kept until the end of the \R
+session. If the server is busy call the method again, only missing results are
+requested. Coordinates of plots are sent to the server.
+
+The string of coordinates gives elevation, latitude, longitude and precision.
+Elevation is obtained from the services used by \code{\link{elevation}} and
+rounded to 10 m. Precision in meters is taken from the first variable found of
+\code{"horizontal.precision"}, \code{"accuracy"} and \code{"precision"}.
+Missing values are omitted.
+
+Coordinates are transformed to longitude and latitude if necessary. A
+\code{SpatialPointsDataFrame} without a coordinate reference system is assumed
+to have such coordinates.
+
+Package \pkg{jsonlite} needs to be installed.
 }
 
 \value{
-A modified \code{Vegsoup*} object with two additional columns \code{"coordinate.string"} and \code{"locality"} or a matrix holding the former variables.
+A modified \code{Vegsoup*} object with two additional columns
+\code{"coordinate.string"} and \code{"locality"}, or a matrix holding the former
+variables. The locality is \code{NA}, with a warning, if there is no result or if
+the server is not available.
 }
 
 \author{
@@ -41,13 +79,19 @@ Roland Kaiser
 }
 
 \note{
-Projection is assumed to be longitude/latitude (e.g. EPSG:4326). Use \code{\link{spTransform}} for reprojection if necessary.
+Data is provided by the OpenStreetMap contributors under the Open Database
+License (ODbL). Name the source if you publish results.
 }
 
 \section{Warning}{
-The function was written for earlier versions of package \pkg{ggmap} and does not work with current ones. Use \code{\link{elevation}} to obtain the elevation of plots.
+The method will overwrite existing columns named \code{"coordinate.string"} and
+\code{"locality"} if already present.
+}
 
-The method will overwrite existing columns named \code{"coordinate.string"} and \code{"locality"} if already present.
+\references{
+\url{https://nominatim.org}
+
+\url{https://operations.osmfoundation.org/policies/nominatim/}
 }
 
 \seealso{
@@ -55,12 +99,15 @@ The method will overwrite existing columns named \code{"coordinate.string"} and 
 }
 \examples{
 \dontrun{
-# needs access to the web services, see Details
+# needs an internet connection
 data(barmstein)
 x <- reverseGeocode(barmstein)
 x$locality
+x$coordinate.string
+
+# names in German
+reverseGeocode(barmstein[1:2, ], language = "de")$locality
 }
 }
 
 \keyword{ spatial }
-

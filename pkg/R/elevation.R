@@ -1,10 +1,10 @@
 #	elevation of plots from web services
 
 #	read lines from URL, returns NULL if there is no such file or no connection
-".readLinesURL" <- function (x) {
-	con <- url(x)
+".readLinesURL" <- function (x, headers = NULL) {
+	con <- url(x, headers = headers)
 	on.exit(close(con))
-	tryCatch(suppressWarnings(readLines(con, warn = FALSE)),
+	tryCatch(suppressWarnings(readLines(con, warn = FALSE, encoding = "UTF-8")),
 		error = function (e) NULL)
 }
 
@@ -65,11 +65,9 @@
 	return(r)
 }
 
-".elevation" <- function (obj, source = c("auto", "austria", "opentopodata"),
-	dataset = "eudem25m,mapzen", ...) {
-	source <- match.arg(source)
-	pt <- .geometry(obj)
-	
+#	elevation from both sources, NA if not available
+#	pt: geometry of class sfc
+".elevationPoints" <- function (pt, source = "auto", dataset = "eudem25m,mapzen") {
 	r <- rep(NA_real_, length(pt))
 	
 	if (source != "opentopodata") {
@@ -88,6 +86,14 @@
 			message("elevation of ", n, " plot(s) from Open Topo Data, ", dataset)
 		}
 	}
+	return(r)
+}
+
+".elevation" <- function (obj, source = c("auto", "austria", "opentopodata"),
+	dataset = "eudem25m,mapzen", ...) {
+	source <- match.arg(source)
+	r <- .elevationPoints(.geometry(obj), source, dataset)
+	
 	if (any(is.na(r))) {
 		warning("no elevation available for plot(s) ",
 			paste(rownames(obj)[is.na(r)], collapse = ", "), call. = FALSE)

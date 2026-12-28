@@ -12,7 +12,7 @@ Function \code{SpeciesTaxonomy} accepts local \code{R} objects (arguments \code{
 
 \usage{
 SpeciesTaxonomy(x, y, file.x, file.y, sep = ";", dec = ",", pmatch = FALSE,
-				skip = TRUE, verbose = FALSE, ...)
+				skip = FALSE, verbose = FALSE, ...)
 }
 
 \arguments{
@@ -41,7 +41,9 @@ SpeciesTaxonomy(x, y, file.x, file.y, sep = ";", dec = ",", pmatch = FALSE,
 	\code{file.x} against the reference. See \sQuote{Details}.
   }
   \item{ skip }{
-	currently not used, all columns are retained.
+	logical. Drop all columns that are not mandatory, i.e. keep \code{plot},
+	\code{abbr}, \code{layer} and \code{cov} of species, and \code{abbr} and
+	\code{taxon} of the taxonomic reference list.
   }
   \item{ verbose }{
 	prints diagnostic messages.
@@ -57,7 +59,8 @@ SpeciesTaxonomy(x, y, file.x, file.y, sep = ";", dec = ",", pmatch = FALSE,
   scientific name to only one abbreviation.
 
   Classes \code{\linkS4class{Species}} and \code{\linkS4class{Taxonomy}}
-  allow more columns than the mandatory ones, these are retained.
+  allow more columns than the mandatory ones, e.g. the family of a taxon. These
+  are retained unless \code{skip = TRUE}.
 
   If an abbreviation used in the object representing species observations
   (class \code{'Species'}) is not found in the reference (class
@@ -133,6 +136,11 @@ t <- data.frame(abbr = unique(s$abbr), taxon)
 # couple 'Species' and 'Taxonomy' objects
 # we should not get any mismatches
 st <- SpeciesTaxonomy(s, t, verbose = TRUE)
+
+# additional columns are retained, or dropped with argument skip
+tt <- cbind(taxonomy(t), genus = sub(" .*", "", taxonomy(t)$taxon))
+head(taxonomy(taxonomy(SpeciesTaxonomy(s, tt))), 3)
+head(taxonomy(taxonomy(SpeciesTaxonomy(s, tt, skip = TRUE))), 3)
 
 # sites data
 data(dune.env)

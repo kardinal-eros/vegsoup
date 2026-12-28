@@ -15,6 +15,13 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-28, version 0.3-16
+
+reverseGeocode() uses OpenStreetMap data served by Nominatim and the services of elevation(), a registration is not needed, new arguments route, language and server
+missing precision is omitted from coordinate strings, was set to 20 m
+argument skip of SpeciesTaxonomy() drops additional columns, the default is now FALSE and retains them as before
+packages ggmap and geonames are not needed any more
+
 --- 2026-12-28, version 0.3-15
 
 results change:

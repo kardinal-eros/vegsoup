@@ -1,4 +1,4 @@
-SpeciesTaxonomy <- function (x, y, file.x, file.y, sep = ";", dec = ",", pmatch = FALSE, skip = TRUE, verbose = FALSE, ...) {
+SpeciesTaxonomy <- function (x, y, file.x, file.y, sep = ";", dec = ",", pmatch = FALSE, skip = FALSE, verbose = FALSE, ...) {
 
 #	x = X
 #	y.file = file
@@ -135,14 +135,15 @@ if (any(is.na(X[, 1:4]))) {
 	cat(apply(X, 2, function (x) any(is.na(x))) )
 }
 
+#	mandatory columns only
+if (skip) {
+	X <- X[, 1:4]
+	Y <- Y[, 1:2]
+}
+
 res <- new("SpeciesTaxonomy",
 	species = new("Species", data = X),
-	taxonomy = new("Taxonomy", data = Y)) # [, 1:2]
+	taxonomy = new("Taxonomy", data = Y))
 
-#if (skip) {
-#	species(res) <- species(res)[, 1:4]
-#	taxonomy(res) <- taxonomy(res)[, 1:2]
-#}
-#return(new("Species", data = X))
 return(invisible(res))
 }

@@ -1,61 +1,112 @@
-#	implement route option in method!
+#	coordinates and names of localities of plots
+#	OpenStreetMap data served by Nominatim, https://nominatim.org
+#	https://operations.osmfoundation.org/policies/nominatim/ demands not more than
+#	one request per second, a user agent that identifies the application and to
+#	keep results
 
-".reverseGeocode" <- function (lnglat, pm = 100, route = FALSE, ...) {
-	.needs("ggmap")
-	.needs("geonames")
-	
-	if (is.null(options()$geonamesUsername))
-		stop("set geonames user name, see ?geonames")
-	
-	lnglat <- as.numeric(as.character(lnglat))
-	r <- ggmap::revgeocode(lnglat, output = c("more"))
-	#	run again if we fail for our attempt for some reason, but not forever
-	n <- 1
-	while (is.na(r$address)) {
-		if (n == 5) stop("no valid response from server after ", n, " attempts", call. = FALSE)
-		n <- n + 1
-		Sys.sleep(1)
-		message("bad response from server, try again!")
-		r <- ggmap::revgeocode(lnglat, output = c("more"))	
+.nominatimCache <- new.env(parent = emptyenv())
+
+".nominatimRead" <- function (x) {
+	.readLinesURL(x, headers = c("User-Agent" = paste0("R package vegsoup/",
+		utils::packageVersion("vegsoup"),
+		" (https://github.com/kardinal-eros/vegsoup)")))
+}
+
+#	list with the components of the address for each point
+#	NULL if there is no result
+#	pt: geometry of class sfc
+".nominatim" <- function (pt, zoom, language, server, read = .nominatimRead, wait = 1.1) {
+	.needs("jsonlite")
+	ll <- st_coordinates(st_transform(pt, 4326))
+	query <- sprintf("%s/reverse?format=jsonv2&layer=address&zoom=%d&accept-language=%s&lat=%.6f&lon=%.6f",
+		sub("/+$", "", server), as.integer(zoom),
+		utils::URLencode(language, reserved = TRUE), ll[, 2], ll[, 1])
+
+	#	plots can share coordinates
+	ask <- setdiff(unique(query), ls(.nominatimCache))
+	failed <- 0
+	for (i in seq_along(ask)) {
+		Sys.sleep(wait)
+		x <- read(ask[i])
+		if (is.null(x)) {
+			#	the server might be busy, try once again after a longer break
+			Sys.sleep(5 * wait)
+			x <- read(ask[i])
+		}
+		if (is.null(x)) {
+			failed <- failed + 1
+			#	don't insist if the server is not available
+			if (failed == 3) break
+			next
+		}
+		failed <- 0
+		x <- jsonlite::fromJSON(paste(x, collapse = "\n"), simplifyVector = FALSE)
+		assign(ask[i], list(x$address), envir = .nominatimCache)
 	}
-	r <- as.data.frame(as.matrix(r), stringsAsFactors = FALSE)
-	
-	#	country
-	r1 <- r[, grep("country", names(r))]
-	
-	#	first administrative levels should always be present
-	r21 <- unlist(r[, grep("administrative_area_level_1", names(r))])
-	r22 <- paste(unlist(r[, grep("administrative_area_level_2", names(r))]), "(district)")
-	r23 <- unlist(r[, grep("administrative_area_level_3", names(r))])
-	
-	#	either one should be returned?
-	r31 <- unlist(r[, grep("locality", names(r))])
-	if (!is.null(r31)) if (length(r31) > 1) r31 <- paste(rev(r31), collapse = ", ")
-	r32 <- unlist(r[, grep("route", names(r))])
-	
-	#	might be identical
-	if (!is.null(r31) & !is.null(r32)) if (r31 == r32) r32 <- NULL
-	if (!is.null(r23) & !is.null(r31)) if (r23 == r31) r31 <- NULL
-	
-	#	route (r32) is mostly not meaningful
-	if (is.null(r31)) {
-		if (!is.null(r32)) r3 <- if (route) r32 else NA else r3 <- NA
+	return(lapply(query, function (x) get0(x, .nominatimCache, ifnotfound = list(NULL))[[1]]))
+}
+
+#	from country to settlement and optionally road
+".locality" <- function (x, route = FALSE) {
+	if (is.null(x)) return(NA_character_)
+	first <- function (...) unlist(x[c(...)], use.names = FALSE)[1]
+	r <- c(first("country"), first("state", "region"), first("county", "state_district"),
+		first("municipality", "city", "town", "village"),
+		first("village", "city_district", "borough", "suburb"),
+		first("hamlet", "isolated_dwelling", "croft", "neighbourhood"),
+		if (route) first("road"))
+	#	a city can be a state or county too
+	r <- unique(r[!is.na(r)])
+	if (length(r) == 0) return(NA_character_)
+	return(paste(r, collapse = ", "))
+}
+
+#	elevation, latitude, longitude and precision
+#	ll: matrix with longitude and latitude
+".coordinateString" <- function (ll, elevation, precision) {
+	masl <- ifelse(is.na(elevation), "", sprintf("%.0f masl, ", round(elevation / 10) * 10))
+	pm <- ifelse(is.na(precision), "", sprintf(", \u00B1%s m", format(precision, trim = TRUE)))
+	return(paste0(masl,
+		sprintf("%.6f%s", abs(ll[, 2]), ifelse(ll[, 2] < 0, "S", "N")), ", ",
+		sprintf("%.6f%s", abs(ll[, 1]), ifelse(ll[, 1] < 0, "W", "E")), pm))
+}
+
+#	pt: geometry of class sfc, data: data frame that might give the precision
+".reverseGeocode" <- function (pt, data, route = FALSE, language = "en",
+	server = "https://nominatim.openstreetmap.org", ...) {
+	#	precision in meters
+	p <- intersect(c("horizontal.precision", "accuracy", "precision"), names(data))
+	if (length(p) == 0) {
+		message("no variable horizontal.precision, accuracy or precision found")
+		p <- rep(NA_real_, length(pt))
 	} else {
-		r3 <- if (route) paste(r31, r32, sep = ", ") else r31
+		p <- suppressWarnings(as.numeric(as.character(data[[p[1]]])))
 	}
-	
-	locality <- paste(r1, ", ",	
-		ifelse(!is.null(r23), paste(r21, r22, r23, sep = ", "), paste(r21, r22, sep = ", ")),
-		ifelse(!is.na(r3), paste(", ", r3, sep = ""), ""),
-		collapse = ", ", sep = "")
-	masl <- suppressWarnings(geonames::GNsrtm3(lat = lnglat[2], lng = lnglat[1])[[1]])
-	ew <- paste(format(abs(lnglat[1]), nsmall = 6), ifelse(lnglat[1] < 0, "W", "E"), sep = "")
-	ns <- paste(format(abs(lnglat[2]), nsmall = 6), ifelse(lnglat[2] < 0, "S", "N"), sep = "")
-	pm <- paste("\u00B1", pm, "m", sep = "") # PLUS-MINUS SIGN
-	al <- paste(ifelse(masl == -32768, "N/A", c(round(masl/10) * 10)), "masl")
-	coordinates <- paste(al, ", ", ns, ", ", ew, ", ", pm, sep = "") 
-	
-	return(list(coordinates = coordinates, locality = locality))
+
+	#	administrative units contain the point, whereas the nearest road has the
+	#	address of its own location, e.g. on the other side of a border
+	a <- .nominatim(pt, zoom = 14, language, server, ...)
+	if (route) {
+		b <- .nominatim(pt, zoom = 17, language, server, ...)
+		a <- Map(function (a, b) {
+			if (!is.null(a)) a$road <- b$road
+			a
+		}, a, b)
+	}
+	locality <- vapply(a, .locality, "", route = route, USE.NAMES = FALSE)
+	if (any(!is.na(locality))) {
+		message("locality of ", sum(!is.na(locality)),
+			" plot(s) from Nominatim, data (c) OpenStreetMap contributors, ODbL 1.0")
+	}
+	if (any(is.na(locality))) {
+		warning("no locality available for ", sum(is.na(locality)), " plot(s)",
+			call. = FALSE)
+	}
+
+	return(cbind(
+		coordinate.string = .coordinateString(st_coordinates(st_transform(pt, 4326)),
+			.elevationPoints(pt), p),
+		locality = locality))
 }
 
 #if(!isGeneric("reverseGeocode")) {
@@ -68,65 +119,18 @@ setGeneric("reverseGeocode",
 setMethod("reverseGeocode",
 	signature(x = "Vegsoup"),
 	function (x, ...) {
-		m <- coordinates(x)[, 1:2]
-		p <- grep("horizontal.precision", names(x))
-		if (length(p) == 1) {
-			p <- sites(x)[,p]
-			if (!is.numeric(p)) {
-				p <- as.numeric(p)
-				if (any(is.na(p))) {
-					na <- 20
-					p[is.na(p)] <- na
-					message("replace NA with ", na)
-				}
-			}
-		} else {
-			message("variable horizontal.precision not found")
-		}
-		ll <- apply(cbind(m, p), 1, function (x) {
-			.reverseGeocode(x[1:2], x[3], ...)	
-		}
-		)
-		x$coordinate.string <- sapply(ll, "[[", 1)
-		x$locality <- sapply(ll, "[[", 2)
-	return(x)
+		r <- .reverseGeocode(.geometry(x), sites(x), ...)
+		x$coordinate.string <- r[, "coordinate.string"]
+		x$locality <- r[, "locality"]
+		return(x)
 	}
 )
 
 setMethod("reverseGeocode",
 	signature(x = "SpatialPointsDataFrame"),
 	function (x, ...) {
-		m <- coordinates(x)[, 1:2]
-		p <- sapply(c("accuracy", "precision"),
-			function (y) agrep(y, names(x)))
-		l <- sapply(p, length) > 0
-		if (any(l)) {
-			p <- unlist(p[which(l)])
-		} else {
-			message("variables accuracy or precision not found")
-		}
-		if (length(p) == 1) {
-			p <- slot(x, "data")[, p]
-			if (!is.numeric(p)) {
-				p <- as.numeric(p)
-				if (any(is.na(p))) {
-					na <- 20
-					p[is.na(p)] <- na
-					message("replace NA with ", na)
-				}
-			}
-		} else {
-			message("multiple matches for variables accuracy or precision")
-			p <- rep(NA, nrow(x))
-		}
-		ll <- apply(cbind(m, p), 1, function (x) {
-			.reverseGeocode(x[1:2], x[3], ...)	
-		}
-		)
-		coordinate.string <- sapply(ll, "[[", 1)
-		locality <- sapply(ll, "[[", 2)
-		r <- as.matrix(cbind(coordinate.string, locality))
-	return(r)
+		y <- st_as_sf(x)
+		if (is.na(st_crs(y))) y <- st_set_crs(y, 4326)
+		return(.reverseGeocode(st_geometry(y), slot(x, "data"), ...))
 	}
 )
-  
