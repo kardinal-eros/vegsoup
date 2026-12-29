@@ -424,7 +424,7 @@ plot(opt)
 \label{fig:optimstride}
 \end{figure}
 
-For these data the number of faithful species rises steeply up to about nine or ten clusters. Beyond that, the curves of \verb@"ward"@ and \verb@"flexible"@ level off, and a finer division yields few additional faithful species, whereas clusters with only one or two plots begin to appear. The highest value alone, as returned by \verb@which.max@, is therefore not a good guide, look for the point where the curve flattens. This suggests nine or ten clusters for a serious treatment of the data set. Two further plots help to decide: \verb@plot(opt, mode = 3)@ shows the number of faithful species in each cluster, and \verb@plot(opt, mode = 4)@ whether the result depends on the threshold of the Fisher test. We proceed with four clusters, only because this makes the examples easy to read.
+For these data the number of faithful species rises steeply up to about nine or ten clusters. Beyond that, the curves of \verb@"ward"@ and \verb@"flexible"@ level off, and a finer division yields few additional faithful species, whereas clusters with only one or two plots begin to appear. The highest value alone, as returned by \verb@which.max@, is therefore not a good guide, look for the point where the curve flattens. This suggests nine or ten clusters for a serious treatment of the data set. Two further plots help to decide: \verb@plot(opt, mode = 3)@ shows the number of faithful species in each cluster, and \verb@plot(opt, mode = 4)@ whether the result depends on the threshold of the Fisher test. Section \ref{sec:combine} combines all methods. We proceed with four clusters, only because this makes the examples easy to read.
 
 \subsection{Quality of a partition}
 
@@ -442,6 +442,107 @@ sum(sil[, "sil_width"] < 0)
 typical(prt)$silhouette
 partitions(optsil(prt))
 @
+
+\subsection{Combining all methods}
+\label{sec:combine}
+
+No single method is the best for all data. If groups are distinct, however, different methods should find the same ones, provided that the number of clusters is right. With too few or too many clusters, each method merges or divides the groups in its own way. The agreement between methods is thus a guide to the number of clusters, and all partitions together give a joint one, a \emph{consensus} (Strehl \& Ghosh 2002).
+
+The following functions combine all methods of \verb@VegsoupPartition@. Each result is used as it is, and improved with \verb@optsil@, \verb@remos@ and \verb@optpred@, which gives 36 partitions for each \verb@k@. \verb@opttdv@ could be added, but takes more time. \verb@optindval@ is not suitable here, it leads to very different partitions. Agreement of two partitions is measured with the adjusted Rand index (Hubert \& Arabie 1985), which is 1 for identical partitions and about 0 for random ones. For the consensus, plots are the more similar the more often they share a cluster.
+
+<<combine-functions>>=
+methods <- eval(formals(OptimStride)$method)
+combine <- function (x, k) {
+    r <- lapply(methods, function (m) {
+        p <- VegsoupPartition(x, k = k, method = m)
+        sapply(list(identity, optsil, remos, optpred),
+               function (f) partitioning(f(p)))
+    })
+    do.call(cbind, r)
+}
+rand <- function (a, b) {
+    pairs <- function (n) sum(choose(n, 2))
+    n <- table(a, b)
+    r <- pairs(rowSums(n))
+    s <- pairs(colSums(n))
+    e <- r * s / choose(length(a), 2)
+    (pairs(n) - e) / ((r + s) / 2 - e)
+}
+agreement <- function (p) {
+    mean(combn(ncol(p), 2,
+               function (i) rand(p[, i[1]], p[, i[2]])))
+}
+consensus <- function (p, k) {
+    s <- lapply(1:ncol(p), function (i) outer(p[, i], p[, i], "=="))
+    d <- as.dist(1 - Reduce("+", s) / ncol(p))
+    cutree(hclust(d, method = "average"), k)
+}
+@
+
+We test this with simulated data, where the number of groups is known to be five.
+
+<<combine, results=hide>>=
+y <- simsoup(80, 150, k = 5, seed = 1)
+decostand(y) <- "pa"
+vegdist(y) <- "bray"
+k <- 2:10
+set.seed(1)
+all <- suppressMessages(lapply(k, function (i) combine(y, i)))
+agr <- sapply(all, agreement)
+@
+<<combine-agreement>>=
+names(agr) <- k
+round(agr, 2)
+@
+
+Agreement always has a maximum, also if there are no groups at all. \verb@predstride@ therefore sets an upper limit. It tests whether a further cluster improves the prediction of species lists more than in random data. The number of clusters is the one with the best agreement up to that limit (figure \ref{fig:combine}).
+
+<<combine-limit>>=
+prd <- predstride(y, k = 11, nitr = 19, seed = 1, verbose = FALSE)
+limit <- which(c(prd$gain$p.value > 0.05, TRUE))[1]
+limit
+@
+
+If the limit is 1 there is no evidence for any groups. Here it is not, and we can go on. The consensus becomes an object like any other, and is compared to the true groups.
+
+<<combine-consensus>>=
+best <- k[k <= limit][which.max(agr[k <= limit])]
+best
+con <- VegsoupPartition(y,
+    clustering = consensus(all[[which(k == best)]], best))
+table(true = partitioning(y), consensus = partitioning(con))
+@
+
+\begin{figure}[htbp]
+\centering
+<<combine-plot, fig=TRUE, width=6, height=4.5>>=
+plot(k, agr, type = "b", pch = ifelse(k == best, 19, 21),
+     xlab = "Number of partitions", ylab = "Agreement of methods")
+abline(v = limit, lty = 2)
+@
+\caption{Agreement of 36 partitions for each number of clusters, simulated data with five groups. The dashed line is the upper limit according to \texttt{predstride}, the filled symbol marks the number of clusters chosen.}
+\label{fig:combine}
+\end{figure}
+
+In real data the picture is less clear. The code for \verb@windsfeld@ is the same, but takes more than a minute, therefore the output is given as text.
+
+<<combine-windsfeld, eval=FALSE>>=
+set.seed(1)
+all <- suppressMessages(lapply(2:15, function (i) combine(x, i)))
+round(sapply(all, agreement), 2)
+@
+\begin{Schunk}
+\begin{Soutput}
+   2    3    4    5    6    7    8    9   10   11   12   13   14 
+0.42 0.54 0.59 0.59 0.55 0.52 0.51 0.54 0.54 0.55 0.60 0.63 0.62 
+  15 
+0.64 
+\end{Soutput}
+\end{Schunk}
+
+There is no distinct peak. Agreement is slightly higher at about four and from twelve clusters on, but it hardly exceeds 0.6, whereas it was \Sexpr{format(round(max(agr), 2), nsmall = 2)} in the simulated data. This tells us that the vegetation of the study area has no single natural number of clusters. The first value stands for the main division of the data, the second one for a fine division.
+
+How far can the result be trusted? We checked it with \verb@opttdv@ included. In 35 simulated data sets with groups, which were not used to develop the procedure, the true number was found in 24 cases: always with equally sized, distinct groups, less often if groups were hardly separated or if species richness varied much, and never if one group was much larger than the others, where agreement was best for the main division. Data without groups were recognised, but a continuous gradient was divided into two clusters. The consensus was closer to the true groups than any single method. In nine data sets of relev\'es it was as good as the best single methods, but the number of clusters with the best agreement was often much lower than the number of syntaxa. Look at all peaks below the limit, not only at the highest one, and let ecological interpretation decide.
 
 \subsection{Comparison with an existing classification}
 
@@ -754,6 +855,10 @@ showMethods(class = "VegsoupPartitionFidelity",
 \noindent Erschbamer, B., 1992. Zwei neue Gesellschaften mit Krummseggen (Carex curvula ssp. rosae, Carex curvula ssp. curvula) aus den Alpen -- ein Beitrag zur Kl\"arung eines alten \"okologischen R\"atsels. Phytocoenologia 21: 91--116.
 
 \noindent Fischer, H.S., 2015. On the combination of species cover values from different vegetation layers. Applied Vegetation Science 18: 169--170.
+
+\noindent Hubert, L. and P. Arabie, 1985. Comparing partitions. Journal of Classification 2: 193--218.
+
+\noindent Strehl, A. and J. Ghosh, 2002. Cluster ensembles -- a knowledge reuse framework for combining multiple partitions. Journal of Machine Learning Research 3: 583--617.
 
 \noindent Tich\'y, L. and M. Chytr\'y, 2006. Statistical determination of diagnostic species for site groups of unequal size. Journal of Vegetation Science 17: 809--818.
 
