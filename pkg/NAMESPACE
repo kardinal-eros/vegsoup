@@ -24,14 +24,12 @@ importFrom("stats", "aggregate", "cor", "cutree", "dendrapply",
            "dhyper", "fivenum", "hclust", "heatmap", "is.leaf",
            "kmeans", "mad", "median", "model.frame", "phyper", "pnorm",
            "plogis", "predict", "qlogis", "rbeta", "reshape", "rlnorm",
-           "rnorm", "runif", "sd", "var")
+           "rnorm", "rpois", "runif", "sd", "var")
 
 importFrom("utils", "combn", "read.csv", "setTxtProgressBar", "stack",
            "txtProgressBar", "type.convert")
 
 #	used in a single function/method
-
-importFrom("coenocliner", "coenocline")
 
 importFrom("RColorBrewer", brewer.pal) # also as RColorBrewer::brewer.pal
 

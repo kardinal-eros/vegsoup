@@ -12,7 +12,7 @@ Imports: methods, parallel,
 	sf, sp (>= 2.1-2), terra,
 	labdsv, cluster, vegclust (>= 1.5.1),
 	mefa, gclus,
-	pbapply, Matrix, XML, RColorBrewer, coenocliner
+	pbapply, Matrix, XML, RColorBrewer
 Suggests: misc3d, maps, mapdata, vegdata, Hmisc,
 	leaflet, jsonlite
 Description: S4 classes for phytosociological data. The classes document
