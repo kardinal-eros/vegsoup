@@ -15,6 +15,11 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-29, version 0.3-26
+
+optindval() is much faster, results are the same, except that the first of several equally good reassignments is carried out, where before rounding errors decided
+optindval() accepts species that do not occur in any plot, this was an error
+
 --- 2026-12-29, version 0.3-25
 
 the defined order of layers includes all sublayers of Mucina et al. (2000, Table 1), e.g. E3g, E2b, E1a or E0l, and an algal layer (al)

@@ -63,6 +63,28 @@ o <- optindval(x, maxitr = 10)
 stopifnot(criterion(o, partitioning(o)) > criterion(x, partitioning(x)))
 stopifnot(table(partitioning(o)) >= pmin(5, table(partitioning(x))))
 
+#	the same for more clusters and cover values with decimals, optindval starts
+#	from any partition, species without occurrences are ignored
+x <- as.matrix(windsfeld)[c(1:12, 40:51, 80:91), ]
+x <- x[, colSums(x) > 0]
+x <- x[, seq(1, ncol(x), by = 3)] / 7
+f <- vegsoup:::.optindval
+for (k in 2:5) {
+	p <- rep(seq_len(k), length.out = nrow(x))
+	q <- p
+	for (n in 1:3) q <- best(x, q, 2)
+	o <- f(x, p, maxitr = 3, minsiz = 2)
+	stopifnot(o$clustering == q, any(q != p))
+	e <- f(cbind(x, 0), p, maxitr = 3, minsiz = 2)
+	stopifnot(identical(e, o))
+	#	sums has the criterion before each iteration
+	o <- f(x, p, minsiz = 2)
+	stopifnot(all.equal(o$sums[1], criterion(x, p)))
+	stopifnot(all.equal(o$sums[o$numitr], criterion(x, o$clustering)))
+}
+#	clusters never become empty
+stopifnot(length(unique(f(x, p, minsiz = 0)$clustering)) == 5)
+
 #	sum of silhouette widths, the criterion of optsil, in plain R
 #	differs from cluster::silhouette for clusters of a single plot
 criterion <- function (d, p) {

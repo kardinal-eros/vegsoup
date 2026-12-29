@@ -6,8 +6,10 @@
 #	results as those of package optpart, except for two corrected errors:
 #	.optindval carries out the best move of each iteration (see
 #	src/optindval.f90), .disdiam returns cluster sizes. The Fortran code of .optsil
-#	was rewritten to be faster (see src/optsil.f90). They are not exported and have
-#	names with a leading dot, because vegsoup defines S4 generics of the same names.
+#	and .optindval was rewritten to be faster (see src/optsil.f90 and
+#	src/optindval.f90), .optindval does not return the indicator values of
+#	labdsv::indval any more. The functions are not exported and have names with a
+#	leading dot, because vegsoup defines S4 generics of the same names.
 #	Methods for class 'stride' and 'partition' were left out. The Fortran code
 #	is in directory src.
 
@@ -123,34 +125,33 @@
 	clustering <- as.integer(.clustify(clustering))
 	numcls <- max(clustering)
 
+	#	species of plots, one plot after the other
+	comm <- t(as.matrix(comm))
+	i <- which(comm > 0)
+
 	r <- .Fortran(F_optindval,
-			veg = as.double(as.matrix(comm)),
+			ptr = as.integer(c(0, cumsum(colSums(comm > 0, na.rm = TRUE))) + 1),
+			spc = as.integer((i - 1) %% numspc + 1),
+			val = as.double(comm[i]),
+			numocc = length(i),
 			numplt = as.integer(numplt),
 			numspc = as.integer(numspc),
 			clustering = clustering,
 			numcls = as.integer(numcls),
-			relfrq = double(numspc * numcls),
-			relabu = double(numspc * numcls),
-			indval = double(numspc * numcls),
-			indcls = double(numspc),
-			clstab = integer(numcls),
-			maxcls = integer(numspc),
-			sumind = 0,
 			maxitr = as.integer(maxitr),
 			minsiz = as.integer(minsiz),
 			sums = double(maxitr + 1),
 			numitr = 0L,
-			tmpclu = integer(numplt))
+			abu = double(numspc * numcls),
+			occ = integer(numspc * numcls),
+			clssiz = integer(numcls),
+			totabu = double(numspc),
+			top = integer(3 * numspc),
+			sumind = double(numcls * numplt),
+			crtpr = double(numspc))
 
-	out <- labdsv::indval(comm, r$clustering)
-	out$clustering <- r$clustering
-	out$sums <- r$sums[1:r$numitr]
-	out$numitr <- r$numitr
-
-	class(out) <- c("optindval", "clustering")
-	attr(out, "call") <- match.call()
-	attr(out, "timestamp") <- date()
-	return(out)
+	return(list(clustering = r$clustering, sums = r$sums[1:r$numitr],
+		numitr = r$numitr))
 }
 
 #	partition analysis

@@ -70,7 +70,7 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
 \details{
 \code{optsil} uses the procedure of the same name by David W. Roberts, taken from package \pkg{optpart}, to polish an existing clustering.
 
-\code{optindval} uses the procedure of the same name by David W. Roberts, taken from package \pkg{optpart}. This method maximizes \enc{Dufrêne}{Dufrene} and Legendre's indicator value (Indval).
+\code{optindval} uses the procedure of the same name by David W. Roberts, taken from package \pkg{optpart}. This method maximizes the sum of the highest indicator values (Indval) of \enc{Dufrêne}{Dufrene} and Legendre of all species. Each iteration carries out the best of all reassignments of a single plot, until there is no improvement. The Fortran code was rewritten to be faster.
 
 \code{opttdv} maximizes the total differential value (TDV) of Monteiro-Henriques (2025), see \code{\link{tdv}}. Each iteration carries out the best of all reassignments of a single plot, until there is no improvement (hill climbing). The result is a local optimum and depends on the partitioning of \code{x}. High values are often obtained by separating a few outlying plots from all others. It is therefore advisable to start from a meaningful partitioning and to set \code{minsiz} not too low. Partitions smaller than \code{minsiz} are left as they are or grow, they are not dissolved. The method was written for \pkg{vegsoup}. Package \pkg{diffval} by the author of the method has more optimization algorithms, among them random starts.
 
@@ -98,10 +98,6 @@ Roberts, D. 2015 Vegetation classification by two new iterative reallocation opt
 }
 
 \author{ Roland Kaiser, implemented for vegsoup using David W. Roberts' \code{optsil} and \code{optindval} procedures of package \pkg{optpart} and Attila Lengyel's REMOS method.
-}
-
-\note{
-\code{optindval} can be very slow when applied to big data sets! \code{optsil} is much faster.
 }
 
 \examples{
