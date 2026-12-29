@@ -1,5 +1,11 @@
 #	to do: implement formula interface for method, high priority
 
+#	optional argument or its default
+.dots <- function (name, default, ...) {
+	r <- list(...)[[name, exact = TRUE]]
+	if (is.null(r)) default else r
+}
+
 #	low level function to allow distance matrix as argument Xd and raw species matrix as argument X
 #	this speeds up calculation in OptimStride() 
 .VegsoupPartition <- function (obj, k, method = c("flexible", "ward", "pam", "kmeans", "optpart", "wards", "fanny", "FCM", "KM", "external"), clustering, polish = FALSE, seed = NULL, verbose = FALSE, X, Xd, ...) {
@@ -12,14 +18,10 @@
 	if (!inherits(obj, "Vegsoup"))	stop("Need object of class Vegsoup")
 	obj <- .addLabels(obj)
 
-	#	for class(obj) VegsoupOptimstride
-	if ((missing(k) & missing(clustering)) & !inherits(obj, "VegsoupOptimstride")) {
+	if (missing(k) & missing(clustering)) {
 		k = 1
 		message("argument k missing, set to ", k)
 	}	
-	if (missing(k) & inherits(obj, "VegsoupOptimstride")) {
-		k = summary(obj)$best.optimclass1
-	}
 
 	#	for class "Vegsoup"
 	if (missing(k) & missing(clustering)) {
@@ -164,7 +166,7 @@
 				#	complaining about "memberships are all very close to 1/k"
 				#	we keep the value very crisp at 1.1
 				#	was: length(grep("memb.exp", deparse(CALL), fixed = TRUE)) < 1
-				m <- ifelse(any(names(CALL) == "memb.exp"), CALL$memb.exp, 1.1)
+				m <- .dots("memb.exp", 1.1, ...)
 				P <- fanny(Xd, k = k, diss = TRUE, memb.exp = m,
 					# in any case, we save memory allocation time here
 					cluster.only = TRUE, keep.diss = FALSE, keep.data = FALSE)
@@ -174,7 +176,7 @@
 					#	, ...)
 			}, FCM = {
 				#	as with fanny()	we need to take care for m (membership exponent)
-				m <- ifelse(any(names(CALL) == "m"), CALL$m, 1.1)
+				m <- .dots("m", 1.1, ...)
 				P <- vegclustdist(Xd, mobileMemb = k, method = "FCM", m = m)
 				#	more options available
 				#	, ...)
@@ -299,8 +301,56 @@
 	return(r)
 }
 
+#	partition computed by OptimStride(), NULL if it has to be computed
+#	needed for methods that start at random and for functions, others give the same result again
+.fromOptimstride <- function (obj, k, method) {
+	os <- obj@optimstride
+	if (!is.character(method) || length(method) != 1 || !any(method == vegsoup::method(obj))) return(NULL)
+	#	a function that was given a name
+	fun <- !any(method == eval(formals(OptimStride)$method))
+	if (!fun) {
+		if (!any(method == c("kmeans", "FCM", "KM")) || k < 2 || k > getK(obj)) return(NULL)
+		if (is.null(os$partitionings) ||
+			!identical(os$settings$dist, obj@dist) || !identical(os$settings$decostand, obj@decostand)) return(NULL)
+		if (!identical(rownames(os$partitionings[[1]]), rownames(obj)) || os$settings$ncol != ncol(obj)) return(NULL)
+	}
+	else {
+		if (k < 2 || k > getK(obj)) stop("k must be between 2 and ", getK(obj), " for method ", method, call. = FALSE)
+	}
+	p <- .stridePartitionings(obj)[[method]][, k]
+	obj <- as(obj, "Vegsoup")
+	if (anyNA(p)) {
+		warning("lost ", sum(is.na(p)), " plots", call. = FALSE)
+		obj <- obj[!is.na(p), ]
+		p <- p[!is.na(p)]
+	}
+	r <- .VegsoupPartition(obj, clustering = as.vector(p))
+	r@partitioning.method <- method
+	return(r)
+}
+
 #	exported function
 VegsoupPartition <- function (obj, k, method = c("flexible", "ward", "pam", "kmeans", "optpart", "wards", "fanny", "FCM", "KM", "external"), clustering, polish = FALSE, seed = NULL, verbose = FALSE, ...) {
+	
+	#	use results of OptimStride()
+	if (inherits(obj, "VegsoupOptimstride") && missing(clustering)) {
+		if (missing(k)) {
+			b <- which.max(obj)
+			if (missing(method)) {
+				method <- names(which.max(apply(optimclass1(obj), 1, max)))
+			}
+			if (!is.character(method) || length(method) != 1 || !any(method == names(b))) {
+				stop("argument k is missing and method is not one of ",
+					paste(names(b), collapse = ", "), call. = FALSE)
+			}
+			k <- b[[method]]
+			message("maximum of OptimClass1, set k to ", k, " and method to ", method)
+		}
+		if (!missing(method) && is.null(seed) && !polish && ...length() == 0) {
+			r <- .fromOptimstride(obj, k, method)
+			if (!is.null(r)) return(r)
+		}
+	}
 	
 	.VegsoupPartition(obj = obj, k = k, method = method, clustering = clustering, polish = polish,
 		seed = seed, verbose = verbose, ...)

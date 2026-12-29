@@ -1,3 +1,35 @@
+#	p-values of Fisher tests for all species and partitions
+#	n_pi: number of occurrences in partitions, species in rows
+#	n_i: species frequencies, N_pi: number of plots in partitions, N: number of plots
+#	contingency table and notation follow Bruelheide (1995, 2000)
+#	cited in Chytry et al 2002:80
+.fisherPval <- function (n_pi, n_i, N_pi, N, alternative) {
+	x <- as.vector(n_pi)
+	n <- rep(as.vector(n_i), times = ncol(n_pi))
+	N_p <- rep(as.vector(N_pi), each = nrow(n_pi))
+	
+	r <- n_pi
+	r[] <- switch(alternative,
+		greater = phyper(x - 1, N_p, N - N_p, n, lower.tail = FALSE),
+		less = phyper(x, N_p, N - N_p, n),
+		two.sided = {
+			#	many species share the same table
+			key <- paste(x, n, N_p)
+			u <- which(!duplicated(key))
+			p <- vapply(u, function (i) {
+				lo <- max(0, n[i] - (N - N_p[i]))
+				support <- lo:min(n[i], N_p[i])
+				d <- dhyper(support, N_p[i], N - N_p[i], n[i], log = TRUE)
+				d <- exp(d - max(d))
+				d <- d / sum(d)
+				relErr <- 1 + 10^(-7)
+				sum(d[d <= d[x[i] - lo + 1] * relErr])
+			}, 0)
+			p[match(key, key[u])]
+		})
+	return(r)
+}
+
 setGeneric("FisherTest",
 	function (obj, ...)
 		standardGeneric("FisherTest")
@@ -13,92 +45,12 @@ setMethod("FisherTest",
 	alternative <- match.arg(as.character(alternative),
 		c("greater","less","two.sided"))
 	
-	#	P-value of Fisher test
-	FisherPval <- function (x) {
-		p <- NULL
-		m <- sum(x[, 1])
-		n <- sum(x[, 2])
-		k <- sum(x[1, ])
-		x <- x[1, 1]
-		lo <- max(0, k - n)
-		hi <- min(k, m)
-		support <- lo:hi
-		#	the hypergeometric distribution
-		logdc <- dhyper(support, m, n, k, log = TRUE)
-
-		dnhyper <- function (ncp) {
-			d <- logdc + log(ncp) * support
-			d <- exp(d - max(d))
-			d / sum(d)
-		}
-		
-		pnhyper <- function (q, ncp = 1, upper.tail = FALSE) {
-			if (ncp == 1) {
-				if (upper.tail)
-					return(phyper(x - 1, m, n, k, lower.tail = FALSE))
-				else
-					return(phyper(x, m, n, k))
-			}
-			if (ncp == 0) {
-				if (upper.tail)
-					return(as.numeric(q <= lo))
-				else
-					return(as.numeric(q >= lo))
-			}
-			if (ncp == Inf) {
-				if (upper.tail)
-					return(as.numeric(q <= hi))
-				else
-					return(as.numeric(q >= hi))
-			}
-		
-			d <- dnhyper(ncp)
-		
-			if (upper.tail)
-				sum(d[support >= q])
-			else
-				sum(d[support <= q])
-		}
-		
-		r <- switch(alternative,
-			less = pnhyper(x, 1),
-			greater = pnhyper(x, 1, upper.tail = TRUE),
-			two.sided = {
-					relErr <- 1 + 10^(-7)
-					d <- dnhyper(1)
-					sum(d[d <= d[x - lo + 1] * relErr])
-			})
-		return(r)
-	}
-	
-	#	2 x 2 contingency table of observed frequencies
-	#	notation follows Bruelheide (1995, 2000)
-	#	cited in Chytry et al 2002:80
-	f <- function (N, N_p, n, n_p) {
-		r <- matrix(c(
-			n_p,
-			N_p - n_p,
-			n - n_p,
-			N - N_p - n + n_p), 2, 2)
-		r[is.nan(r)] <- 0
-		return(r)
-	}
-	
 	N <- nrow(obj)                    # number of plots
 	n_i <- colSums(as.logical(obj))   # species frequencies
 	N_pi <- table(partitioning(obj))  # number of plots in partition
 	n_pi <- contingency(obj)          # number of occurrences in partition
 	
-	r <- n_pi
-	
-	for (i in seq_len(ncol(obj))) {          # loop over species
-		n <- n_i[i]                   # n
-		for (j in seq_along(N_pi)) {   # loop over partitions
-			N_p <- N_pi[j]
-			n_p <- n_pi[i, j]
-			r[i, j] <- FisherPval(f(N, N_p, n, n_p))
-		}
-	}
+	r <- .fisherPval(n_pi, n_i, N_pi, N, alternative)
 	return(r)
 	}
 )

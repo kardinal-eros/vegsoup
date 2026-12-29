@@ -15,6 +15,20 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-29, version 0.3-27
+
+OptimStride() keeps the partitions of all methods, the threshold of the Fisher test can be changed afterwards with threshold(x) <- value, or argument ft.threshold of optimclass1(), optimclass2() and plot()
+plot() for class VegsoupOptimstride has two new modes: mode = 3 shows the number of faithful species in each partition, mode = 4 the effect of the threshold on OptimClass1, methods are drawn in colours, arguments col, lty, xlab, ylab, ylim and sub are accepted, the plotted values are returned invisibly
+plot(x, mode = 2) ignored argument method, and line types in the legend were wrong if only some methods were selected
+OptimStride() accepts a list of methods and functions, e.g. method = list("ward", average = f), a function is given its own name instead of the first line of its code
+VegsoupPartition() applied to a result of OptimStride() finds the partitions of random methods ("kmeans", "FCM", "KM") and functions again, if argument k is missing it uses the maximum of OptimClass1, this was an error
+OptimStride() and FisherTest() are much faster, results do not change
+show(), summary() and plot() failed for objects with less than four partitions or without any faithful species, OptimStride() failed for k = 2 and with method "pam" for k = nrow(x)
+OptimStride() with fast = TRUE stops if a method fails, before results were wrong with nothing but a warning
+arguments memb.exp and m of VegsoupPartition() failed if their value was a variable, and always from within OptimStride()
+peaks() always returns a list
+OptimStride() has argument verbose, the progress bar is only shown in interactive sessions
+
 --- 2026-12-29, version 0.3-26
 
 optindval() is much faster, results are the same, except that the first of several equally good reassignments is carried out, where before rounding errors decided
