@@ -14,9 +14,10 @@ importFrom("utils", head, tail, str)
 
 importFrom("graphics", abline, plot, hist)
 
-importFrom("grDevices", "cm.colors", "hcl.colors", "heat.colors", "rgb", "xy.coords")
+importFrom("grDevices", "cm.colors", "colorRampPalette", "hcl.colors", "heat.colors", "n2mfrow", "rgb", "xy.coords")
 
 importFrom("graphics", "axis", "frame", "identify", "image", "legend", "lines", "par",
+           "strheight", "strwidth",
            "plot.window", "points", "rect", "rug", "text", "title")
 
 importFrom("stats", "aggregate", "cor", "cutree", "dendrapply",
@@ -253,6 +254,7 @@ exportMethods(
 	"taxon",
 	"taxonomy",
 	"threshold",
+	"threshold<-",
 	"typical",
 	"abundant",
 	"variable",

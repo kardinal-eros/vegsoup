@@ -13,6 +13,8 @@
 
 \alias{threshold}
 \alias{threshold,VegsoupOptimstride-method}
+\alias{threshold<-}
+\alias{threshold<-,VegsoupOptimstride,numeric-method}
 
 \alias{optimclass1}
 \alias{optimclass1,VegsoupOptimstride-method}
@@ -40,7 +42,8 @@
 \usage{
 OptimStride(x, k, ft.threshold = 1e-3, alternative = "greater",
             method = c("ward", "flexible", "pam", "kmeans", "wards",
-                       "fanny", "FCM", "KM", "optpart"), fast = FALSE, ...)
+                       "fanny", "FCM", "KM", "optpart"), fast = FALSE,
+            verbose = interactive(), ...)
 
 \S4method{method}{VegsoupOptimstride}(x, ...)
 
@@ -48,9 +51,11 @@ OptimStride(x, k, ft.threshold = 1e-3, alternative = "greater",
 
 \S4method{threshold}{VegsoupOptimstride}(x, ...)
 
-\S4method{optimclass1}{VegsoupOptimstride}(x, ...)
+\S4method{threshold}{VegsoupOptimstride,numeric}(x) <- value
 
-\S4method{optimclass2}{VegsoupOptimstride}(x, threshold = 2, ...)
+\S4method{optimclass1}{VegsoupOptimstride}(x, ft.threshold = NULL, ...)
+
+\S4method{optimclass2}{VegsoupOptimstride}(x, threshold = 2, ft.threshold = NULL, ...)
 
 \S4method{getK}{VegsoupOptimstride}(x)
 
@@ -70,7 +75,9 @@ OptimStride(x, k, ft.threshold = 1e-3, alternative = "greater",
   \item{ ft.threshold }{
 	threshold value of the Fisher test, a species is faithful to a partition if
 	its p-value is lower. The default \verb{1e-03} is not very strict, Tichy et
-	al. (2010) recommend to try several values.
+	al. (2010) recommend to try several values. It can be changed afterwards.
+	For \code{optimclass1} and \code{optimclass2} another threshold to be used
+	instead of that of the object.
   }
   \item{ alternative }{
 	alternative indicates the alternative hypothesis of the Fisher exact test
@@ -83,20 +90,26 @@ OptimStride(x, k, ft.threshold = 1e-3, alternative = "greater",
   }
   \item{ method }{
 	for \code{OptimStride} one or several methods supported by
-	\code{\link{VegsoupPartition}}, or a function. If it is missing, all listed
+	\code{\link{VegsoupPartition}}, a function, or a list of methods and named
+	functions, e.g. \code{list("ward", average = f)}. If it is missing, all listed
 	methods are computed. Select some of them to save time, \code{"optpart"} is
 	the slowest one. For \code{stride} one or several of the computed methods.
   }
   \item{ fast }{
-	accelerate computations using package \pkg{parallel}. If \code{FALSE} a
-	progress bar is printed. Depending on the dimension of the community matrix
+	accelerate computations using package \pkg{parallel}. Depending on the dimension of the community matrix
 	and the value of \code{k}, computations may consume a serious amount of time.
 	It has no effect on Windows.
   }
+  \item{ verbose }{
+	logical. Show a progress bar for each method.
+  }
+  \item{ value }{
+	numeric. The new threshold of the Fisher test.
+  }
   \item{ \dots }{
 	additional arguments passed to \code{VegsoupPartition}, otherwise not used.
-	For \code{fast = TRUE} they are also passed to \code{\link{mclapply}}, e.g.
-	\code{mc.cores}.
+	Arguments that start with \code{mc.} are passed to \code{\link{mclapply}},
+	e.g. \code{mc.cores}.
   }
 }
 \details{
@@ -114,6 +127,17 @@ OptimStride(x, k, ft.threshold = 1e-3, alternative = "greater",
 
   The dissimilarity measure and standardization are taken from the input object
   (see \code{\link{vegdist}} and \code{\link{decostand}}).
+
+  All partitions are kept. Therefore another threshold does not need to compute
+  the partitions again, and \code{\link{VegsoupPartition}} returns exactly the
+  partition that was tested, also for methods that start at random
+  (\code{"kmeans"}, \code{"FCM"} and \code{"KM"}) and for functions. The latter
+  are selected by their name. This applies as long as plots, species,
+  dissimilarity measure and standardization are not changed, and neither
+  \code{seed}, \code{polish} nor further arguments are given. If argument
+  \code{k} of \code{VegsoupPartition} is missing, the number of partitions with
+  the highest value of OptimClass1 is used, if \code{method} is missing too, that
+  of the best method.
 }
 \section{ Methods }{
   \describe{
@@ -131,6 +155,10 @@ OptimStride(x, k, ft.threshold = 1e-3, alternative = "greater",
 	  \code{ signature(x = "VegsoupOptimstride") }:
 		retrieves the threshold value set for the Fisher test.
 	}
+	\item{ threshold<- }{
+	  \code{ signature(x = "VegsoupOptimstride", value = "numeric") }:
+		sets another threshold and counts faithful species again.
+	}
 	\item{ optimclass1, optimclass2 }{
 	  \code{ signature(x = "VegsoupOptimstride") }:
 		return the values of OptimClass1 and OptimClass2 as a matrix.
@@ -141,8 +169,9 @@ OptimStride(x, k, ft.threshold = 1e-3, alternative = "greater",
 	}
 	\item{ peaks }{
 	  \code{ signature(x = "VegsoupOptimstride") }:
-		numbers of partitions with a local maximum of OptimClass1. At least four
-		partitions are needed.
+		numbers of partitions with a local maximum of OptimClass1. The largest
+		number is given if neighbouring values are equal. The last number of
+		partitions is never a peak.
 	}
 	\item{ which.max }{
 	  \code{ signature(x = "VegsoupOptimstride") }:
@@ -173,7 +202,7 @@ OptimStride(x, k, ft.threshold = 1e-3, alternative = "greater",
   numbers of partitions.
   }
   \item{ peaks }{
-  a list, or a vector or matrix if all methods have the same number of peaks.
+  a list with an element for each method, of length 0 if there are no peaks.
   }
   \item{ which.max }{
   a named vector, one element for each method.
@@ -227,6 +256,13 @@ stride(x, method = "flexible") # for method flexible
 plot(x)
 plot(x, method = "flexible")
 plot(x, mode = 2) # OptimClass2
+plot(x, mode = 3, method = "pam") # faithful species in each partition
+plot(x, mode = 4) # several thresholds
+
+# a more strict threshold
+optimclass1(x, ft.threshold = 1e-5)
+threshold(x) <- 1e-5
+which.max(x)
 
 # get k where the curve peaks
 peaks(x)
@@ -237,6 +273,14 @@ which.max(x)
 # partition the object with that number and a method
 k <- which.max(x)["pam"]
 VegsoupPartition(x, k = k, method = "pam")
+
+# the same in short
+VegsoupPartition(x, method = "pam")
+
+# compare with another method
+average <- function (Xd, X, k) cutree(hclust(Xd, "average"), k)
+y <- OptimStride(windsfeld, k = 6, method = list("ward", average = average))
+optimclass1(y)
 }
 \keyword{ methods }
 \keyword{ multivariate }

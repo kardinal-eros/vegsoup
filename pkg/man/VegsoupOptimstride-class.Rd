@@ -23,10 +23,12 @@
 \section{ Slots }{
   \describe{
 	\item{\code{optimstride}:}{
-	  Object of class \code{"list"} with two components.
+	  Object of class \code{"list"} with three components.
 	  \code{indicators} is a list with one element for each method, that are
 	  lists itself, giving the number of faithful species in each partition for
 	  all numbers of partitions.
+	  \code{partitionings} is a list of matrices with the partitions of each
+	  method, plots in rows and numbers of partitions in columns.
 	  \code{settings} holds the function call and its arguments.
 	  Use the methods below to access the slot.
 	}
@@ -45,7 +47,7 @@ Class \code{"\linkS4class{Vegsoup}"}, directly.
 	  prints a summary, see \code{\link{summary}}.
 	}
 	\item{plot}{
-	  plots the curves of OptimClass1 or OptimClass2, see
+	  plots OptimClass1, OptimClass2, or faithful species, see
 	  \code{\link{plot-methods}}.
 	}
 	\item{method}{
@@ -55,7 +57,8 @@ Class \code{"\linkS4class{Vegsoup}"}, directly.
 	  the maximum number of partitions.
 	}
 	\item{threshold}{
-	  the threshold of the Fisher test.
+	  the threshold of the Fisher test, it can be replaced with
+	  \code{threshold(x) <- value}.
 	}
 	\item{stride}{
 	  the number of faithful species in each partition.
