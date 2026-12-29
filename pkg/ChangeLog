@@ -14,6 +14,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-29, version 0.3-30
+
+package coenocliner is not needed any more, coenoflex() makes the calculations itself, results are the same, objects of class "coenocline" can still be coerced to class Vegsoup
+
 --- 2026-12-29, version 0.3-29
 
 simsoup() simulates plots of a known number of groups, returned as the true partition of class VegsoupPartition, size and separation of groups can be set, species numbers may vary and a continuous gradient can be added, k = 1 gives data without groups

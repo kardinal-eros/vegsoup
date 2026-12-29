@@ -18,8 +18,8 @@
   are provided to collect data files from a folder or build an object
   from a simple community matrix only, with dummy variables created
   for missing data structures (taxonomic reference list, sites data and/or
-  coordinates). Function \code{coenoflex} simulates a data set using package
-  \pkg{coenocliner}.
+  coordinates). Function \code{coenoflex} simulates a data set along
+  gradients.
 
   \code{Vegsoup(...)} is the recommended user interface rather than the direct
   \code{new("Vegsoup", ....)} call.
@@ -158,9 +158,10 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
   argument \code{'group'} is to create a dummy integer variable of ones.
 
   Function \code{coenoflex} creates a random community with one or two
-  gradients and specified size (number of species and plots). The
-  \code{coenocline} function in package \pkg{coenocliner} offers a complete
-  interface. \code{coenocline} objects can be coerced to class \verb{Vegsoup}
+  gradients and specified size (number of species and plots). Species have a
+  Gaussian response to the gradients and counts follow a Poisson distribution. The
+  \code{coenocline} function in package \pkg{coenocliner} (not needed by \pkg{vegsoup}) offers
+  many more options. \code{coenocline} objects can be coerced to class \verb{Vegsoup}
   with the \code{as(obj, "Vegsoup")} coerce method. There are no groups in these
   data, see \code{\link{simsoup}} for data with a known number of groups.
 }
