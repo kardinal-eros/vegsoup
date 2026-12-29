@@ -18,6 +18,7 @@ implement a more general method comparison frame work
 --- 2026-12-29, version 0.3-23
 
 the defined order of layers includes the names used in vegsoup-data: crop layer (cl), field layer (fl), natant plants (nl), submerged plants (ul) and lichen layer (ll), and the notation E3, E2, E1, E0 of Mucina et al. (2000)
+instantsoup() always needs a file for taxonomy, before the Austrian standard list 2008 was used without notice if it was found at a fixed path in the home directory, this also made a test fail there
 
 --- 2026-12-28, version 0.3-22
 

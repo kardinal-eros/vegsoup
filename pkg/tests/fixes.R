@@ -70,7 +70,8 @@ w(taxonomy(taxonomy(barmstein)), "taxonomy.csv")
 y <- quiet(instantsoup(d))
 stopifnot(identical(dim(y), dim(barmstein)))
 file.remove(file.path(d, "taxonomy.csv"))
-stopifnot(inherits(try(quiet(instantsoup(d)), silent = TRUE), "try-error"))
+r <- tryCatch(quiet(instantsoup(d)), error = conditionMessage)
+stopifnot(identical(r, "need a file for taxonomy"))
 
 #	cover scales: from one ordinal scale to another
 y <- barmstein
