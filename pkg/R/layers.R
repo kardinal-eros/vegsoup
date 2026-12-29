@@ -1,15 +1,32 @@
 #	order of vegetation layers from top to bottom, the only place where it is defined
-#	tree layer, woody layers combined, shrub layer, herb layer, moss layer
-#	numbers may follow, tl1 is above tl2
-.LAYERS <- c("tl", "wl", "sl", "hl", "ml")
+#	names follow the README of https://github.com/kardinal-eros/vegsoup-data,
+#	numbers may follow, tl0 (emergent layer) is above tl1, tl1 is above tl2
+.LAYERS <- c(
+	"tl", # tree layer
+	"wl", # woody layers combined
+	"sl", # shrub layer
+	"cl", # crop layer
+	"hl", # herb layer
+	"fl", # field layer, below crops
+	"nl", # natant plants
+	"ul", # submerged plants
+	"ml", # moss or cryptogam layer
+	"ll"  # lichen layer
+)
+
+#	notation of Mucina et al. (2000), numbers of layers increase with height
+.LAYERS.MUCINA <- c(E3 = "tl", E2 = "sl", E1 = "hl", E1n = "nl", E1s = "ul", E0 = "ml")
 
 #	the order of layers with other names is not known and is retained,
 #	the first one is supposed to be the uppermost
 .orderLayers <- function (x) {
 	x <- as.character(x)
-	i <- match(sub("[0-9]+$", "", x), .LAYERS)
+	l <- x
+	i <- l %in% names(.LAYERS.MUCINA)
+	l[i] <- .LAYERS.MUCINA[l[i]]
+	i <- match(sub("[0-9]+$", "", l), .LAYERS)
 	if (anyNA(i)) return(x)
-	x[order(i, as.integer(sub("^[a-z]+", "0", x)))]
+	x[order(i, as.integer(sub("^[a-z]+", "0", l)))]
 }
 
 #	see Fischer 2015, Applied Vegetation Science 18

@@ -172,7 +172,8 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
   are set according to \code{read.csv2}!
 
   \code{instantsoup} expects a single file each with \code{"species"},
-  \code{"sites"} and \code{"taxonomy"} in its name.
+  \code{"sites"} and \code{"taxonomy"} in its name. An error is raised if one
+  of them is missing.
 
   Function \code{coenoflex} is named after package \emph{coenoflex} by David W.
   Roberts, that is not available any more.

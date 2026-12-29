@@ -21,7 +21,6 @@ instantsoup <- function (folder, sep = ";", dec = ",", coverscale) {
 	y.file <- grep("sites", files)
 	z.file <- grep("taxonomy", files)
 
-	z <- "~/Documents/vegsoup-standards/austrian standard list 2008/austrian standard list 2008.csv"	
 	if (!c(length(x.file) == 1 & length(y.file) == 1)) {
 		stop("need both files for species and sites", call. = FALSE)
 	}
@@ -42,15 +41,10 @@ instantsoup <- function (folder, sep = ";", dec = ",", coverscale) {
 		stop("found more than one file for taxonomy", call. = FALSE)
 	}
 	if (length(z.file) == 0) {
-		if (!file.exists(z)) {
-			stop("need a file for taxonomy", call. = FALSE)
-		}
-		xz <- SpeciesTaxonomy(x = x,
-		file.y = z)
-	} else {
-		z <- taxonomy(paths[z.file], sep = sep, dec = dec)
-		xz <- SpeciesTaxonomy(x, z)	
+		stop("need a file for taxonomy", call. = FALSE)
 	}
+	z <- taxonomy(paths[z.file], sep = sep, dec = dec)
+	xz <- SpeciesTaxonomy(x, z)
 
 	res <- Vegsoup(xz, y, coverscale = coverscale)
 	return(res)		
