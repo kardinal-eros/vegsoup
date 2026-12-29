@@ -14,6 +14,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-29, version 0.3-32
+
+new function rand(), the Rand index of two partitions, by default adjusted for chance (Hubert & Arabie 1985). The number of partitions may differ, and vectors such as a variable of the sites data can be used
+
 --- 2026-12-29, version 0.3-31
 
 the vignette has a section on combining all clustering methods: the agreement of methods is a guide to the number of partitions, with an upper limit from predstride(), and all partitions give a joint one

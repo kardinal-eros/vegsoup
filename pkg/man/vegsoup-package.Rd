@@ -536,7 +536,7 @@ work for unpartitioned objects as well (constancy and contingency).
   \item{ \code{\link{average}} }{
      table of mean abundances in partitions
   }
-  \item{ \code{\link{confusion}, \link{accuracy}} }{
+  \item{ \code{\link{confusion}, \link{accuracy}, \link{rand}} }{
      compare two partitionings of the same data set
   }
   \item{ \code{\link[=predict.VegsoupPartition]{predict}} }{

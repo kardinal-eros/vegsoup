@@ -53,7 +53,7 @@ An object of class \code{\linkS4class{VegsoupPartition}}, partitioned into the t
 Roland Kaiser
 }
 \seealso{
-\code{\link{coenoflex}} for data along gradients without groups, \code{\link{confusion}}, \code{\link{predstride}}, \code{\link{OptimStride}}
+\code{\link{coenoflex}} for data along gradients without groups, \code{\link{confusion}}, \code{\link{rand}}, \code{\link{predstride}}, \code{\link{OptimStride}}
 }
 \examples{
 require(vegsoup)
