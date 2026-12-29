@@ -82,7 +82,7 @@ Build an object & \raggedright \verb@SpeciesTaxonomy@, \verb@Vegsoup@, \verb@bin
 Access content & \raggedright \verb@species@, \verb@sites@, \verb@taxonomy@, \verb@taxon@, \verb@names@, \verb@$@ \tabularnewline
 Extract and modify & \raggedright \verb@[@, \verb@layers@, \verb@coverscale@, \verb@compress@, \verb@relevee@ \tabularnewline
 Describe & \raggedright \verb@summary@, \verb@plot@, \verb@richness@, \verb@constancy@, \verb@abundant@ \tabularnewline
-Compare plots & \raggedright \verb@decostand@, \verb@vegdist@, \verb@as.matrix@, \verb@as.dist@, \verb@coldiss@ \tabularnewline
+Compare plots & \raggedright \verb@decostand@, \verb@vegtrans@, \verb@vegdist@, \verb@as.matrix@, \verb@as.dist@, \verb@coldiss@ \tabularnewline
 Classify & \raggedright \verb@VegsoupPartition@, \verb@OptimStride@, \verb@partitioning@, \verb@partition@ \tabularnewline
 Judge and optimize & \raggedright \verb@silhouette@, \verb@partana@, \verb@typical@, \verb@optsil@, \verb@confusion@ \tabularnewline
 Diagnostic species & \raggedright \verb@fidelity@, \verb@getStat@, \verb@FisherTest@, \verb@Phi@, \verb@Indval@ \tabularnewline
@@ -348,6 +348,15 @@ Standardization (\verb@decostand@) and dissimilarity (\verb@vegdist@) are proper
 decostand(x) <- "pa"
 vegdist(x) <- "bray"
 round(as.dist(x[1:4, ]), 2)
+@
+
+Cover values can be transformed with the usual syntax, i.e. \verb@sqrt(x)@, \verb@log1p(x)@ or \verb@x^0.25@. The transformation is a property of the object too, it is applied before the standardization and does not change the cover values of the data.
+
+<<transformation>>=
+y <- sqrt(windsfeld)
+vegtrans(y)
+range(as.numeric(windsfeld))
+range(as.numeric(y))
 @
 
 Functions of other packages work with the matrices returned by \verb@as.matrix@ and \verb@as.dist@. As an example we use non-metric multidimensional scaling in package \emph{vegan} and relate altitude to the ordination.
@@ -681,7 +690,7 @@ KML(prt, "windsfeld.kml")
 \item The cover scale \verb@"braun.blanquet"@ distinguishes \verb@2m@, \verb@2a@ and \verb@2b@. Use \verb@"braun.blanquet2"@ if the data has the code \verb@2@.
 \item If abbreviations do not match the taxonomic reference list, \verb@SpeciesTaxonomy@ prints them and returns no valid object. Correct the raw data rather than using \verb@pmatch = TRUE@.
 \item Methods \verb@"kmeans"@ and \verb@"fanny"@ depend on random numbers. Use argument \verb@seed@ to make results reproducible.
-\item Replacing \verb@decostand@ or \verb@vegdist@ of a partitioned object recalculates the clusters with the same method, a message is given. External partitions are retained. Fidelity values have to be calculated again.
+\item Replacing \verb@decostand@, \verb@vegtrans@ or \verb@vegdist@ of a partitioned object recalculates the clusters with the same method, a message is given. External partitions are retained. Fidelity values have to be calculated again.
 \item For testing, \verb@coenoflex@ simulates data sets of any size along two gradients.
 \end{itemize}
 

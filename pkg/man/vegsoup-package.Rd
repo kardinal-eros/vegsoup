@@ -71,7 +71,7 @@ and supports
   \item species data to be structured in layers/strata
   \item several cover scales and conversions thereof
   \item taxonomic treatment (possibly including species traits) and amendment
-  \item selection of standardizations
+  \item selection of standardizations and transformations
   \item ad-hoc creation of species and dissimilarity/distance matrices
   \item indexing, extract, replace and sample operations
   \item row and column aggregation
@@ -207,6 +207,9 @@ measure to apply, and spatial coordinates. Basic parameters of existing
  \describe{
   \item{ \code{\link{decostand}} }{
     retrieve or set a standardization method
+  }
+  \item{ \code{\link{vegtrans}} }{
+    retrieve or set a transformation of cover values, also \code{sqrt(x)}
   }
   \item{ \code{\link{vegdist}} }{
     retrieve or set a dissimilarity measure

@@ -135,7 +135,7 @@ For \code{as.vector}, a vector of length \code{ncell(x)}. For \code{indices} a l
 The \code{as.logical}, \code{as.numeric} and \code{as.character} methods return their result invisibly.
 }
 \note{
-If the object has non \code{NULL} values in its data standardization slot the method defined by \code{decostand(x)} applies to numeric matrices!
+If the object has non \code{NULL} values in its data standardization slot the method defined by \code{decostand(x)} applies to numeric matrices! The same is true for a transformation, see \code{\link{vegtrans}}.
 }
 
 \author{ Roland Kaiser }

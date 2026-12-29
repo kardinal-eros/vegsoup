@@ -25,18 +25,11 @@
 
 # apply the methods of vegan::decostand, except for "cap"
 .standardize <- function (m, stand) {
-	if (length(stand) < 2) {
-		if (stand == "wisconsin") {
-			stand <- c("max", "total")
-			m <- vegan::decostand(m, "max", 2)
-			m <- vegan::decostand(m, "total", 1)
-		} else {
-			m <- vegan::decostand(m, stand)
-		}
-	} else {
-		for (i in stand) {
-			m <- vegan::decostand(m, i)
-		}
+	# "wisconsin" is a double standardization, vegan::decostand doesn't know it
+	stand <- unlist(lapply(stand, function (x) if (x == "wisconsin") c("max", "total") else x))
+	for (i in stand) {
+		# margins are 2 for "max" and 1 for "total"
+		m <- vegan::decostand(m, i)
 	}
 	attributes(m)$decostand <- stand
 	return(m)
@@ -64,6 +57,9 @@ setMethod("as.numeric",
 
 		# cast matrix
 		m <- .cast(x, "numeric")
+
+		# transform cover values as defined by vegtrans(x)
+		m <- .transform(m, .vegtrans(x))
 
 		# standardize if needed
 		if (!is.null(stand)) m <- .standardize(m, stand)
@@ -94,7 +90,7 @@ setMethod("as.logical",
 		MODE <- c("Q", "R")
 		mode <- match.arg(toupper(mode), MODE)
 
-		# occurrences don't depend on decostand(x), also not for "cap"
+		# occurrences don't depend on vegtrans(x) and decostand(x), also not for "cap"
 		m <- .cast(x, "logical")
 		if (mode == "R") m <- t(m)
 		storage.mode(m) <- "integer"

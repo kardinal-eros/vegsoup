@@ -263,6 +263,11 @@ exportMethods(
         "vect",
 	"vegdist",
 	"vegdist<-",
+	"vegtrans",
+	"vegtrans<-",
+	"sqrt",
+	"log1p",
+	"^",
 	"which.max",
 	"write.verbatim"
 )

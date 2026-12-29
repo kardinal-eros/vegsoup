@@ -15,7 +15,7 @@ setMethod("abundant",
 			r <- layers(obj, "0l")
 		}
 		
-		decostand(r) <- NULL
+		r <- .rawCover(r)
 		
 		r1 <- constancy(r)
 		r2 <- quantile(r, coverscale = TRUE)[ , , 3]

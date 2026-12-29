@@ -95,7 +95,7 @@
 }
 
 \details{
-Fidelity is calculated from presence/absence of species, except for methods \code{r.ind}, \code{r.ind.g}, \code{s.ind}, \code{s.ind.g} and \code{TCR}, that need abundances. \code{TCR} always uses the original cover values, whereas any standardization set by \code{\link{decostand}} applies to the others. Occurrences of a species in different layers are evaluated separately, use \code{\link{layers}} to combine them.
+Fidelity is calculated from presence/absence of species, except for methods \code{r.ind}, \code{r.ind.g}, \code{s.ind}, \code{s.ind.g} and \code{TCR}, that need abundances. \code{TCR} always uses the original cover values, whereas any standardization set by \code{\link{decostand}} and any transformation set by \code{\link{vegtrans}} apply to the others. Occurrences of a species in different layers are evaluated separately, use \code{\link{layers}} to combine them.
 
 Methods currently implemented for method \code{fidelity} include the following:
 

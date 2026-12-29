@@ -142,12 +142,11 @@
 	}
 	
 	if (method %in% c("r.ind", "r.ind.g", "s.ind", "s.ind.g", "TCR")) {
-		if (!is.null(decostand(obj)) & method == "TCR") {
-			message("TCR is not defined for standardized data!",
-				"\nset decostand(obj) <- NULL")
+		if (method == "TCR" && !(is.null(decostand(obj)) && is.null(vegtrans(obj)))) {
+			message("TCR is not defined for standardized or transformed data!",
+				"\nset decostand(obj) <- NULL and vegtrans(obj) <- NULL")
 			#	dont recompute partitioning
-			obj@decostand <- new("decostand", method = NULL)
-			#	decostand(obj) <- NULL
+			obj <- .rawCover(obj)
 		}
 		if (verbose) cat("individual based index")
 		r.ind <- TRUE #	Fisher test needs binary matrix

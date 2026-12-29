@@ -34,7 +34,9 @@ setMethod("outlier",
 			#	adopted from function outly.R in package 'dave' by Otto Wildi
 			#	see Wildi 2013 page ...			
 			m <- as.matrix(obj)
-			d <- as.matrix(as.dist((1 - cor(t(m ^ 0.5))) / 2)) 
+			#	a transformation set by the user replaces the square root
+			if (is.null(vegtrans(obj))) m <- m ^ 0.5
+			d <- as.matrix(as.dist((1 - cor(t(m))) / 2))
 			diag(d) <- 100
 			nn <- apply(d, 1, min)				
 			res <- nn >= thresh

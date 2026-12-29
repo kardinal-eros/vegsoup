@@ -162,6 +162,10 @@ before 0.3-0.
 	   \code{signature(obj = "Vegsoup", value = "NULL")}:
 	   removes the standardization.
 	}
+	\item{sqrt, log1p, ^, vegtrans, vegtrans<-}{
+	   transformation of cover values, see \code{\link{vegtrans}}.
+	   It is stored together with the standardization.
+	}
 
 %% 5
   \bold{ 5) Dissimilarity/distance index.}

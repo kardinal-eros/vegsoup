@@ -31,7 +31,7 @@ setReplaceMethod("decostand",
 			"standardize", "pa", "chi.square", "hellinger", "log",
 			"wisconsin", "cap") # cap is not defined in vegan
 		value <- match.arg(value, METHODS, several.ok = TRUE)
-		x@decostand <- new("decostand", method = value)
+		x@decostand <- new("decostand", method = value, trans = .vegtrans(x))
 		return(x)
 	}
 )
@@ -60,6 +60,13 @@ setReplaceMethod("decostand",
 	return(x)
 }
 
+#	individual based indices use standardized abundances
+.warnFidelity <- function (x) {
+	if (inherits(x, "VegsoupPartitionFidelity") &&
+		x@fidelity.method %in% c("r.ind", "r.ind.g", "s.ind", "s.ind.g", "TCR"))
+		warning("fidelity values are not recalculated", call. = FALSE)
+}
+
 setReplaceMethod("decostand",
 	signature(x = "VegsoupPartition", value = "character"),
 	function (x, value) {
@@ -70,12 +77,9 @@ setReplaceMethod("decostand",
 		value <- match.arg(value, METHODS, several.ok = TRUE)
 
 		if (!identical(value, decostand(x))) {
-			x@decostand <- new("decostand", method = value)
+			x@decostand <- new("decostand", method = value, trans = .vegtrans(x))
 			x <- .recomputePartition(x)
-			#	individual based indices use standardized abundances
-			if (inherits(x, "VegsoupPartitionFidelity") &&
-				x@fidelity.method %in% c("r.ind", "r.ind.g", "s.ind", "s.ind.g", "TCR"))
-				warning("fidelity values are not recalculated", call. = FALSE)
+			.warnFidelity(x)
 		}
 		return(x)
 	}
@@ -84,7 +88,7 @@ setReplaceMethod("decostand",
 setReplaceMethod("decostand",
 	signature(x = "Vegsoup", value = "NULL"),
  	function (x, value) {
-		x@decostand <- new("decostand", method = NULL)
+		x@decostand <- new("decostand", method = NULL, trans = .vegtrans(x))
 		return(x)
 	}
 )
@@ -93,7 +97,7 @@ setReplaceMethod("decostand",
 	signature(x = "VegsoupPartition", value = "NULL"),
 	function (x, value) {
 		if (!is.null(decostand(x))) {	
-			x@decostand <- new("decostand", method = NULL)
+			x@decostand <- new("decostand", method = NULL, trans = .vegtrans(x))
 			x <- .recomputePartition(x)
 		}
 		return(x)
@@ -104,7 +108,7 @@ setReplaceMethod("decostand",
 	signature(x = "VegsoupPartitionFidelity", value = "NULL"),
 	function (x, value) {
 		if (!is.null(decostand(x))) {
-			x@decostand <- new("decostand", method = NULL)
+			x@decostand <- new("decostand", method = NULL, trans = .vegtrans(x))
 			#	do not recompute
 			#	message("decostand set to NULL, but did not recompute partitioning")
 		}

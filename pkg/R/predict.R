@@ -76,6 +76,7 @@
 #	species matrix of two objects with all species of both, standardized as the first one
 .predictMatrix <- function (x, y) {
 	stand <- decostand(x)
+	trans <- .vegtrans(x)
 	#	methods other than these use more than a single plot
 	if (any(!stand %in% c("total", "normalize", "hellinger", "pa", "cap")) ||
 		vegdist(x) %in% c("gower", "raup")) {
@@ -84,7 +85,9 @@
 	}
 	f <- function (x) {
 		x <- as(x, "Vegsoup")
-		decostand(x) <- if (any(stand == "cap")) "cap" else NULL
+		#	the transformation is that of the partitioning, also for y
+		x@decostand <- new("decostand", trans = trans,
+			method = if (any(stand == "cap")) "cap" else NULL)
 		as.numeric(x)
 	}
 	a <- f(x)
@@ -158,7 +161,7 @@ predict.VegsoupPartition <- function (object, newdata, method = c("centroid", "s
 		if (self) {
 			d <- as.dist(x)
 		} else {
-			if (coverscale(x)@name != coverscale(y)@name && !any(decostand(x) == "pa")) {
+			if (coverscale(x)@name != coverscale(y)@name && !any(decostand(x) == "pa") && !any(vegtrans(x) == "^0")) {
 				warning("cover scales are not the same", call. = FALSE)
 			}
 			d <- vegan::vegdist(.predictMatrix(x, y), method = vegdist(x))
