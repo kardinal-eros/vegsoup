@@ -161,7 +161,8 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
   gradients and specified size (number of species and plots). The
   \code{coenocline} function in package \pkg{coenocliner} offers a complete
   interface. \code{coenocline} objects can be coerced to class \verb{Vegsoup}
-  with the \code{as(obj, "Vegsoup")} coerce method.
+  with the \code{as(obj, "Vegsoup")} coerce method. There are no groups in these
+  data, see \code{\link{simsoup}} for data with a known number of groups.
 }
 
 \note{

@@ -23,7 +23,8 @@ importFrom("graphics", "axis", "frame", "identify", "image", "legend", "lines", 
 importFrom("stats", "aggregate", "cor", "cutree", "dendrapply",
            "dhyper", "fivenum", "hclust", "heatmap", "is.leaf",
            "kmeans", "mad", "median", "model.frame", "phyper", "pnorm",
-           "predict", "reshape", "rlnorm", "runif", "sd", "var")
+           "plogis", "predict", "qlogis", "rbeta", "reshape", "rlnorm",
+           "rnorm", "runif", "sd", "var")
 
 importFrom("utils", "combn", "read.csv", "setTxtProgressBar", "stack",
            "txtProgressBar", "type.convert")
@@ -88,6 +89,7 @@ export(
 	"SpeciesTaxonomy",
 	"Vegsoup",
         "coenoflex",
+	"simsoup",
 	"instantsoup",
 	"plainsoup",
 	"OptimStride",

@@ -115,6 +115,9 @@ classes, with the following functions:
   \item{ \code{\link{coenoflex}} }{
     simulate a random community of specified size
   }
+  \item{ \code{\link{simsoup}} }{
+    simulate plots of a known number of groups
+  }
   \item{ \code{\link{species}} }{
     constructor function for class \verb{Species}
   }
