@@ -12,6 +12,9 @@ stopifnot(identical(f(rev(l)), l), identical(f(sort(l)), l))
 stopifnot(identical(f(c("fl", "cl")), c("cl", "fl")))
 l <- c("E3", "E2", "E1", "E1n", "E1s", "E0")
 stopifnot(identical(f(rev(l)), l))
+l <- c("E3d", "E3g", "E3b", "E3a", "E2b", "E2a", "E1g", "E1b", "E1a", "E0m", "E0l", "E0a")
+stopifnot(identical(f(rev(l)), l))
+stopifnot(all(sub("[0-9]+$", "", vegsoup:::.LAYERS.MUCINA) %in% vegsoup:::.LAYERS))
 #	other names keep their order
 stopifnot(identical(f(c("hl", "x", "tl")), c("hl", "x", "tl")), identical(f("0l"), "0l"))
 

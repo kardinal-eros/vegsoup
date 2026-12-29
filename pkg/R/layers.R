@@ -11,11 +11,19 @@
 	"nl", # natant plants
 	"ul", # submerged plants
 	"ml", # moss or cryptogam layer
-	"ll"  # lichen layer
+	"ll", # lichen layer
+	"al"  # algal layer
 )
 
-#	notation of Mucina et al. (2000), numbers of layers increase with height
-.LAYERS.MUCINA <- c(E3 = "tl", E2 = "sl", E1 = "hl", E1n = "nl", E1s = "ul", E0 = "ml")
+#	notation of Mucina et al. (2000, Table 1), numbers of layers increase with height
+#	Latin letters are used instead of Greek ones: a, b, g and d
+.LAYERS.MUCINA <- c(
+	E3 = "tl", E3d = "tl0", E3g = "tl1", E3b = "tl2", E3a = "tl3",
+	E2 = "sl", E2b = "sl1", E2a = "sl2",
+	E1 = "hl", E1g = "hl1", E1b = "hl2", E1a = "hl3",
+	E1e = "hl", E1n = "nl", E1s = "ul", # emergent, natant and submerged plants
+	E0 = "ml", E0m = "ml", E0l = "ll", E0a = "al", E0al = "al"
+)
 
 #	the order of layers with other names is not known and is retained,
 #	the first one is supposed to be the uppermost

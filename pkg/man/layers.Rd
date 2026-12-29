@@ -79,11 +79,15 @@
   (\code{"wl"}), shrub layer (\code{"sl"}), crop layer (\code{"cl"}), herb layer
   (\code{"hl"}), field layer below crops (\code{"fl"}), natant plants
   (\code{"nl"}), submerged plants (\code{"ul"}), moss or cryptogam layer
-  (\code{"ml"}) and lichen layer (\code{"ll"}). Any of these may have a number,
+  (\code{"ml"}), lichen layer (\code{"ll"}) and algal layer (\code{"al"}). Any of these may have a number,
   e.g. \code{"tl0"} for emergent trees above \code{"tl1"}, \code{"tl2"} and
   \code{"tl3"}, or \code{"sl1"} above \code{"sl2"}. The notation of Mucina et al.
-  (2000) is also known: \code{"E3"}, \code{"E2"}, \code{"E1"}, \code{"E1n"}
-  (natant), \code{"E1s"} (submerged) and \code{"E0"}. If an object has a layer with another name the order
+  (2000) is also known: \code{"E3"}, \code{"E2"}, \code{"E1"} and \code{"E0"},
+  with letters for sublayers. These are \code{"d"} (emergent), \code{"g"}
+  (upper or canopy), \code{"b"} (middle or sub-canopy) and \code{"a"} (lower)
+  for the Greek letters, e.g. \code{"E3g"}, for aquatic plants \code{"E1e"}
+  (emergent), \code{"E1n"} (natant) and \code{"E1s"} (submerged), and
+  \code{"E0m"}, \code{"E0l"} and \code{"E0a"} for mosses, lichens and algae. If an object has a layer with another name the order
   is not known. Layers are then ordered as they appear in the data and the first
   one is supposed to be the uppermost.
  

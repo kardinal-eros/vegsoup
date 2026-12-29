@@ -15,6 +15,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-29, version 0.3-25
+
+the defined order of layers includes all sublayers of Mucina et al. (2000, Table 1), e.g. E3g, E2b, E1a or E0l, and an algal layer (al)
+
 --- 2026-12-29, version 0.3-24
 
 partitions may have names, VegsoupPartition() keeps the values of argument clustering, e.g. names of syntaxa, partitionNames(x) and partitionNames(x) <- value get and set them, partitioning(x) still returns numbers
