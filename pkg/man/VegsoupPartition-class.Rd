@@ -34,6 +34,11 @@
 	  Object of class \code{"integer"}
 	  giving the number of partitions.
 	}
+	\item{\code{labels}:}{
+	  Object of class \code{"character"}
+	  giving the names of partitions in the order of their numbers, empty if there
+	  are none. See \code{\link{partitionNames}}.
+	}
   }
 }
 \section{ Extends }{

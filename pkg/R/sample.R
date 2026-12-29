@@ -95,6 +95,7 @@ setMethod("hcr",
 			r <- VegsoupPartition(r, method = "external", clustering = p)
 			#	tweak method
 			r@partitioning.method <- x@partitioning.method
+			r@labels <- .renumberLabels(x)
 			return(r)
 	}
 )

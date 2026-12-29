@@ -135,11 +135,13 @@ setAs(from = "Vegsoup", to = "sf",
 	def = function (from) as.sf(from)
 )
 
-#	convert objects created before version 0.3-0
+#	convert objects created before version 0.3-0,
+#	and partitions created before version 0.3-24 (slot labels)
 updateVegsoup <- function (x) {
 	if (!inherits(x, "Vegsoup")) {
 		stop("need an object of class Vegsoup*", call. = FALSE)
 	}
+	x <- .addLabels(x)
 	if (inherits(x@sites, "sf")) return(x)
 
 	#	slots that are not part of the class definition any more

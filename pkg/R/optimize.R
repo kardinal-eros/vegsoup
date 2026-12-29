@@ -28,6 +28,7 @@ setMethod("optsil",
 		} )
 		
 		#	modify object
+		x@labels <- .renumberLabels(x, r$kept)
 		x@part <- as.integer(r$clustering)
 		names(x@part) <- n
 		
@@ -80,6 +81,7 @@ setMethod("optindval",
 		} )
 		
 		#	modify object
+		x@labels <- .renumberLabels(x)
 		x@part <- as.integer(r$clustering)
 		names(x@part) <- n
 		
@@ -125,6 +127,7 @@ setMethod("opttdv",
 		} )
 
 		#	modify object
+		x@labels <- .renumberLabels(x)
 		x@part <- r$clustering
 		names(x@part) <- n
 
@@ -183,6 +186,7 @@ setMethod("optpred",
 		} )
 
 		#	modify object
+		x@labels <- .renumberLabels(x, sort(unique(r$clustering)))
 		x@part <- as.integer(factor(r$clustering))
 		names(x@part) <- n
 
@@ -263,6 +267,7 @@ setMethod("remos",
 		} )
 		
 		#	modify object
+		x@labels <- .renumberLabels(x, sort(unique(r$clustering)))
 		x@part <- as.integer(factor(r$clustering))
 		names(x@part) <- n
 		

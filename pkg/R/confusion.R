@@ -39,19 +39,45 @@ setGeneric("confusion",
 	return(r)
 }
 
+#	contingency table of two partitionings of the same plots,
+#	reference (observed) as row margins, comparison (predicted) as column margins
+#	partitions with the same name correspond to each other, if there are none those
+#	with the same number
+.crosstab <- function (obj1, obj2) {
+	p1 <- partitioning(obj1)
+	p2 <- partitioning(obj2)
+	if (length(p1) != length(p2) || !setequal(names(p1), names(p2))) {
+		stop("obj1 and obj2 need the same plots", call. = FALSE)
+	}
+	p2 <- p2[match(names(p1), names(p2))]
+	
+	l1 <- .partitionLabels(obj1)
+	l2 <- .partitionLabels(obj2)
+	if (length(l1) > 0 || length(l2) > 0) {
+		n1 <- partitionNames(obj1)
+		n2 <- partitionNames(obj2)
+		if (length(intersect(n1, n2)) > 0) {
+			l <- union(n1, n2)
+			f <- function (p, n) factor(n[match(p, sort(unique(p)))], levels = l)
+			return(table(f(p1, n1), f(p2, n2)))
+		}
+		if (length(l1) > 0 && length(l2) > 0) {
+			message("there are no common names of partitions, compare by number")
+		}
+	}
+	if (getK(obj1) != getK(obj2))
+		stop("Numbers of k differ for obj1 (", getK(obj1), ") ",
+			"and obj2 (", getK(obj2), ")!", call. = FALSE)
+	return(table(p1, p2, dnn = c("", "")))
+}
+
 setMethod("confusion",
 	signature(obj1 = "VegsoupPartition",
 		obj2 = "VegsoupPartition"),
 	function (obj1, obj2) {
 
-		if (getK(obj1) != getK(obj2))
-			stop("Numbers of k differ for obj1 (", getK(obj1), ") ",
-				"and obj2 (", getK(obj2), ")!", sep = "")
-		stopifnot(all.equal(dim(obj1), dim(obj2)))
-		
-		#	reference (observed) as row margins, comparison (predicted) as column margins
-		N <- length(partitioning(obj1))	
-		t <- table(partitioning(obj1), partitioning(obj2))
+		t <- .crosstab(obj1, obj2)
+		N <- sum(t)
 		
 		r <- .confusion(t, N)
 

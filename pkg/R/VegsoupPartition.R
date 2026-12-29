@@ -10,6 +10,7 @@
 	if (!is.null(seed)) set.seed(seed)
 	
 	if (!inherits(obj, "Vegsoup"))	stop("Need object of class Vegsoup")
+	obj <- .addLabels(obj)
 
 	#	for class(obj) VegsoupOptimstride
 	if ((missing(k) & missing(clustering)) & !inherits(obj, "VegsoupOptimstride")) {
@@ -45,6 +46,9 @@
 		}
 	}
 
+	#	names of partitions, only for method external
+	L <- character(0)
+
 	#	tests method external and argument clustering
 	if (M != "FUN") {
 		if (!missing(clustering) | match.arg(method) == "external") {
@@ -53,11 +57,13 @@
 
 			M <- method <- "external"
 			
+			variable <- FALSE
 			#	a single plot can have a single value
 			if (length(clustering) == 1 && !(nrow(obj) == 1 && is.numeric(clustering))) {
 				sel <- pmatch(clustering, names(obj))
 				if (!is.na(sel)) {
 					clustering <- as.vector(sites(obj)[, sel])
+					variable <- TRUE
 				}
 				else {
 					stop("if length of clustering is 1",
@@ -67,6 +73,13 @@
 			
 			if (length(clustering) == nrow(obj)) {
 				k <- length(unique(clustering))
+				#	numbers have no meaning, except those of the sites data
+				if ((!is.numeric(clustering) || variable) && !anyNA(clustering)) {
+					L <- levels(factor(clustering))
+					if (base::identical(L, as.character(seq_along(L)))) L <- character(0)
+				}
+				#	a factor is not a vector, keep the order of its levels
+				if (is.factor(clustering)) clustering <- as.integer(factor(clustering))
 				if (verbose) {
 					cat("use supplied vector, number of partitions ",
 						ifelse(is.integer(k), k, as.integer(k)))
@@ -89,7 +102,7 @@
 		X <- as.matrix(obj)
 	}	
 	
-	if (M != "external") { # need Xd
+	if (M != "external" || polish) { # need Xd
 		if (any(names(CALL) == "Xd")) {
 			stopifnot(inherits(Xd, "dist")) # message("use Xd")
 		}
@@ -258,13 +271,15 @@
 	} 
 	if (out.G && polish) {
 		if (verbose) cat("\n... try to resolve using function optsil")
-		G.opt <- .optsil(G, Xd, k^2)$clustering
+		opt <- .optsil(G, Xd, k^2)
+		G.opt <- opt$clustering
 		names(G.opt) <- rownames(obj)
 		if (any(as.vector(table(G.opt)) == 1)) {
 			message("did not succeed in reallocation")
 		}
 		else {
 			method <- c(method, "optsil")
+			if (length(L) > 0) L <- L[opt$kept]
 			G <- G.opt
 		}
 	}
@@ -279,6 +294,7 @@
 	r@part <- G
 	r@partitioning.method <- ifelse(M != "FUN", M, paste(CALL$method, "<-", deparse(method)[1]))
 	r@k <- length(unique(G))
+	r@labels <- L
 	
 	return(r)
 }

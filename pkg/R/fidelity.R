@@ -203,7 +203,7 @@
 	}
 
 	#	develop class VegsoupPartitionFidelity from class VegsoupPartition
-	r <- new("VegsoupPartitionFidelity", obj)
+	r <- new("VegsoupPartitionFidelity", .addLabels(obj))
 	#	assign class slots
 	r@stat <- as.matrix(dm)
 	r@fisher.test <- as.matrix(ft)

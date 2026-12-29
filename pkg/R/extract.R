@@ -101,6 +101,7 @@ setMethod("[",
 		r <- new("VegsoupPartition", tmp)
 		#	and reassign class slots
 		r@part <- part[match(rownames(r), names(part))]
+		r@labels <- .renumberLabels(x, match(sort(unique(r@part)), sort(unique(part))))
 		k <- length(unique(r@part))
 		r@part[] <- as.integer(as.character(factor(r@part, labels = 1:k)))
 		r@partitioning.method = x@partitioning.method

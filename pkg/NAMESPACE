@@ -207,6 +207,8 @@ exportMethods(
 	"partition",
 	"partitions",
 	"partitioning",
+	"partitionNames",
+	"partitionNames<-",
 	"partitioningMatrix",
 	"partitioningCombinations",
 	"peaks",

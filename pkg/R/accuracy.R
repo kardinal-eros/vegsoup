@@ -11,10 +11,6 @@ setMethod("accuracy",
 		obj2 = "VegsoupPartition"),
 	function (obj1, obj2) {
 
-	if (getK(obj1) != getK(obj2)) {
-		stop("Numbers of k differ for obj1 (", getK(obj1), ") ",
-			"and obj2 (", getK(obj2), ")!", sep = "")
-	}
 	#	this is a slightly modified copy of function crosstable.statistics in package polytomous
 
 	#	original author
@@ -28,10 +24,9 @@ setMethod("accuracy",
 	#	reference (observed) as row margins, comparison (predicted) as column margins
 	# 	according to Menard (1995: 24-32)
 	
-	N <- length(partitioning(obj1))
-	
 	#	contingency table
-	X <- table(partitioning(obj1), partitioning(obj2))
+	X <- .crosstab(obj1, obj2)
+	N <- sum(X)
 	
 	sum_r <- apply(X, 1, sum) # sum of rows
 	sum_c <- apply(X, 2, sum) # sum of columns
@@ -50,6 +45,9 @@ setMethod("accuracy",
 	accuracy <- sum(diag(X)) / N
 	recall.predicted <- diag(X) / sum_r
 	precision.predicted <- diag(X) / sum_c
+	#	partitions that are present in one of the objects only
+	recall.predicted[sum_r == 0] <- NA
+	precision.predicted[sum_c == 0] <- NA
 
 	res <- list(
 	accuracy = accuracy,

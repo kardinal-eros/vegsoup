@@ -539,6 +539,9 @@ work for unpartitioned objects as well (constancy and contingency).
   \item{ \code{\link{as.table}} }{
      tabulate partitions against a variable of the sites data
   }
+  \item{ \code{\link{partitionNames}} }{
+    names of partitions
+  }
   \item{ \code{\link{partitioningMatrix}} }{
      memberships of plots to partitions
   }
