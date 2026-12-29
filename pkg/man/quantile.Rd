@@ -38,7 +38,7 @@ Returns sample quantiles corresponding to the given probabilities for each speci
   }
   \item{ coverscale }{
 	logical. Return codes of the original scale instead of numbers. Only applies if
-	\code{is.ordinal(x)} evaluates to \code{TRUE}. A standardization is ignored.
+	\code{is.ordinal(x)} evaluates to \code{TRUE}. A standardization or transformation is ignored.
   }
   \item{ \dots }{
 	Not used.

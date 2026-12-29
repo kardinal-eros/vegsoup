@@ -2,7 +2,8 @@
 #	used to allow slot 'decostand' to contain NULL 
 setClassUnion("decostand.method", c("character", "NULL"))
 
-setClass("decostand", representation(method = "decostand.method"))
+#	slot 'trans' has the steps of vegtrans(x)
+setClass("decostand", representation(method = "decostand.method", trans = "character"))
 
 #	S3 class defined in package sf
 setOldClass("sf")

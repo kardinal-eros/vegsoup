@@ -28,6 +28,13 @@
 		stand <- NULL
 		warning("different values for decostand, set to default NULL", call. = FALSE)
 	}
+	trans <- unique(lapply(allargs, .vegtrans))
+	if (length(trans) == 1) {
+		trans <- trans[[1]]
+	} else {
+		trans <- character(0)
+		warning("different values for vegtrans, set to default NULL", call. = FALSE)
+	}
 	#	test for overlapping plot ids
 	tmp <- test <- unlist(sapply(allargs, rownames))
 	test <- length(test) == length(unique(test))
@@ -75,7 +82,7 @@
 		taxonomy = z,
 		coverscale = scale,
 		dist = dist,
-		decostand = new("decostand", method = stand),
+		decostand = new("decostand", method = stand, trans = trans),
 		layers = .orderLayers(unique(x$layer)),
 		group = rep(integer(1), nrow(y))
 		)
@@ -106,15 +113,20 @@ setMethod("bind",
 	p <- sapply(allargs, partitioning, simplify = FALSE)
 	d <- sapply(allargs, vegdist)
 	s <- lapply(allargs, decostand)
+	tr <- lapply(allargs, .vegtrans)
 	
 	if (length(unique(d)) != 1)
 		warning("different values for vegdist, use the most frequent", call. = FALSE)
 	if (length(unique(s)) != 1)
 		warning("different values for decostand, use the most frequent", call. = FALSE)
+	if (length(unique(tr)) != 1)
+		warning("different values for vegtrans, use the most frequent", call. = FALSE)
 	#	most frequent settings
 	d <- names(sort(table(d), decreasing = TRUE))[1]
 	i <- match(s, unique(s))
 	s <- unique(s)[[which.max(tabulate(i))]]
+	i <- match(tr, unique(tr))
+	tr <- unique(tr)[[which.max(tabulate(i))]]
 	#	vector to add to partition
 	a <- cumsum(k)
 	a <- c(0, a[-n])
@@ -126,7 +138,7 @@ setMethod("bind",
 	r <- do.call("bind", lapply(allargs, function (x) {
 		x <- as(x, "Vegsoup")
 		x@dist <- d
-		x@decostand <- new("decostand", method = s)
+		x@decostand <- new("decostand", method = s, trans = tr)
 		return(x)
 	}))
 	

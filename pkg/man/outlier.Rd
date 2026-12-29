@@ -37,6 +37,7 @@
    neighbour is at least \code{thresh} (Wildi 2013). The distance is
    \eqn{(1 - r) / 2}, where \eqn{r} is the correlation of square root transformed
    species covers of two plots, it takes values between 0 and 1.
+   A transformation set by the user (see \code{\link{vegtrans}}) replaces the square root.
 
    Type \code{"mccune"}, the default, uses the average Bray-Curtis dissimilarity of a plot
    to all other plots. Outliers are plots with an average more than two standard

@@ -7,9 +7,10 @@ setGeneric("quantile",
 )
 #}
 .quantile.Vegsoup <- function (x, probs = seq(0, 1, 0.25), na.rm = FALSE, names = TRUE, type = 7, coverscale = FALSE, ...) {
-	if (coverscale & !is.null(decostand(x))) {
-		message("disregard decostand method for calculations of quantiles")
-	 	decostand(x) <- NULL
+	if (coverscale & !(is.null(decostand(x)) & is.null(vegtrans(x)))) {
+		message("disregard decostand method and transformation for calculations of quantiles")
+		#	don't recompute partitioning
+		x <- .rawCover(x)
 	}
 	if (!inherits(x, "VegsoupPartition")) {
 		#	to keep the function below unchanged

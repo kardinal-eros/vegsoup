@@ -8,9 +8,10 @@ setGeneric("Fivenum",
 setMethod("Fivenum",
 	signature(obj = "VegsoupPartition"),
 	function (obj, na.rm = TRUE, recode = FALSE) {
-		if (recode & !is.null(decostand(obj))) {
-			message("disregard decostand method for calculations")
-			decostand(obj) <- NULL
+		if (recode & !(is.null(decostand(obj)) & is.null(vegtrans(obj)))) {
+			message("disregard decostand method and transformation for calculations")
+			#	don't recompute partitioning
+			obj <- .rawCover(obj)
 		}
 		tmp <- .asNumericObserved(obj)
 		#	if (!na.rm)

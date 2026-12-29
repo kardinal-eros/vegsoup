@@ -54,7 +54,10 @@
 
 	#	sub title
 	sub <- paste("vegdist:", vegdist(obj), "\n",
-		"decostand:",decostand(obj))
+		"decostand:", decostand(obj))
+	if (!is.null(vegtrans(obj))) {
+		sub <- paste(sub, "\n", "vegtrans:", paste(vegtrans(obj), collapse = ", "))
+	}
 	
 	if (diag) {
 		if (!ordered.only) {

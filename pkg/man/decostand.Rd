@@ -55,8 +55,12 @@
   \code{vegan::decostand} is implemented, whereas argument \code{MARGIN} is not
   and the default of each method applies.
 
+  A transformation of cover values, e.g. \code{sqrt(x)}, is set independently, see
+  \code{\link{vegtrans}}. It is applied before the standardization, but after
+  method \code{cap}.
+
   Method \code{cap} calculates cumulative abundance profiles (CAP, De
-  \enc{Cáceres}{Caceres} et al. 2013). It is always applied first, any additional
+  \enc{Cáceres}{Caceres} et al. 2013). It is always applied first, any transformation and additional
   method follows. This standardization is
   especially suited for forest vegetation when vertical stand structure
   is available (vegetation layers). The value of a species in a layer is its
@@ -108,6 +112,7 @@ measurements and the size structure of ecological communities.
 \seealso{
 \code{\link{as.matrix}},
 \code{\link{as.dist}},
+\code{\link{vegtrans}},
 \code{\link{vegdist}},
 \code{\link{coverscale}}
 }

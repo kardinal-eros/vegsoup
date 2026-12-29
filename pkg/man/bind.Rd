@@ -38,8 +38,8 @@ If coordinate reference systems differ, coordinates are transformed to the one o
 the first object. An error is raised if it is missing for some, but not all
 objects. See \code{\link{proj4string}} to assign it.
 
-The dissimilarity measure and the standardization (see \code{\link{vegdist}} and
-\code{\link{decostand}}) are retained if they are the same for all objects.
+The dissimilarity measure, the standardization and the transformation (see
+\code{\link{vegdist}}, \code{\link{decostand}} and \code{\link{vegtrans}}) are retained if they are the same for all objects.
 Otherwise a warning is raised and they are set to the defaults (\code{"bray"} and
 none), or, for \code{VegsoupPartition} objects, to the most frequent values
 obtained from the input objects.

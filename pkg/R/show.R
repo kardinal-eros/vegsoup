@@ -27,6 +27,8 @@ setMethod("show",
 			ifelse(is.null(decostand(x)),
 			paste("\ndecostand method : undefined (NULL)"),
 			paste("\ndecostand method : ", paste(decostand(x), collapse =", "), sep = "")),
+		if (!is.null(vegtrans(x)))
+			paste0("\nvegtrans         : ", paste(vegtrans(x), collapse = ", ")),
 		"\nvegdist          : ",
 			x@dist,
 			ifelse(length(x@taxonomy) > 0,

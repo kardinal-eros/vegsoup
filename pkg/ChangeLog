@@ -8,12 +8,18 @@ decostand method for fidelity, needs to recalculate fidelity if not presence abs
 more rigorous test for identical methods
 generalize slot partition to contain class dendrogram, fuzzy memberships and maybe more?
 peaks, if curve bends down return no peaks with option
-implement math methods e.g. obj^0.2
 more rigorous tests of coverscale, eg. cov "++" is accepted but must raise errors!
 add layers(obj) <- value logical-method, if FALSE collapse all layers
 rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
+
+--- 2026-12-29, version 0.3-28
+
+cover values can be transformed with sqrt(x), log1p(x) and x^p, e.g. x^0.25, the transformation is a property of the object and complements decostand(x), it applies whenever a numeric species matrix or a dissimilarity matrix is requested, cover values, cover scale and tables do not change
+vegtrans(x) returns the transformation, vegtrans(x) <- value replaces it, e.g. "sqrt", or removes it with NULL
+decostand(x) <- value accepts "wisconsin" together with other methods, e.g. c("pa", "wisconsin"), before as.numeric(x) stopped with an error
+quantile(x, coverscale = TRUE) recomputed the partitioning if decostand(x) was set, and returned the values of other partitions
 
 --- 2026-12-29, version 0.3-27
 
