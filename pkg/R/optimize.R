@@ -25,7 +25,7 @@ setMethod("optsil",
 					x = partitioning(x), dist = as.dist(x), #, ...
 					maxitr = maxitr)
 			i <- r$numitr # iterations
-		} )
+		}, gcFirst = FALSE)
 		
 		#	modify object
 		x@labels <- .renumberLabels(x, r$kept)
@@ -78,7 +78,7 @@ setMethod("optindval",
 					maxitr = maxitr,
 					minsiz = minsiz)
 			i <- r$numitr # iterations
-		} )
+		}, gcFirst = FALSE)
 		
 		#	modify object
 		x@labels <- .renumberLabels(x)
@@ -124,7 +124,7 @@ setMethod("opttdv",
 
 		cpu.time <- system.time( {
 			r <- .opttdv(m, p, maxitr = maxitr, minsiz = minsiz)
-		} )
+		}, gcFirst = FALSE)
 
 		#	modify object
 		x@labels <- .renumberLabels(x)
@@ -183,7 +183,7 @@ setMethod("optpred",
 
 		cpu.time <- system.time( {
 			r <- .optpred(m, p, maxitr = maxitr)
-		} )
+		}, gcFirst = FALSE)
 
 		#	modify object
 		x@labels <- .renumberLabels(x, sort(unique(r$clustering)))
@@ -264,7 +264,7 @@ setMethod("remos",
 					lim = lim,
 					method = method,
 					maxitr = maxitr)
-		} )
+		}, gcFirst = FALSE)
 		
 		#	modify object
 		x@labels <- .renumberLabels(x, sort(unique(r$clustering)))
