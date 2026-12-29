@@ -19,6 +19,8 @@ setGeneric("reorder")
 	
 	p <- factor(partitioning(x), levels = ll$x, labels = ll$xd)	
 	p <- structure(as.numeric(as.character(p)), names = names(p))
+	l <- .partitionLabels(x)
+	if (length(l) > 0) x@labels <- l[ll$x[order(ll$xd)]]
 	x@part <- p	
 	
 	return(x)

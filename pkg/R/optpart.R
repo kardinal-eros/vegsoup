@@ -106,6 +106,7 @@
 
 	out <- list(
 		clustering = as.numeric(factor(r$clustering)),
+		kept = sort(unique(r$clustering)), # partitions that did not become empty
 		sils = (r$sils / numplt)[1:r$numitr],
 		numitr = r$numitr)
 

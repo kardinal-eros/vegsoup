@@ -29,11 +29,14 @@
   cross-tabulation (contingency table) of reference (observed, \code{obj1})
   vs. comparison (predicted, \code{obj2}) class memberships, and calculates
   the Kappa and Goodman-Kruskal lambda statistics. Both objects need the same
-  plots and the same number of partitions.
+  plots, their order may differ.
 
   Overall accuracy and Kappa are obtained from the diagonal of the table, thus
-  require that partitions with the same number correspond to each other. This is
-  usually not the case for different clustering methods. The symmetric lambda
+  require that partitions correspond to each other. If partitions have names
+  (see \code{\link{partitionNames}}) those with the same name correspond. The table
+  has all names of both objects, also those that are present in one of them only.
+  If there are no common names partitions with the same number correspond, and
+  both objects need the same number of partitions. This correspondence is usually not the case for different clustering methods. The symmetric lambda
   statistic does not depend on the numbering.
 }
 \value{
@@ -81,6 +84,13 @@ prt3 <- VegsoupPartition(windsfeld, clustering = 11 - partitioning(prt1))
 r <- confusion(prt1, prt3)
 r$correct # not meaningful
 r$lambda  # perfect agreement
+
+# partitions with names, one of them is not present in the second object
+x <- windsfeld$alliance
+prt4 <- VegsoupPartition(windsfeld, clustering = x)
+x[x == x[1]] <- setdiff(x, x[1])[1]
+prt5 <- VegsoupPartition(windsfeld, clustering = x)
+confusion(prt4, prt5)
 }
 \keyword{ methods }
 \keyword{ multivariate }

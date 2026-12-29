@@ -23,6 +23,70 @@ setMethod("partitioning",
 	function (x) x@part
 )
 
+#	names of partitions, character(0) if there are none
+#	objects created before version 0.3-24 do not have the slot
+.partitionLabels <- function (x) {
+	if (.hasSlot(x, "labels")) x@labels else character(0)
+}
+
+#	add the slot to objects of earlier versions
+.addLabels <- function (x) {
+	if (inherits(x, "VegsoupPartition") && !.hasSlot(x, "labels")) x@labels <- character(0)
+	return(x)
+}
+
+#	names after renumbering, has to be called before slot part changes
+#	i: for each new partition the position among the present ones
+.renumberLabels <- function (x, i = seq_along(unique(x@part))) {
+	l <- .partitionLabels(x)
+	if (length(l) > 0) l <- l[sort(unique(x@part))][i]
+	return(l)
+}
+
+setGeneric("partitionNames",
+	function (x)
+		standardGeneric("partitionNames")
+)
+
+setMethod("partitionNames",
+	signature(x = "VegsoupPartition"),
+	function (x) {
+		i <- sort(unique(partitioning(x)))
+		l <- .partitionLabels(x)
+		if (length(l) > 0) l[i] else as.character(i)
+	}
+)
+
+setGeneric("partitionNames<-",
+	function (x, value)
+		standardGeneric("partitionNames<-")
+)
+
+setReplaceMethod("partitionNames",
+	signature(x = "VegsoupPartition", value = "character"),
+	function (x, value) {
+		i <- sort(unique(partitioning(x)))
+		if (length(value) != length(i)) {
+			stop("need a name for each of the ", length(i), " partitions", call. = FALSE)
+		}
+		if (anyNA(value) || any(value == "") || anyDuplicated(value)) {
+			stop("names of partitions must be complete and unique", call. = FALSE)
+		}
+		l <- character(max(i))
+		l[i] <- value
+		x@labels <- l
+		return(x)
+	}
+)
+
+setReplaceMethod("partitionNames",
+	signature(x = "VegsoupPartition", value = "NULL"),
+	function (x, value) {
+		x@labels <- character(0)
+		return(x)
+	}
+)
+
 #	replace partitions
 if (!isGeneric("partitioning<-")) {
 setGeneric("partitioning<-",
@@ -47,6 +111,11 @@ setReplaceMethod("partitioning",
 			else {
 				value <- value[match(rownames(x), names(value))]
 			}
+		}
+		#	it is not known if numbers still have the same meaning
+		if (length(.partitionLabels(x)) > 0 && any(value != partitioning(x))) {
+			x@labels <- character(0)
+			message("dropped names of partitions, use partitionNames(x) <- value to set them")
 		}
 		x@part <- value
 		x@k <- length(unique(value))

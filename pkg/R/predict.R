@@ -204,7 +204,9 @@ predict.VegsoupPartition <- function (object, newdata, method = c("centroid", "s
 		y@decostand <- x@decostand
 		z <- bind(x, y)
 		q <- c(partitioning(object), structure(groups[first], names = plots)[!test])
-		return(VegsoupPartition(z, clustering = q[match(rownames(z), names(q))]))
+		z <- VegsoupPartition(z, clustering = q[match(rownames(z), names(q))])
+		z@labels <- .renumberLabels(object)
+		return(z)
 	}
 
 	r <- data.frame(partition = groups[first], second = groups[second],

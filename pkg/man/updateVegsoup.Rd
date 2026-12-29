@@ -3,7 +3,7 @@
 \name{updateVegsoup}
 \alias{updateVegsoup}
 
-\title{ Convert Objects Created Before Version 0.3-0 }
+\title{ Convert Objects Created With Earlier Versions }
 
 \description{
 Convert \code{Vegsoup*} objects saved with earlier versions of the package to the
@@ -27,6 +27,9 @@ They are matched by the names of plots. Polygons are dropped.
 Save polygons before conversion if they have been supplied by the user:
 \code{attr(x, "sp.polygons")}. Variables \code{plsx} and \code{plsy} of the
 sites data are retained.
+
+Partitions created before version 0.3-24 obtain the slot for names of partitions,
+see \code{\link{partitionNames}}.
 
 Objects that are already up to date are returned unchanged.
 }

@@ -27,12 +27,18 @@
 
 	\item{ obj2 }{
 	  a second object of class \code{'VegsoupPartition'} to compare to \code{obj1}.
-	  Both need the same plots in the same order and the same number of partitions.
+	  Both need the same plots.
 	}
 }
 
 \details{
-Partitions are compared by their numbers: a plot is classified correctly if it
+If partitions have names (see \code{\link{partitionNames}}) and some of them are
+common to both objects, partitions are compared by name. The number of partitions
+may differ. Recall is \code{NA} for partitions missing in \code{obj1}, precision for
+those missing in \code{obj2}.
+
+Otherwise partitions are compared by their numbers, and both objects need the same
+number of partitions: a plot is classified correctly if it
 belongs to partition 1 in both objects, and so on. Clustering methods number
 partitions arbitrarily, even identical groups will appear as different if they are
 numbered differently. Relabel partitions beforehand if necessary, see

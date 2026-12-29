@@ -111,7 +111,9 @@ implementation details are given below:
     need to specify the method. If \code{clustering} is of length 1, it is the
     name of a column in the sites data. The values are coerced by
     \code{as.numeric(factor(clustering))}, partitions are therefore numbered in
-    the order of the sorted unique values. Use \code{verbose = TRUE} to print the
+    the order of the sorted unique values, or of the levels of a factor. The
+    values are kept as names of partitions, see \code{\link{partitionNames}}. This
+    does not apply to numeric vectors. Use \code{verbose = TRUE} to print the
     assignment.
     }
     \item{ a function }{
@@ -195,6 +197,7 @@ table(partitioning(x1), partitioning(x2))
 # an existing grouping, a column of the sites data
 x3 <- VegsoupPartition(x, clustering = "alliance", verbose = TRUE)
 partitions(x3)
+partitionNames(x3)
 
 # the same with a vector
 x4 <- VegsoupPartition(x, clustering = x$alliance)

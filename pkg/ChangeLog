@@ -15,6 +15,14 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-29, version 0.3-24
+
+partitions may have names, VegsoupPartition() keeps the values of argument clustering, e.g. names of syntaxa, partitionNames(x) and partitionNames(x) <- value get and set them, partitioning(x) still returns numbers
+names follow the partitions if these are renumbered: indexing, bind(), isolate(), reorder(), hcr(), optsil(), remos(), optpred() and predict(type = "partition")
+confusion() and accuracy() compare partitions by name if both objects have common names, the number of partitions may differ then, plots are matched by name and may have a different order
+argument clustering of VegsoupPartition() accepts a factor, and can be combined with polish = TRUE, both was an error
+partitions saved with earlier versions need updateVegsoup() if a validity test complains about slot "labels"
+
 --- 2026-12-29, version 0.3-23
 
 the defined order of layers includes the names used in vegsoup-data: crop layer (cl), field layer (fl), natant plants (nl), submerged plants (ul) and lichen layer (ll), and the notation E3, E2, E1, E0 of Mucina et al. (2000)

@@ -134,6 +134,15 @@ setMethod("bind",
 	r <- r[match(names(p), rownames(r)), ]
 	
 	r <- VegsoupPartition(r, method = "external", clustering = p)
+
+	#	names, equal names of different objects are still different partitions
+	if (any(lengths(lapply(allargs, .partitionLabels)) > 0)) {
+		l <- lapply(seq_len(n), function (i) {
+			if (length(.partitionLabels(allargs[[i]])) > 0) partitionNames(allargs[[i]])
+			else as.character(seq_len(k[i]) + a[i])
+		})
+		partitionNames(r) <- make.unique(unlist(l))
+	}
 	
 	return(r)
 }	
