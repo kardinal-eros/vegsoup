@@ -72,7 +72,7 @@ function \code{crosstable.statistics} in package \pkg{polytomous}.
 }
 
 \seealso{
-\code{\link{confusion}}
+\code{\link{confusion}}, \code{\link{rand}}
 }
 
 \examples{

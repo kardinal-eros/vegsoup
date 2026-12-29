@@ -67,7 +67,8 @@ cross-classifications. \emph{Journal of the American Statistical Association}
 \author{ Roland Kaiser }
 \seealso{
 \code{\link{VegsoupPartition}},
-\code{\link{accuracy}} for further statistics
+\code{\link{accuracy}} for further statistics,
+\code{\link{rand}} if the number of partitions differs
 }
 \examples{
 require(vegsoup)

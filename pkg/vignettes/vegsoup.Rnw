@@ -448,7 +448,7 @@ partitions(optsil(prt))
 
 No single method is the best for all data. If groups are distinct, however, different methods should find the same ones, provided that the number of clusters is right. With too few or too many clusters, each method merges or divides the groups in its own way. The agreement between methods is thus a guide to the number of clusters, and all partitions together give a joint one, a \emph{consensus} (Strehl \& Ghosh 2002).
 
-The following functions combine all methods of \verb@VegsoupPartition@. Each result is used as it is, and improved with \verb@optsil@, \verb@remos@ and \verb@optpred@, which gives 36 partitions for each \verb@k@. \verb@opttdv@ could be added, but takes more time. \verb@optindval@ is not suitable here, it leads to very different partitions. Agreement of two partitions is measured with the adjusted Rand index (Hubert \& Arabie 1985), which is 1 for identical partitions and about 0 for random ones. For the consensus, plots are the more similar the more often they share a cluster.
+The following functions combine all methods of \verb@VegsoupPartition@. Each result is used as it is, and improved with \verb@optsil@, \verb@remos@ and \verb@optpred@, which gives 36 partitions for each \verb@k@. \verb@opttdv@ could be added, but takes more time. \verb@optindval@ is not suitable here, it leads to very different partitions. Agreement of two partitions is measured with \verb@rand@, the adjusted Rand index (Hubert \& Arabie 1985), which is 1 for identical partitions and about 0 for random ones. For the consensus, plots are the more similar the more often they share a cluster.
 
 <<combine-functions>>=
 methods <- eval(formals(OptimStride)$method)
@@ -459,14 +459,6 @@ combine <- function (x, k) {
                function (f) partitioning(f(p)))
     })
     do.call(cbind, r)
-}
-rand <- function (a, b) {
-    pairs <- function (n) sum(choose(n, 2))
-    n <- table(a, b)
-    r <- pairs(rowSums(n))
-    s <- pairs(colSums(n))
-    e <- r * s / choose(length(a), 2)
-    (pairs(n) - e) / ((r + s) / 2 - e)
 }
 agreement <- function (p) {
     mean(combn(ncol(p), 2,
@@ -561,6 +553,18 @@ Two partitions of the same data are compared with \verb@confusion@ and \verb@acc
 pam <- VegsoupPartition(x, k = 4, method = "pam")
 confusion(prt, pam)[c("confusion", "lambda")]
 @
+
+If the number of clusters differs, use \verb@rand@. The adjusted Rand index (Hubert \& Arabie 1985) does not depend on labels either, and also takes a variable of the sites data. Here we compare 4, 8 and 12 clusters with the syntaxa of the author.
+
+<<rand>>=
+ok <- x$association.abbr != "unc smp"
+sapply(c(4, 8, 12), function (k) {
+    p <- VegsoupPartition(x, k = k, method = "flexible")
+    rand(partitioning(p)[ok], x$association.abbr[ok])
+})
+@
+
+Agreement is low, because there are many more syntaxa than clusters, but it increases with a finer division.
 
 \section{Fidelity and diagnostic species}
 \label{sec:fidelity}
