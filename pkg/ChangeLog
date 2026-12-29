@@ -14,6 +14,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-29, version 0.3-29
+
+simsoup() simulates plots of a known number of groups, returned as the true partition of class VegsoupPartition, size and separation of groups can be set, species numbers may vary and a continuous gradient can be added, k = 1 gives data without groups
+
 --- 2026-12-29, version 0.3-28
 
 cover values can be transformed with sqrt(x), log1p(x) and x^p, e.g. x^0.25, the transformation is a property of the object and complements decostand(x), it applies whenever a numeric species matrix or a dissimilarity matrix is requested, cover values, cover scale and tables do not change
