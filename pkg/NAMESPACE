@@ -18,7 +18,7 @@ importFrom("grDevices", "cm.colors", "colorRampPalette", "hcl.colors", "heat.col
 
 importFrom("graphics", "axis", "frame", "identify", "image", "legend", "lines", "par",
            "strheight", "strwidth",
-           "plot.window", "points", "rect", "rug", "text", "title")
+           "plot.window", "points", "rect", "rug", "segments", "text", "title")
 
 importFrom("stats", "aggregate", "cor", "cutree", "dendrapply",
            "dhyper", "fivenum", "hclust", "heatmap", "is.leaf",
@@ -93,6 +93,7 @@ export(
 	"plainsoup",
 	"OptimStride",
 	"predstride",
+	"predstrength",
 	"VegsoupPartition",
 	"plotPCO",
 	"read.verbatim",
@@ -297,6 +298,8 @@ S3method(print, VegsoupVerbatim)
 S3method(predict, VegsoupPartition)
 S3method(print, predstride)
 S3method(plot, predstride)
+S3method(print, predstrength)
+S3method(plot, predstrength)
 
 #	objects returned by partana, tabdev, disdiam and murdoch
 S3method(silhouette, partana)
