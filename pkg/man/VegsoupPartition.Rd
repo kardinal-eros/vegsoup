@@ -15,7 +15,7 @@ clustering algorithm, an existing grouping or a function.
 VegsoupPartition(obj, k, method = c("flexible", "ward", "pam", "kmeans",
                  "optpart", "wards", "fanny", "FCM", "KM", "external"),
                  clustering, polish = FALSE, seed = NULL, verbose = FALSE,
-                 ...)
+                 alpha = 0, range = Inf, ...)
 }
 
 \arguments{
@@ -49,6 +49,14 @@ VegsoupPartition(obj, k, method = c("flexible", "ward", "pam", "kmeans",
   }
   \item{ verbose }{
     print diagnostic messages.
+  }
+  \item{ alpha }{
+    the share of location in the dissimilarities, a number between 0 (only
+    species) and 1 (only location). See \sQuote{Details}.
+  }
+  \item{ range }{
+    distance in km at which geographic distances level off, by default they do
+    not. Only used if \code{alpha} is not 0.
   }
   \item{ \dots }{
     only used for the fuzziness exponent, that is \code{memb.exp} for method
@@ -137,6 +145,19 @@ attribute. Fuzzy clusterings of package \pkg{vegclust} are converted with
 If \code{polish} is \code{TRUE} the function tries to groom singletons
 (partitions with a single plot) using the \code{\link{optsil}} procedure. This
 may take some time to complete. Argument \code{maxitr} is set to \code{k^2}.
+
+If \code{alpha} is greater than 0 the location of plots counts too. The
+dissimilarities \eqn{d} are replaced by \eqn{\sqrt{(1 - \alpha) d^2 + \alpha g^2}}{sqrt((1 - alpha) * d^2 + alpha * g^2)},
+where \eqn{g} are geographic distances, both divided by their maximum. For
+method \code{"ward"} this follows the idea of Chavent et al. (2018). If
+\code{range} is given, \eqn{g} is \eqn{1 - \exp(-km / range)}{1 - exp(-km / range)},
+so that it makes little difference if plots are far or very far apart. All plots
+need coordinates. Methods \code{"kmeans"} and \code{"external"} do not use
+dissimilarities and give an error. Functions such as
+\code{\link{silhouette}} still refer to the dissimilarities of species. Values
+of \code{alpha} above about 0.25 easily replace types of vegetation by regions.
+Compare the result with that of \code{alpha = 0}, and see argument \code{weight}
+of \code{\link{optpred}} for another way to include location.
 }
 
 \section{Warning}{
@@ -152,6 +173,10 @@ may take some time to complete. Argument \code{maxitr} is set to \code{k^2}.
 }
 
 \references{
+  Chavent, M., Kuentz-Simonet, V., Labenne, A. and Saracco, J. (2018). ClustGeo:
+  an R package for hierarchical clustering with spatial constraints.
+  Computational Statistics, 33:1799-1822. \doi{10.1007/s00180-018-0791-1}.
+
   De \enc{Cáceres}{Caceres}, M., Font, X. and Oliva, F. (2010). The management of
   vegetation classifications with fuzzy clustering. Journal of Vegetation
   Science, 21:1138-1151.
@@ -202,6 +227,10 @@ partitionNames(x3)
 # the same with a vector
 x4 <- VegsoupPartition(x, clustering = x$alliance)
 all(partitioning(x3) == partitioning(x4))
+
+# species and location of plots
+x7 <- VegsoupPartition(x, k = 3, method = "ward", alpha = 0.2)
+rand(x1, x7)
 
 # any other method, e.g. average linkage
 upgma <- function (Xd, k, ...) {
