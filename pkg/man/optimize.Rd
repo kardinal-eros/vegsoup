@@ -36,7 +36,8 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
 
 \S4method{opttdv}{VegsoupPartition}(x, maxitr = 100, minsiz = 5, verbose = FALSE, ...)
 
-\S4method{optpred}{VegsoupPartition}(x, maxitr = 100, verbose = FALSE, ...)
+\S4method{optpred}{VegsoupPartition}(x, maxitr = 100, verbose = FALSE, nstart = 0,
+        weight = 0, range = 10, seed = NULL, ...)
 
 \S4method{remos}{VegsoupPartition}(x, lim = -0.001, method = 2, maxitr = Inf, verbose = FALSE, ...)
 }
@@ -60,6 +61,18 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
   \item{ minsiz }{
     integer. The minimum size of the partition to consider reassigning a sample out of. For \code{opttdv} at least 1.
   }
+  \item{ nstart }{
+    integer. The number of random partitions used as start in addition to the partitioning of \code{x}. The best result is returned.
+  }
+  \item{ weight }{
+    numeric. The weight of the location of plots, 0 to use only the species lists. See \sQuote{Details}.
+  }
+  \item{ range }{
+    numeric. The distance in km at which the influence of a neighbour falls to 37 per cent. Only used if \code{weight} is not 0.
+  }
+  \item{ seed }{
+    set the random number generator to make results with random starts reproducible.
+  }
   \item{ \dots }{
     arguments passed to \code{\link{as.dist}} (\code{optsil}) or
     \code{\link{as.matrix}} (\code{optindval}), not used by \code{opttdv},
@@ -75,6 +88,10 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
 \code{opttdv} maximizes the total differential value (TDV) of Monteiro-Henriques (2025), see \code{\link{tdv}}. Each iteration carries out the best of all reassignments of a single plot, until there is no improvement (hill climbing). The result is a local optimum and depends on the partitioning of \code{x}. High values are often obtained by separating a few outlying plots from all others. It is therefore advisable to start from a meaningful partitioning and to set \code{minsiz} not too low. Partitions smaller than \code{minsiz} are left as they are or grow, they are not dissolved. The method was written for \pkg{vegsoup}. Package \pkg{diffval} by the author of the method has more optimization algorithms, among them random starts.
 
 \code{optpred} maximizes how well the partitions predict the species list of a plot that is left out. The probability of a species is its frequency in the partition of the plot, calculated without the plot itself. It is shrunken towards the frequency in the whole data set, so that single occurrences in small partitions count little. The strength of the shrinkage is estimated from the data. The criterion is the sum of the log-likelihoods of presences and absences of all species in all plots. Plots are visited in turn and moved to the partition that increases the criterion most, until no plot moves. The result is a local optimum. It may depend on the partitioning of \code{x} and on the order of plots, and partitions may be dissolved. Cover values and the dissimilarity set by \code{\link{vegdist}} are not used, and layers count as species of their own. The criterion is not suited to choose the number of partitions: it usually increases with \code{k}, also for data without any groups, because plots are assigned by their own species lists, see \code{\link{predstride}} for a comparison with random data. If species richness differs strongly between plots, partitions may reflect richness. The idea to form groups that best predict binary properties goes back to the maximal predictive classification of Gower (1974), who counted correct predictions instead of using probabilities. The method was written for \pkg{vegsoup}.
+
+The local optimum found from a single start may be far from the best one, especially in large data sets. With \code{nstart} the procedure is repeated from random partitions. In a data set of 511 plots on siliceous screes 40 random starts improved the prediction of species not used for the classification considerably, 12 were not enough. Use \code{verbose = TRUE} to see how many starts reached the best result. If it is only one, use more. If different results are almost equally good, there is no single best partition. Partitions found from a random start are numbered, and named, according to the largest overlap with those of \code{x}.
+
+With \code{weight} the location of plots counts too. Each pair of plots in the same partition adds to the criterion, the more the closer they are, and minus the value expected without any spatial pattern. If all neighbours of a plot are in the same partition this counts about as much as \code{weight} units of log-likelihood. Partitions may still occur in several distant areas. Plots without coordinates are classified by their species only. Start with a small weight, e.g. 3, and compare the result with that of \code{weight = 0}. In data with short species lists and many plots at each site location helps to find the groups. Otherwise the gain is small, and high weights do harm: partitions then reflect floristic regions rather than types of vegetation, and the criterion does not warn of this.
 
 \code{remos} implements the REMOS1 and REMOS2 algorithms of Lengyel et al. (2021). In each iteration REMOS1 moves the plot with the lowest silhouette width to its neighbour partition, REMOS2 moves all plots with a silhouette width below \code{lim}. The algorithms end if there are no such plots, or if a partitioning is met again. The result is the partitioning with the fewest negative silhouette widths of all iterations, and among those the one with the lowest absolute sum of negative silhouette widths. Partitions may vanish. Up to version 0.3-11 the partitioning following the best one was returned if the algorithm ended in a loop.
 }
@@ -116,6 +133,13 @@ confusion(x, xt)
 xp <- optpred(x, verbose = TRUE)
 confusion(x, xp)
 
+# random starts
+xp <- optpred(x, nstart = 10, seed = 1, verbose = TRUE)
+
+# neighbours within some hundred metres count too
+xl <- optpred(xp, weight = 3, range = 0.2)
+confusion(xp, xl)
+
 xr <- remos(x, verbose = TRUE)
 confusion(xs, xr)
 
@@ -134,6 +158,7 @@ par(op)
 \code{\link[cluster:silhouette]{silhouette}},
 \code{\link{tdv}},
 \code{\link{predstride}},
+\code{\link{VegsoupPartition}} for dissimilarities that include location,
 \code{\link{confusion}}
 }
 \keyword{ methods }

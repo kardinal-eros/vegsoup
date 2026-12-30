@@ -23,7 +23,8 @@ void F77_NAME(opttdv)(int *pa, int *numplt, int *numspc, int *clusid,
 
 void F77_NAME(optpred)(int *pa, int *numplt, int *numspc, int *clusid,
 	int *numcls, int *maxitr, int *numitr, double *start, double *score,
-	double *shrink, int *cnt, int *clssiz, int *spctot, double *clsscr);
+	double *shrink, int *cnt, int *clssiz, int *spctot, double *clsscr,
+	int *usewgt, double *wgt, double *nbr);
 
 void F77_NAME(prdtab)(int *numplt, int *numgrd, double *grid, double *tabprs,
 	double *tababs, double *tabnum);
@@ -49,7 +50,7 @@ static const R_FortranMethodDef FortranEntries[] = {
 	{"optsil",    (DL_FUNC) &F77_NAME(optsil),    9},
 	{"optindval", (DL_FUNC) &F77_NAME(optindval), 19},
 	{"opttdv",    (DL_FUNC) &F77_NAME(opttdv),    11},
-	{"optpred",   (DL_FUNC) &F77_NAME(optpred),   14},
+	{"optpred",   (DL_FUNC) &F77_NAME(optpred),   17},
 	{"prdtab",    (DL_FUNC) &F77_NAME(prdtab),    6},
 	{"prdpth",    (DL_FUNC) &F77_NAME(prdpth),    13},
 	{"crvbll",    (DL_FUNC) &F77_NAME(crvbll),    6},

@@ -14,6 +14,13 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-30, version 0.3-37
+
+optpred() has new argument nstart, the number of random partitions used as start in addition to that of x, the best result is returned, with verbose = TRUE the number of starts that reached it is printed, and argument seed
+optpred() has new arguments weight and range, neighbouring plots tend to be in the same partition
+VegsoupPartition() has new arguments alpha and range, a mixture of dissimilarities and geographic distances is used
+the defaults do not change any results
+
 --- 2026-12-30, version 0.3-36
 
 combine() keeps the original data of combined taxa in the object, new function uncombine() restores all of them or only selected ones, new function combined() lists them. This also works after the object was subsetted, bound to others, classified, or after plot names, layers or the cover scale were changed
