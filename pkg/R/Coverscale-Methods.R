@@ -165,6 +165,16 @@ setReplaceMethod("coverscale",
 		bb <- coverscale(x)@name == "Braun-Blanquet" & value@name == "Braun-Blanquet 2"		
 		oo <- is.ordinal(x) & is.ordinal(value)
 		co <- is.continuous(x) & is.ordinal(value)
+		#	the same for the original data of combined taxa
+		r0 <- lapply(.combined(x), function (r) {
+			y <- as(x, "Vegsoup")
+			y@species <- species(r$species)
+			y@sites <- y@sites[match(unique(r$species$plot), rownames(y@sites)), ]
+			y@layers <- unique(r$species$layer)
+			y@taxonomy <- taxonomy(r$taxonomy)
+			r$species <- species(species(suppressMessages(`coverscale<-`(y, value))))
+			return(r)
+		})
 		
 		if (ss)	x@coverscale@name <- value@name
 		
@@ -210,7 +220,7 @@ setReplaceMethod("coverscale",
 			else
 				stop("coverscale does not match data", call. = FALSE)
 		}
-	return(x)
+	return(.setCombined(x, r0))
 	}
 )
 

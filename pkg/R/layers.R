@@ -62,9 +62,13 @@
 			message("obj has already only a single layer: ",
 			obj@layers, ", set collapse to: ", collapse)
 		}	
+		r <- lapply(.combined(obj), function (r) {
+			r$species$layer <- rep(collapse, nrow(r$species))
+			return(r)
+		})
 		species(obj)$layer <- collapse
 		obj@layers <- collapse
-		return(obj)
+		return(.setCombined(obj, r))
 	}
 	
 	#	check argument 'aggregate' or set defaults
@@ -96,17 +100,6 @@
 					min(coverscale(obj)@lims), "!")
 			}	
 		}
-	} else {
-		#	rounding must not remove species with low cover
-		test <- suppressWarnings(as.numeric(species(obj)$cov))
-		test <- test[is.finite(test) & test > 0]
-		if (length(test) > 0) {
-			d <- dec
-			while (round(min(test), dec) == 0 & dec < 15) dec <- dec + 1
-			if (verbose & dec > d) {
-				message("set dec to ", dec, ", lowest cover is ", min(test), "!")
-			}
-		}
 	}
 
 	ii <- rownames(obj)	# original order
@@ -133,17 +126,29 @@
 		if (length(rownames(obj@sites)) > length(unique(X$plot))) {
 			if (verbose) message("also some plots will be dropped")
 		}
-		#	is there anything left to calculate?
-		if (length(unique(X$layer)) == 1) {
-			do <- FALSE
-		} else {
-			do <- TRUE
-		}
-	} else {
-		do <- TRUE
-	}	
+	}
 	
-	if (do) {
+	#	collapse layers of species data X
+	f <- function (X, verbose = FALSE) {
+		X <- X[X$layer %in% L[, 1], ]
+		if (nrow(X) == 0) return(X)
+		#	is there anything to calculate?
+		if (length(unique(X$layer)) == 1 && any(nas)) {
+			X$layer <- L[match(X$layer, L[, 1]), 2]
+			return(X)
+		}
+		#	rounding must not remove species with low cover
+		if (!is.ordinal(obj)) {
+			test <- suppressWarnings(as.numeric(X$cov))
+			test <- test[is.finite(test) & test > 0]
+			if (length(test) > 0) {
+				d <- dec
+				while (round(min(test), dec) == 0 & dec < 15) dec <- dec + 1
+				if (verbose & dec > d) {
+					message("set dec to ", dec, ", lowest cover is ", min(test), "!")
+				}
+			}
+		}
 	
 		X$layer <- factor(X$layer)
 		levels(X$layer) <- L[match(levels(X$layer), L[, 1]), 2]
@@ -209,13 +214,21 @@
 		if (is.ordinal(coverscale(obj))) {
 			X$cov <- as.character(cut(X$cov, breaks = c(0, Y@lims), labels = Y@codes))
 		}
+		return(X)
 	}
+	X <- f(X, verbose)
+	#	the same for the original data of combined taxa
+	r <- lapply(.combined(obj), function (r) {
+		r$species <- f(r$species)
+		return(r)
+	})
 	
 	#	use replace method (keeps order of obj)
 	species(obj) <- species(X)
 	#	layers with other than the usual names are ordered like those they are made of
 	l <- unique(L[!is.na(L[, 2]), 2])
 	obj@layers <- .orderLayers(l[l %in% obj@layers])
+	obj <- .setCombined(obj, r)
 		
 	return(invisible(obj))
 }

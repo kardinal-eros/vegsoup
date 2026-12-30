@@ -98,7 +98,10 @@ setMethod("bind",
 			print(r[r$abbr == a[[1]], ])
 			stop("found duplicates in abbr/taxon pair", call. = FALSE)
 		}
-		return(taxonomy(r))
+		r <- taxonomy(r)
+		#	records of combined taxa
+		r@combined <- do.call("c", c(list(list()), lapply(allargs, .combined)))
+		return(r)
 	}
 )
 

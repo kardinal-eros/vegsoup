@@ -149,7 +149,7 @@ setReplaceMethod("species",
 		#	at least we need to subset taxonomy
 		value <- taxonomy(obj)[taxonomy(obj)$abbr %in% unique(abbr(obj)), ]
 		obj@taxonomy <- value
-		return(obj)
+		return(.setCombined(obj, .combined(obj)))
 	}
 )
 

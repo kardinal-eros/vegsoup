@@ -484,6 +484,9 @@ Replacement methods are also defined.
   \item{ \code{\link{combine}} }{
     combines two or more taxa by selecting scientific species names
   }
+  \item{ \code{\link{uncombine}} }{
+    restores combined taxa, \code{\link{combined}} lists them
+  }
   \item{ \code{\link{compress}} }{
     reduce sites and taxonomy to a minimum
   }

@@ -72,6 +72,7 @@ setMethod("[",
 		
 		x@layers <- layers(x)[layers(x) %in% unique(X$layer)]
 		if (length(x@group) != 0) x@group <- x@group[names(x@group) %in% i]
+		x <- .setCombined(x, .combined(x))
 
 		return(x)
 	}

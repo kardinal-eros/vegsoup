@@ -47,6 +47,10 @@ Data representation of a taxonomic reference list.
 
 	  More columns are possible, e.g. \code{family} or species traits.
 	}
+	\item{\code{combined}:}{Object of class \code{"list"}, the original data
+	  of combined taxa, see \code{\link{combined}}. The list is empty if no
+	  taxa were combined.
+	}
   }
 }
 \section{Methods}{

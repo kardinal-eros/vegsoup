@@ -34,6 +34,9 @@ setMethod("show",
 			ifelse(length(x@taxonomy) > 0,
 		"\ntaxonomy         : valid ",
 		"\nreference list   : non matching taxa!"),
+		if (length(.combined(x)) > 0)
+			paste0("\ncombined taxa    : ", length(unique(combined(x)$taxon)),
+				", see combined(x)"),
 		"\nsites            : ",
 			dim(x)[1], " (sample plots/relevees)", sep = "")
 	if (dim(x)[1] == 1) {

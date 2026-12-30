@@ -352,7 +352,8 @@ before 0.3-0.
 	}
 	\item{combine}{
 	  \code{signature(x = "Vegsoup")}:
-	  merge several species to a single one. See \code{\link{combine}}.
+	  merge several species to a single one. See \code{\link{combine}},
+	  also for \code{combined} and \code{uncombine} to list and restore them.
 	}
 	\item{compress}{
 	  \code{signature(x = "Vegsoup")}:
