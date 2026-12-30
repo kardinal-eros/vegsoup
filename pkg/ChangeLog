@@ -14,6 +14,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-30, version 0.3-38
+
+simsoup() simulates the location of plots with the new argument extent, groups may form areas (patchiness, range), plots may be clustered in localities, and species may have a regional distribution independent of groups (flora), by default there are no coordinates and results do not change
+
 --- 2026-12-30, version 0.3-37
 
 optpred() has new argument nstart, the number of random partitions used as start in addition to that of x, the best result is returned, with verbose = TRUE the number of starts that reached it is printed, and argument seed
