@@ -8,7 +8,7 @@ import(methods)
 
 import(parallel)
 
-importFrom("stats", as.dist, quantile, as.dendrogram)
+importFrom("stats", as.dist, dist, quantile, as.dendrogram)
 
 importFrom("utils", head, tail, str)
 
