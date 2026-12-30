@@ -183,6 +183,9 @@ partitioned.
   \item{ \code{\link{predstride}} }{
     compare the gain by each further partition with that of random data
   }
+  \item{ \code{\link{predstrength}} }{
+    test if partitions are found again in the other half of the plots
+  }
   \item{ \code{\link{stride}} }{
     number of faithful species for each partition
   }

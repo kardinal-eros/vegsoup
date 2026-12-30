@@ -174,7 +174,7 @@ may take some time to complete. Argument \code{maxitr} is set to \code{k^2}.
 \seealso{
   \code{\linkS4class{VegsoupPartition}},
   \code{\link{partitioning}},
-  \code{\link{OptimStride}}, \code{\link{predstride}}, \code{\link{consensus}} to find a number of
+  \code{\link{OptimStride}}, \code{\link{predstride}}, \code{\link{predstrength}}, \code{\link{consensus}} to find a number of
   partitions,
   \code{\link{optsil}}, \code{\link{remos}}, \code{\link{opttdv}},
   \code{\link{optpred}} to optimize an existing partitioning,

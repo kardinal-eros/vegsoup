@@ -84,7 +84,7 @@ Roland Kaiser
 Calculations take some time for large data sets, start with a low value of \code{nitr}.
 }
 \seealso{
-\code{\link{optpred}}, \code{\link{OptimStride}}, \code{\link{consensus}}, \code{\link{stable}}
+\code{\link{optpred}}, \code{\link{predstrength}}, \code{\link{consensus}}, \code{\link{OptimStride}}, \code{\link{stable}}
 }
 \examples{
 require(vegsoup)

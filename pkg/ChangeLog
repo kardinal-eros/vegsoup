@@ -19,6 +19,10 @@ implement a more general method comparison frame work
 new function consensus(), runs all clustering methods for a series of partitions, optionally with several alternatives of vegtrans, decostand and vegdist, the agreement of all partitions suggests the number of partitions, and all partitions give a joint one, with methods print(), summary() and plot()
 the vignette uses consensus() to combine all methods
 
+--- 2026-12-30, version 0.3-33
+
+new function predstrength(), the prediction strength of a series of partitions (Tibshirani & Walther 2005), with print and plot methods
+
 --- 2026-12-29, version 0.3-32
 
 new function rand(), the Rand index of two partitions, by default adjusted for chance (Hubert & Arabie 1985). The number of partitions may differ, and vectors such as a variable of the sites data can be used

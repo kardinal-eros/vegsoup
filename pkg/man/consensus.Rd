@@ -120,7 +120,7 @@ Strehl, A. and Ghosh, J. (2002). Cluster ensembles -- a knowledge reuse framewor
 Roland Kaiser
 }
 \seealso{
-\code{\link{VegsoupPartition}}, \code{\link{OptimStride}}, \code{\link{predstride}}, \code{\link{rand}}, \code{\link{simsoup}}
+\code{\link{VegsoupPartition}}, \code{\link{OptimStride}}, \code{\link{predstride}}, \code{\link{predstrength}}, \code{\link{rand}}, \code{\link{simsoup}}
 }
 \examples{
 require(vegsoup)

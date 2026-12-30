@@ -135,6 +135,7 @@ Collate: AAA.R
 		 VegsoupPartition-VisualisationMethods.R
 		 OptimStride.R
 		 predstride.R
+		 predstrength.R
 		 consensus.R
 		 predict.R
 		 VegsoupOptimstride-BaseMethods.R
