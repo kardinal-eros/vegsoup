@@ -16,7 +16,7 @@ importFrom("graphics", abline, plot, hist)
 
 importFrom("grDevices", "cm.colors", "colorRampPalette", "hcl.colors", "heat.colors", "n2mfrow", "rgb", "xy.coords")
 
-importFrom("graphics", "axis", "frame", "identify", "image", "legend", "lines", "par",
+importFrom("graphics", "axis", "frame", "identify", "image", "legend", "lines", "matlines", "par",
            "strheight", "strwidth",
            "plot.window", "points", "rect", "rug", "text", "title")
 
@@ -93,6 +93,7 @@ export(
 	"plainsoup",
 	"OptimStride",
 	"predstride",
+	"consensus",
 	"VegsoupPartition",
 	"plotPCO",
 	"read.verbatim",
@@ -297,6 +298,10 @@ S3method(print, VegsoupVerbatim)
 S3method(predict, VegsoupPartition)
 S3method(print, predstride)
 S3method(plot, predstride)
+S3method(print, consensus)
+S3method(plot, consensus)
+S3method(summary, consensus)
+S3method(print, summary.consensus)
 
 #	objects returned by partana, tabdev, disdiam and murdoch
 S3method(silhouette, partana)

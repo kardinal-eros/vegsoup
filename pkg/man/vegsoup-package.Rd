@@ -177,6 +177,9 @@ partitioned.
   \item{ \code{\link{OptimStride}} }{
     compute a series of clusterings by different methods and quantify their quality
   }
+  \item{ \code{\link{consensus}} }{
+    combine partitions of several methods and dissimilarities to a joint one.
+  }
   \item{ \code{\link{predstride}} }{
     compare the gain by each further partition with that of random data
   }
