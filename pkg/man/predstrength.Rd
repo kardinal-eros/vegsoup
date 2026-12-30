@@ -84,7 +84,7 @@ Tibshirani, R. and Walther, G. 2005 Cluster validation by prediction strength. \
 Roland Kaiser
 }
 \seealso{
-\code{\link{predstride}}, \code{\link{OptimStride}}, \code{\link{stable}}, \code{\link{predict}}, \code{\link{rand}}
+\code{\link{predregion}}, \code{\link{predstride}}, \code{\link{OptimStride}}, \code{\link{stable}}, \code{\link{predict}}, \code{\link{rand}}
 }
 \examples{
 require(vegsoup)

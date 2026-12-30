@@ -56,7 +56,7 @@
 }
 \author{ adapted by Roland Kaiser based on \R-code supplied with the JUICE software }
 \seealso{
-\code{\link{OptimStride}}, \code{\link{predstride}}, \code{\link{predstrength}}, \code{\link{confusion}},
+\code{\link{OptimStride}}, \code{\link{predstride}}, \code{\link{predstrength}}, \code{\link{predregion}}, \code{\link{confusion}},
 \code{\link{sample}}
 }
 \examples{

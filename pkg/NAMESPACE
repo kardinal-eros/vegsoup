@@ -94,6 +94,7 @@ export(
 	"OptimStride",
 	"predstride",
 	"predstrength",
+	"predregion",
 	"consensus",
 	"VegsoupPartition",
 	"plotPCO",
@@ -303,6 +304,8 @@ S3method(print, predstride)
 S3method(plot, predstride)
 S3method(print, predstrength)
 S3method(plot, predstrength)
+S3method(print, predregion)
+S3method(plot, predregion)
 S3method(print, consensus)
 S3method(plot, consensus)
 S3method(summary, consensus)

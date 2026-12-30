@@ -136,6 +136,7 @@ Collate: AAA.R
 		 OptimStride.R
 		 predstride.R
 		 predstrength.R
+		 predregion.R
 		 consensus.R
 		 predict.R
 		 VegsoupOptimstride-BaseMethods.R

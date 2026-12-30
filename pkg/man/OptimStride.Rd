@@ -221,7 +221,7 @@ OptimStride(x, k, ft.threshold = 1e-3, alternative = "greater",
 \seealso{
 \code{\linkS4class{VegsoupOptimstride}},
 \code{\link{VegsoupPartition}},
-\code{\link{predstride}}, \code{\link{predstrength}}, \code{\link{consensus}},
+\code{\link{predstride}}, \code{\link{predstrength}}, \code{\link{predregion}}, \code{\link{consensus}},
 \code{\link{fidelity}}
 }
 
