@@ -116,7 +116,7 @@ plot.predstrength <- function (x, xlab = "Number of partitions", ylab = "Predict
 	}
 	points(s$k, s$strength, pch = ifelse(s$strength >= x$cutoff, 19, 21), bg = "white")
 	legend("topright", bty = "n", inset = 0.02,
-		legend = c("worst partition", "mean of plots", "cutoff"),
-		lty = c(1, 1, 2), col = c("black", "grey60", "black"), pch = c(19, NA, NA))
+		legend = c("worst partition", "mean of plots"),
+		lty = 1, col = c("black", "grey60"), pch = c(19, NA))
 	invisible(x)
 }

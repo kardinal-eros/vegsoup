@@ -73,7 +73,9 @@ A matrix with the prediction strength of each random split in rows.
 }
 \item{ cutoff, nitr, method }{
 The arguments used.
-}
+}}
+
+The \code{plot} method draws filled symbols where the strength is not below \code{cutoff} (dashed line), and bars of one standard error.
 }
 \references{
 Tibshirani, R. and Walther, G. 2005 Cluster validation by prediction strength. \emph{Journal of Computational and Graphical Statistics}, \bold{14}, 511--528. \doi{10.1198/106186005X59243}.
