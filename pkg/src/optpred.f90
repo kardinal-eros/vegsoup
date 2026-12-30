@@ -9,8 +9,12 @@
 ! frequency in the whole data set. The shrinkage counts as many plots as given
 ! by shrink, which is chosen from a grid as to maximise the score.
 !
+! If usewgt is not 0 the location of plots counts too. The sum of weights wgt of
+! all pairs of plots in the same cluster is added to the score.
+!
       subroutine optpred(pa,numplt,numspc,clusid,numcls,maxitr,       &
-                         numitr,start,score,shrink,cnt,clssiz,spctot,clsscr)
+                         numitr,start,score,shrink,cnt,clssiz,spctot, &
+                         clsscr,usewgt,wgt,nbr)
 
       implicit none
 
@@ -26,22 +30,26 @@
       double precision start
       double precision score
       double precision shrink
+      integer usewgt
+      double precision wgt(numplt,*)
 
 !* scratch arrays, occurrences in clusters and number of plots in clusters,
-!* occurrences in the data set and scores of clusters
+!* occurrences in the data set and scores of clusters, sums of weights of
+!* the neighbours in each cluster
 
       integer cnt(numspc,numcls)
       integer clssiz(numcls)
       integer spctot(numspc)
       double precision clsscr(numcls)
+      double precision nbr(numcls)
 
 !* local, improvements smaller than eps are rounding errors
 
       double precision, parameter :: eps = 1.0d-9
       double precision best
-      double precision scrfrm,scrto
+      double precision scrfrm,scrto,gain
       double precision bstfrm,bstto
-      integer i,j,k
+      integer i,j,k,l
       integer mvefrm
       integer moveto
       integer nummve
@@ -70,6 +78,13 @@
           bstfrm = 0.0d0
           bstto = 0.0d0
 
+          nbr = 0.0d0
+          if (usewgt .ne. 0) then
+            do l=1,numplt
+              if (l .ne. i) nbr(clusid(l)) = nbr(clusid(l)) + wgt(l,i)
+            end do
+          endif
+
           cnt(:,mvefrm) = cnt(:,mvefrm) - pa(:,i)
           clssiz(mvefrm) = clssiz(mvefrm) - 1
           call scrcls(cnt(1,mvefrm),clssiz(mvefrm),spctot,numplt,     &
@@ -81,8 +96,10 @@
             call scrcls(cnt(1,j),clssiz(j)+1,spctot,numplt,numspc,    &
                         shrink,scrto)
             cnt(:,j) = cnt(:,j) - pa(:,i)
-            if (scrfrm + scrto - clsscr(mvefrm) - clsscr(j) .gt. best) then
-              best = scrfrm + scrto - clsscr(mvefrm) - clsscr(j)
+            gain = scrfrm + scrto - clsscr(mvefrm) - clsscr(j)
+            if (usewgt .ne. 0) gain = gain + nbr(j) - nbr(mvefrm)
+            if (gain .gt. best) then
+              best = gain
               bstfrm = scrfrm
               bstto = scrto
               moveto = j
