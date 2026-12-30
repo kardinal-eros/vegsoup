@@ -117,7 +117,8 @@ partitions in ordination space, or display the results of
 	  By default the ordination is a principal coordinates analysis with
 	  \code{\link[vegan:dbrda]{capscale}} of \code{\link{as.dist}(x)}. These are the
 	  dissimilarities set by \code{vegtrans(x)}, \code{decostand(x)} and
-	  \code{vegdist(x)}, on which the classification is based. Labels of axes give the
+	  \code{vegdist(x)}, on which the classification is based. The location of
+	  plots is not used, see argument \code{alpha} of \code{\link{VegsoupPartition}}. Labels of axes give the
 	  explained variation, in percent of the sum of positive eigenvalues.
 	  The scores preserve distances among plots.
 

@@ -8,7 +8,7 @@
 
 #	low level function to allow distance matrix as argument Xd and raw species matrix as argument X
 #	this speeds up calculation in OptimStride() 
-.VegsoupPartition <- function (obj, k, method = c("flexible", "ward", "pam", "kmeans", "optpart", "wards", "fanny", "FCM", "KM", "external"), clustering, polish = FALSE, seed = NULL, verbose = FALSE, X, Xd, ...) {
+.VegsoupPartition <- function (obj, k, method = c("flexible", "ward", "pam", "kmeans", "optpart", "wards", "fanny", "FCM", "KM", "external"), clustering, polish = FALSE, seed = NULL, verbose = FALSE, X, Xd, alpha = 0, range = Inf, ...) {
 
 	CALL <- match.call()
 	
@@ -111,6 +111,16 @@
 		else {
 			Xd <- as.dist(obj) # saves time
 		}
+	}
+	
+	#	location of plots
+	if (!is.numeric(alpha) || length(alpha) != 1 || is.na(alpha) || alpha < 0 || alpha > 1)
+		stop("alpha must be a single number between 0 and 1")
+	if (alpha > 0) {
+		if (any(M == c("external", "kmeans")))
+			stop("alpha has no effect for method ", M, ", it needs dissimilarities")
+		.testRange(range)
+		Xd <- .mixLocation(Xd, .kilometers(obj), alpha, range)
 	}
 	
 	
@@ -330,7 +340,7 @@
 }
 
 #	exported function
-VegsoupPartition <- function (obj, k, method = c("flexible", "ward", "pam", "kmeans", "optpart", "wards", "fanny", "FCM", "KM", "external"), clustering, polish = FALSE, seed = NULL, verbose = FALSE, ...) {
+VegsoupPartition <- function (obj, k, method = c("flexible", "ward", "pam", "kmeans", "optpart", "wards", "fanny", "FCM", "KM", "external"), clustering, polish = FALSE, seed = NULL, verbose = FALSE, alpha = 0, range = Inf, ...) {
 	
 	#	use results of OptimStride()
 	if (inherits(obj, "VegsoupOptimstride") && missing(clustering)) {
@@ -346,12 +356,12 @@ VegsoupPartition <- function (obj, k, method = c("flexible", "ward", "pam", "kme
 			k <- b[[method]]
 			message("maximum of OptimClass1, set k to ", k, " and method to ", method)
 		}
-		if (!missing(method) && is.null(seed) && !polish && ...length() == 0) {
+		if (!missing(method) && is.null(seed) && !polish && identical(as.numeric(alpha), 0) && ...length() == 0) {
 			r <- .fromOptimstride(obj, k, method)
 			if (!is.null(r)) return(r)
 		}
 	}
 	
 	.VegsoupPartition(obj = obj, k = k, method = method, clustering = clustering, polish = polish,
-		seed = seed, verbose = verbose, ...)
+		seed = seed, verbose = verbose, alpha = alpha, range = range, ...)
 }
