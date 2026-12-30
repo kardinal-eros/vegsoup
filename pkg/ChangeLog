@@ -14,6 +14,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-30, version 0.3-33
+
+new function predstrength(), the prediction strength of a series of partitions (Tibshirani & Walther 2005), with print and plot methods
+
 --- 2026-12-29, version 0.3-32
 
 new function rand(), the Rand index of two partitions, by default adjusted for chance (Hubert & Arabie 1985). The number of partitions may differ, and vectors such as a variable of the sites data can be used
