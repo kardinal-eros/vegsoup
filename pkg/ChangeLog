@@ -14,6 +14,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-30, version 0.3-35
+
+new function predregion(), the prediction strength of a series of partitions across regions, halves are made of whole regions, either cells of a grid or groups of plots supplied by the user, thus partitions must be found again in other regions, with print and plot methods, predstrength() does not change
+
 --- 2026-12-30, version 0.3-34
 
 new function consensus(), runs all clustering methods for a series of partitions, optionally with several alternatives of vegtrans, decostand and vegdist, the agreement of all partitions suggests the number of partitions, and all partitions give a joint one, with methods print(), summary() and plot()
