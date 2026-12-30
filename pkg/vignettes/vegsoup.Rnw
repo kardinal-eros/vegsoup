@@ -382,7 +382,7 @@ partitions(prt)
 dim(partition(prt, 2))    # the plots of cluster 2 only
 @
 
-The clusters can now be displayed in the ordination (figure \ref{fig:ordination}). Clusters 1 and 2 are found at lower altitudes than clusters 3 and 4.
+The clusters can now be displayed in the ordination (figure \ref{fig:ordination}). Without argument \verb@ord@ the plot method computes principal coordinates and shows the first three axes. Clusters 1 and 2 are found at lower altitudes than clusters 3 and 4.
 
 <<partition-altitude>>=
 round(tapply(prt$altitude, partitioning(prt), median))
@@ -393,9 +393,7 @@ round(tapply(prt$altitude, partitioning(prt), median))
 <<ordination, fig=TRUE, width=6, height=6>>=
 col <- c("#0072B2", "#D55E00", "#009E73", "#CC79A7")
 cl <- partitioning(prt)
-fig <- ordiplot(ord, display = "sites", type = "n")
-points(fig, "sites", pch = 14 + cl, col = col[cl])
-ordispider(ord, cl, col = col, label = TRUE)
+plot(prt, ord = ord, col = col, pch = 15:18)
 @
 \caption{Non-metric multidimensional scaling of data set windsfeld with the four clusters.}
 \label{fig:ordination}

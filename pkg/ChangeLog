@@ -14,6 +14,12 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-30, version 0.3-39
+
+plot() for class VegsoupPartition was rewritten, partitions have their own colours and symbols, a legend gives their names and number of plots, axes are labelled and have the same scale, ellipses are no longer cut off, each pair of axes is only drawn once
+the ordination of plot() for class VegsoupPartition uses the dissimilarities of the object, as.dist(x), before it always used presence/absence, and scores preserve distances among plots
+plot() for class VegsoupPartition has new arguments, among them ord to supply another ordination, choices to select axes, spider, ellipse, conf and label, two axes give a single panel
+
 --- 2026-12-30, version 0.3-36
 
 combine() keeps the original data of combined taxa in the object, new function uncombine() restores all of them or only selected ones, new function combined() lists them. This also works after the object was subsetted, bound to others, classified, or after plot names, layers or the cover scale were changed

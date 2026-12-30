@@ -20,7 +20,9 @@ partitions in ordination space, or display the results of
 \usage{
 \S4method{plot}{Vegsoup,missing}(x, y, ...)
 
-\S4method{plot}{VegsoupPartition,missing}(x, y, ...)
+\S4method{plot}{VegsoupPartition,missing}(x, ord, choices = NULL, spider = TRUE,
+     ellipse = TRUE, conf = 0.68, label = TRUE, legend, col, pch, cex = 1,
+     main = NULL, ...)
 
 \S4method{plot}{VegsoupOptimstride,missing}(x, mode = 1, oc.threshold = 2, method,
      retain = FALSE, ft.threshold, col, lty, ...)
@@ -32,6 +34,40 @@ partitions in ordination space, or display the results of
   }
   \item{ y }{
 	must be missing.
+  }
+  \item{ ord }{
+	ordination of the plots of \code{x}, any object understood by
+	\code{\link[vegan]{scores}}, for example the result of
+	\code{\link[vegan]{metaMDS}}, or a matrix with plots in rows. If missing,
+	principal coordinates are computed.
+  }
+  \item{ choices }{
+	axes shown, at least two. Defaults to the first three axes, or to two if there
+	are no more.
+  }
+  \item{ spider }{
+	logical. Connect plots to the centroid of their partition.
+  }
+  \item{ ellipse }{
+	logical. Draw an ellipse for each partition with at least three plots.
+  }
+  \item{ conf }{
+	expected share of the plots of a partition that are inside of its ellipse,
+	assuming a normal distribution.
+  }
+  \item{ label }{
+	logical. Label the centroids of partitions, with numbers if there is a legend,
+	otherwise with \code{\link{partitionNames}}.
+  }
+  \item{ legend }{
+	logical. Draw a legend with the number of plots in each partition, defaults to
+	\code{TRUE} for more than two axes.
+  }
+  \item{ cex }{
+	size of points.
+  }
+  \item{ main }{
+	title of the figure.
   }
   \item{ mode }{
 	\code{1} for OptimClass1, \code{2} for OptimClass2, \code{3} for the number of
@@ -54,11 +90,15 @@ partitions in ordination space, or display the results of
   \item{ col, lty }{
 	colours and line types of the selected methods for \code{mode = 1} and
 	\code{mode = 2}. By default a method keeps its colour if only some methods are
-	selected.
+	selected. For \code{VegsoupPartition} objects \code{col} gives the colours of
+	partitions.
+  }
+  \item{ pch }{
+	symbols of partitions.
   }
   \item{ \dots }{
-	graphical parameters passed to \code{\link{plot}} for \code{VegsoupOptimstride}
-	objects, otherwise not used.
+	graphical parameters passed to \code{\link{plot}} for \code{VegsoupPartition}
+	and \code{VegsoupOptimstride} objects, otherwise not used.
   }
 }
 
@@ -70,12 +110,20 @@ partitions in ordination space, or display the results of
 	  layers among all observations.
 	}
 	\item{\code{signature(x = "VegsoupPartition", y = "missing")}}{
-	  Matrix of plots for the first three axes of an ordination with
-	  \code{\link[vegan:dbrda]{capscale}}, below and above the diagonal. The
-	  ordination uses presence/absence of species and the measure set by
-	  \code{vegdist(x)}, it disregards \code{decostand(x)}. Plots are connected to
-	  the centroids of their partitions, grey ellipses give their 95 \% confidence
-	  regions.
+	  Partitions in ordination space. More than two axes give a matrix of plots, one
+	  panel for each pair of axes, all with the same scale. Two axes give a single
+	  panel that can be combined with other plots.
+
+	  By default the ordination is a principal coordinates analysis with
+	  \code{\link[vegan:dbrda]{capscale}} of \code{\link{as.dist}(x)}. These are the
+	  dissimilarities set by \code{vegtrans(x)}, \code{decostand(x)} and
+	  \code{vegdist(x)}, on which the classification is based. Labels of axes give the
+	  explained variation, in percent of the sum of positive eigenvalues.
+	  The scores preserve distances among plots.
+
+	  Each partition has its own combination of colour and symbol, up to a number of
+	  45 partitions. To save time pass the returned ordination as argument
+	  \code{ord} if several plots are drawn.
 	}
 	\item{\code{signature(x = "VegsoupOptimstride", y = "missing")}}{
 	  The number of faithful species (OptimClass1) or the number of partitions with
@@ -98,7 +146,7 @@ partitions in ordination space, or display the results of
 
 \value{
 The method for class \code{VegsoupPartition} invisibly returns the ordination, an
-object of class \code{"capscale"}. The method for class \code{VegsoupOptimstride}
+object of class \code{"capscale"} unless \code{ord} is given. The method for class \code{VegsoupOptimstride}
 invisibly returns the values plotted: a matrix for \code{mode} 1 and 2,
 \code{\link{stride}(x)} for \code{mode = 3}, and a list of matrices with
 thresholds in rows for \code{mode = 4}.
@@ -108,6 +156,7 @@ thresholds in rows for \code{mode = 4}.
 
 \seealso{
 \code{\link{hist}},
+\code{\link{partitionNames}},
 \code{\link{plotPCO}},
 \code{\link{coldiss}},
 \code{\link{rectangles}},
@@ -122,7 +171,15 @@ plot(windsfeld)
 
 # partitions in ordination space
 x <- VegsoupPartition(windsfeld, k = 3)
-plot(x)
+ord <- plot(x)
+
+# only two axes, with names of partitions
+partitionNames(x) <- c("first", "second", "third")
+plot(x, ord = ord, choices = c(1, 3))
+
+# another ordination
+ord <- vegan::metaMDS(as.dist(x), trace = 0)
+plot(x, ord = ord, ellipse = FALSE, main = "NMDS")
 
 # number of faithful species
 x <- OptimStride(windsfeld, k = 6, method = c("ward", "pam"))
