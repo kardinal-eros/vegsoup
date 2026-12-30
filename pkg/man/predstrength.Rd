@@ -73,7 +73,7 @@ A matrix with the prediction strength of each random split in rows.
 }
 \item{ cutoff, nitr, method }{
 The arguments used.
-}}
+}
 
 The \code{plot} method draws filled symbols where the strength is not below \code{cutoff} (dashed line), and bars of one standard error.
 }
