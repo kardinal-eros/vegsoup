@@ -38,7 +38,9 @@ setMethod("compress",
 		j <- match(j, names(z))
 		z <- z[ , j[!is.na(j)] ]
 
+		r <- .combined(x)
 		x@taxonomy <- taxonomy(z)
+		x <- .setCombined(x, r)
 	return(x)	
 	}
 )

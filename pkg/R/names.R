@@ -29,6 +29,12 @@ setMethod("rownames", "Vegsoup",
 	levels(pl) <- xy$y
 	x@species$plot <- as.character(pl)
 	
+	#	records of combined taxa
+	x <- .setCombined(x, lapply(.combined(x), function (r) {
+		r$species$plot <- xy$y[match(r$species$plot, xy$x)]
+		return(r)
+	}))
+	
 	#	sites
 	sel <- match(rownames(sites(x)), xy$x)
 	rownames(x@sites) <- xy$y[sel]

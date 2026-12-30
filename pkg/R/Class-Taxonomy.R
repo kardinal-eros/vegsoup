@@ -1,6 +1,9 @@
 setClass("Taxonomy",
 	representation(
-	data = "data.frame")
+	data = "data.frame",
+	#	original data of combined taxa, see combine(), it is part of this class
+	#	and not of class Vegsoup to not invalidate saved objects
+	combined = "list")
 )
 
 setValidity("Taxonomy",

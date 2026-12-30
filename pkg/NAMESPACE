@@ -112,6 +112,8 @@ export(
 	"header",
 	"template",
 	"combine",
+	"combined",
+	"uncombine",
 	"decode",
 	"coverscale", # also in exportMethods
 	"is.occurence", # deprecated

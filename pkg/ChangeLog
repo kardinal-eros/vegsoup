@@ -14,6 +14,15 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-30, version 0.3-36
+
+combine() keeps the original data of combined taxa in the object, new function uncombine() restores all of them or only selected ones, new function combined() lists them. This also works after the object was subsetted, bound to others, classified, or after plot names, layers or the cover scale were changed
+combine() sums covers with a taxon that is already in the data set, even if it is not given in y$from, before the covers of the other taxa were dropped where both occur
+combine() keeps the order of plots, before plots were sorted by name but sites data were not
+combine() gave an error if the sum of covers was between the highest class of the cover scale and 100, and infinite values if the sum of percentages exceeded 100, presence/absence data stay as they are
+combine() stops if the abbreviation belongs to another taxon, and does not delete all species if taxa do not occur in any plot
+layers(x, collapse) renames the remaining layer if all other layers are dropped
+
 --- 2026-12-30, version 0.3-34
 
 new function consensus(), runs all clustering methods for a series of partitions, optionally with several alternatives of vegtrans, decostand and vegdist, the agreement of all partitions suggests the number of partitions, and all partitions give a joint one, with methods print(), summary() and plot()
