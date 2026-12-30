@@ -14,6 +14,11 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-30, version 0.3-34
+
+new function consensus(), runs all clustering methods for a series of partitions, optionally with several alternatives of vegtrans, decostand and vegdist, the agreement of all partitions suggests the number of partitions, and all partitions give a joint one, with methods print(), summary() and plot()
+the vignette uses consensus() to combine all methods
+
 --- 2026-12-30, version 0.3-33
 
 new function predstrength(), the prediction strength of a series of partitions (Tibshirani & Walther 2005), with print and plot methods

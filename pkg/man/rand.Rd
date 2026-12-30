@@ -40,7 +40,7 @@ Rand, W. M. (1971). Objective criteria for the evaluation of clustering methods.
 Roland Kaiser
 }
 \seealso{
-\code{\link{confusion}}, \code{\link{accuracy}}, \code{\link{stable}}, \code{\link{simsoup}} for data with known groups
+\code{\link{confusion}}, \code{\link{accuracy}}, \code{\link{stable}}, \code{\link{consensus}}, \code{\link{simsoup}} for data with known groups
 }
 \examples{
 require(vegsoup)
