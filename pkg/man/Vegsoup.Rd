@@ -50,7 +50,10 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
     is of class \code{'SpeciesTaxonomy'}.
   }
   \item{ m }{
-    object that can be coerced to a matrix with plots as rows and species as columns.
+    object that can be coerced to a matrix with plots as rows and species as
+    columns. Column names are required. Values can be numbers, codes of a cover
+    scale or logical. Zeros, missing values, empty strings, \code{"."} and
+    \code{"-"} are absences.
   }
   \item{ layer }{
     layer code to be assigned.
@@ -72,7 +75,8 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
     definitions given by \code{\link{Coverscale}}. An error is raised if the data
     does not match the scale. Values of scale \code{"percentage"} must be numbers
     from 0 to 100, those of \code{"counts"} and \code{"frequency"} must not be
-    negative. A comma is accepted as decimal sign.
+    negative. A comma is accepted as decimal sign. Function \code{plainsoup}
+    derives the scale from the data if this argument is missing (see details).
   }
   \item{ group }{
     integer. A-priori grouping of plots, can be missing. See \code{\link{apriori}}.
@@ -143,9 +147,24 @@ instantsoup(folder, sep = ";", dec = ",", coverscale)
   \code{colnames(m)} are used as abbreviations (see \code{\link{abbr}}) as well
   as full scientific latin names (see \code{\linkS4class{Taxonomy}}).
   All observations are put on a single layer encoded by argument \code{layer}.
-  Because the cover (abundance) scale can not be guessed from argument \code{m}
-  a suitable cover scale as object \code{\linkS4class{Coverscale}} needs to be
-  assigned.
+  Plots without any species are dropped with a warning.
+
+  If argument \code{coverscale} is missing, \code{plainsoup} derives the cover
+  (abundance) scale from the values of \code{m} by the first rule that applies:
+  \itemize{
+    \item{ logical values, or no other values than 1: \code{"pa"} }
+    \item{ codes that are not numbers: the first scale of
+      \code{\link{Coverscale}} that has all of them. It is an error if there
+      is none. }
+    \item{ integers up to 9: \code{"ordinal"} }
+    \item{ other numbers up to 100: \code{"percentage"} }
+    \item{ integers, some above 100: \code{"counts"} }
+    \item{ numbers with decimals, some above 100: \code{"as.is"} }
+  }
+  This is a guess, because the same values can be valid for several scales. For
+  example, integers up to 9 can also be counts, or codes of the scales of Domin or
+  Braun-Blanquet. With \code{verbose = TRUE} the scale chosen and others that match
+  are reported. Supply argument \code{coverscale} if the scale is known.
 
   Function \code{instantsoup} is a shorthand when data files are guaranteed to
   conform to some format that can be interpreted by the import functions
@@ -230,6 +249,10 @@ Z <- taxonomy(x)
 require(vegan)
 data(dune)
 ( x <- plainsoup(dune, "domin") )
+# cover scale derived from the data
+( x <- plainsoup(dune) )
+data(varespec)
+coverscale(plainsoup(varespec))
 
 # Vegsoup object from files in a folder
 folder <- tempfile()

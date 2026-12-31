@@ -19,6 +19,12 @@ implement a more general method comparison frame work
 twinspan() computes the classic TWINSPAN of plots and species, with methods summary (indicator species), cut, as.hclust and plot, the Fortran code was taken from package twinspan by Jari Oksanen
 VegsoupPartition() has new method "twinspan", the modified TWINSPAN of Rolecek et al. (2009), with arguments cutlevels, groupmin and heterogeneity, also available for OptimStride(), but not among its default methods
 
+--- 2026-12-31, version 0.3-41
+
+plainsoup() derives the cover scale from the data if argument coverscale is missing, the scale chosen and others that match are reported with verbose = TRUE
+plainsoup() no longer takes the most frequent value as absence, before occurrences were lost and zeros kept if a value was more frequent than zero, absences are zeros, missing values, empty strings, "." and "-"
+plainsoup() no longer rounds cover values to 7 digits, warns if plots without species are dropped, and returns its result visibly
+
 --- 2026-12-31, version 0.3-40
 
 optpred() has new argument criterion, "betabinomial" maximises the marginal likelihood of a beta-binomial model instead of the prediction of plots that are left out, the default does not change any results
