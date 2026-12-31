@@ -95,6 +95,7 @@ export(
 	"predstride",
 	"predstrength",
 	"predregion",
+	"predspecies",
 	"consensus",
 	"twinspan",
 	"VegsoupPartition",
@@ -308,6 +309,9 @@ S3method(print, predstrength)
 S3method(plot, predstrength)
 S3method(print, predregion)
 S3method(plot, predregion)
+S3method(print, predspecies)
+S3method(summary, predspecies)
+S3method(print, summary.predspecies)
 S3method(print, consensus)
 S3method(plot, consensus)
 S3method(summary, consensus)

@@ -1,5 +1,5 @@
 Package: vegsoup
-Version: 0.3-46
+Version: 0.3-47
 Date: 2026-12-31
 Title: Classes and Methods for Phytosociology
 Authors@R: c(person("Roland", "Kaiser", role = c("aut", "cre"),
@@ -151,6 +151,7 @@ Collate: AAA.R
 		 predregion.R
 		 location.R
 		 consensus.R
+		 predspecies.R
 		 predict.R
 		 VegsoupOptimstride-BaseMethods.R
 		 VegsoupOptimstride-VisualisationMethods.R

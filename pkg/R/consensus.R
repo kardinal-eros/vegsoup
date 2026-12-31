@@ -16,8 +16,8 @@
 }
 
 #	matrix and dissimilarities for each combination of vegtrans, decostand and vegdist
-#	combinations that result in the same dissimilarities are used only once
-.consensusSettings <- function (x, vegtrans, decostand, vegdist) {
+#	combinations that result in the same dissimilarities are used only once, if unique is TRUE
+.consensusSettings <- function (x, vegtrans, decostand, vegdist, unique = TRUE) {
 	label <- function (i) if (length(i) == 0) "none" else paste(i, collapse = " ")
 	g <- expand.grid(vegtrans = seq_along(vegtrans), decostand = seq_along(decostand),
 		vegdist = seq_along(vegdist))
@@ -37,7 +37,7 @@
 		if (any(Xd < 0))
 			stop("negative dissimilarities for ", .consensusLabel(s), call. = FALSE)
 		same <- vapply(r, function (y) isTRUE(all.equal(as.vector(y$Xd), as.vector(Xd))), NA)
-		if (!any(same)) r <- c(r, list(list(object = x, X = X, Xd = Xd, setting = s)))
+		if (!unique || !any(same)) r <- c(r, list(list(object = x, X = X, Xd = Xd, setting = s)))
 	}
 	return(r)
 }

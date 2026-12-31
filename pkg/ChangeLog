@@ -14,6 +14,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-31, version 0.3-47
+
+new function predspecies() evaluates methods, settings and optimizations by how well partitions based on a random half of the species predict the other half, scores are the share of dissimilarity explained and the gain in log-likelihood
+
 --- 2026-12-31, version 0.3-46
 
 the help page of VegsoupPartition() warns that partitions based on untransformed cover, the default, predicted other species worst in a comparison of 35 data sets, and points to presence/absence and reduced cover, the default does not change

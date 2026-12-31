@@ -190,6 +190,9 @@ partitioned.
   \item{ \code{\link{predregion}} }{
     test if partitions are found again in other regions
   }
+  \item{ \code{\link{predspecies}} }{
+    test how well partitions predict species that were not used to find them
+  }
   \item{ \code{\link{stride}} }{
     number of faithful species for each partition
   }
