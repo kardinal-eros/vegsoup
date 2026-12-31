@@ -92,7 +92,7 @@ A list with the following components:
   Oaks: Sage Publications. 
 }
 
-\uthor{ Roland Kaiser }
+\\author{ Roland Kaiser }
 
 \seealso{
 \code{\link{confusion}}, \code{\link{rand}}
