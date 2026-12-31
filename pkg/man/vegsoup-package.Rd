@@ -240,6 +240,9 @@ measure to apply, and spatial coordinates. Basic parameters of existing
   \item{ \code{\link{BraunBlanquetReduce}} }{
     reduce the 9 point Braun-Blanquet scale to the 7 point scale
   }
+  \item{ \code{\link{crosswalk}} }{
+    corresponding codes of two cover scales
+  }
   \item{ \code{\link{layers}} }{
     the unique layers/strata
   }

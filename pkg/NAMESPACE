@@ -118,6 +118,7 @@ export(
 	"uncombine",
 	"decode",
 	"coverscale", # also in exportMethods
+	"crosswalk",
 	"is.occurence", # deprecated
 	"SpatialPolygonsVegsoup", # defunct
 	"updateVegsoup",

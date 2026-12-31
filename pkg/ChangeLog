@@ -14,11 +14,19 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
---- 2026-12-31, version 0.3-43
+--- 2026-12-31, version 0.3-44
 
 twinspan() computes the classic TWINSPAN of plots and species, with methods summary (indicator species), cut, as.hclust and plot, the Fortran code was taken from package twinspan by Jari Oksanen
 VegsoupPartition() has new method "twinspan", the modified TWINSPAN of Rolecek et al. (2009), with arguments cutlevels, groupmin and heterogeneity, also available for OptimStride(), but not among its default methods
 the origin of code taken from other packages is documented in DESCRIPTION, README.md and the new file COPYRIGHTS, with ORCID iDs
+
+--- 2026-12-31, version 0.3-43
+
+coverscale(x) <- value converts between all cover scales, a mean cover is assigned to the class that contains it, before mean covers of the new scale were taken as lower limits of classes, e.g. 30 percent became 2b instead of 3 of the scale of Braun-Blanquet, results differ from previous versions
+coverscale(x) <- value matches classes of abundance (r, +, 1, 2m and their equivalents in other scales) among each other, e.g. + of Braun-Blanquet is now + in the scale of Dengler, before it was r
+coverscale(x) <- "percentage" translates codes to mean covers, before the data were silently left as they are, conversion of codes to counts or frequencies is an error, conversion of presence/absence to cover gives a warning
+class 4 of the scale of Braun-Blanquet has a mean cover of 62.5 percent, the centre of the class, before it was 68 as in Turboveg, this applies to scales "braun.blanquet", "braun.blanquet2" and "ordinal", and to data sets barmstein and windsfeld, numeric results change, existing objects keep 68 until coverscale(x) <- value is called
+new function crosswalk() lists the codes of one scale and the corresponding codes of another one
 
 --- 2026-12-31, version 0.3-42
 

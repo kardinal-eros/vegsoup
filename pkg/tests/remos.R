@@ -77,7 +77,7 @@ d[1] <- NA
 stopifnot(inherits(try(f(d, rep(1:4, 10)), silent = TRUE), "try-error"))
 
 #	method for class VegsoupPartition, all partitions are numbered from 1 to k
-for (k in c(6, 10, 12)) {
+for (k in c(6, 10, 13)) {
 	x <- VegsoupPartition(windsfeld, k = k)
 	for (method in 1:2) {
 		o <- remos(x, method = method)
@@ -88,7 +88,7 @@ for (k in c(6, 10, 12)) {
 		stopifnot(s(o) < s(x))
 	}
 }
-stopifnot(getK(o) == 11)
+stopifnot(getK(o) == 12) # one partition disappears
 
 #	meaningless for a single partition
 x <- VegsoupPartition(windsfeld, k = 1)

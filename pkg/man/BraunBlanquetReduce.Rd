@@ -24,7 +24,8 @@ Revert Braun-Blanquet abundance scale from extended (new) to simple (old).
   Converts from 9 to 7 point Braun-Blanquet scale by merging abundance
   classes "2a" and "2b" to "2" and "2m" to "1". Of course, there is no way
   to convert from 7 to 9 point scale. The method is a shortcut for
-  \code{coverscale(x) <- "braun.blanquet2"}.
+  \code{coverscale(x) <- "braun.blanquet2"}, which converts from any other scale
+  too, see \code{\link{coverscale}}.
 }
 
 \value{
