@@ -3,13 +3,18 @@ Version: 0.3-42
 Date: 2026-12-31
 Title: Classes and Methods for Phytosociology
 Authors@R: c(person("Roland", "Kaiser", role = c("aut", "cre"),
-					 email = "kardinal.eros@gmail.com"),
+					 email = "kardinal.eros@gmail.com",
+					 comment = c(ORCID = "0000-0002-2487-9289")),
 			  person("David W.", "Roberts", role = c("aut", "cph"),
-					 comment = "functions and Fortran code taken from package optpart"),
+					 comment = "functions and Fortran code taken from package optpart 3.0-3"),
 			  person("Mark O.", "Hill", role = "aut",
-					 comment = "Fortran code of TWINSPAN"),
+					 comment = "original Fortran code of TWINSPAN"),
 			  person("Jari", "Oksanen", role = c("aut", "cph"),
-					 comment = "Fortran code of TWINSPAN taken from package twinspan"))
+					 comment = c(ORCID = "0000-0001-7102-9626",
+					 "Fortran code of TWINSPAN taken from package twinspan 0.9-9, MIT license")),
+			  person("Sebastian", "Schmidtlein", role = "ctb",
+					 comment = c(ORCID = "0000-0003-1888-1865",
+					 "Fisher test adapted from package isopam")))
 Maintainer: Roland Kaiser <kardinal.eros@gmail.com>
 Depends: R (>= 4.3.2), vegan
 Imports: methods, parallel,
@@ -24,6 +29,7 @@ Description: S4 classes for phytosociological data. The classes document
 	Methods are provided for data manipulation, multivariate analysis,
 	indicator species analysis and typesetting of LaTex tables. 
 License: GPL (>= 2)
+Copyright: see file COPYRIGHTS
 URL: https://github.com/kardinal-eros/vegsoup
 BugReports: https://github.com/kardinal-eros/vegsoup/issues
 Encoding: UTF-8

@@ -47,3 +47,34 @@ The package contains Fortran code. Building it from source needs a Fortran
 compiler: on macOS the GNU Fortran compiler from
 [mac.r-project.org/tools](https://mac.r-project.org/tools/), on Windows
 [Rtools](https://cran.r-project.org/bin/windows/Rtools/).
+
+Authors and origin of code
+--------------------------
+
+vegsoup is written and maintained by Roland Kaiser
+([ORCID 0000-0002-2487-9289](https://orcid.org/0000-0002-2487-9289)) and
+distributed under the GPL (version 2 or later).
+
+The package contains code of other authors:
+
+| Code | Used for | Origin | License |
+|---|---|---|---|
+| `src/twinspan.f`, parts of `R/twinspan.R` | `twinspan()`, `VegsoupPartition(method = "twinspan")` | Fortran program TWINSPAN by Mark O. Hill (1979), taken from package [twinspan](https://github.com/jarioksa/twinspan) 0.9-9 by Jari Oksanen ([ORCID 0000-0001-7102-9626](https://orcid.org/0000-0001-7102-9626)) | MIT |
+| `src/optpart.f90`, `src/tabdev.f90`, `src/permute.f90`, `R/optpart.R` | `VegsoupPartition(method = "optpart")`, `partana()`, `tabdev()`, `disdiam()`, `murdoch()`, `typical()` | package [optpart](https://github.com/cran/optpart) 3.0-3 by David W. Roberts, archived on CRAN | GPL (>= 2) |
+| `src/optsil.f90`, `src/optindval.f90` | `optsil()`, `optindval()` | algorithms of package optpart 3.0-3 by David W. Roberts, rewritten for vegsoup | GPL (>= 2) |
+| parts of `R/fidelity-measures.R` and `R/VegsoupPartition-BaseMethods.R` | Fisher test in `fidelity()` and `FisherTest()` | function `isotab()` of package [isopam](https://cran.r-project.org/package=isopam) by Sebastian Schmidtlein ([ORCID 0000-0003-1888-1865](https://orcid.org/0000-0003-1888-1865)) and others | GPL (>= 2) |
+
+Changes to the original code are described at the top of the source files. The
+MIT license of package twinspan is reproduced in
+[COPYRIGHTS](pkg/inst/COPYRIGHTS), which is also part of the installed package.
+
+If you use TWINSPAN please cite the original work, and for
+`VegsoupPartition(method = "twinspan")` also the modified method:
+
+- Hill, M.O. (1979). TWINSPAN - a FORTRAN program for arranging multivariate
+  data in an ordered two-way table by classification of the individuals and
+  attributes. Cornell University, Ithaca, New York.
+- Roleček, J., Tichý, L., Zelený, D. and Chytrý, M. (2009). Modified TWINSPAN
+  classification in which the hierarchy respects cluster heterogeneity.
+  *Journal of Vegetation Science* 20: 596-602.
+  [doi:10.1111/j.1654-1103.2009.01062.x](https://doi.org/10.1111/j.1654-1103.2009.01062.x)
