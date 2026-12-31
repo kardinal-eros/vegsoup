@@ -83,7 +83,10 @@ implementation details are given below:
 
   \describe{
     \item{ ward }{
-    calls \code{cluster::agnes} with \code{method = "ward"}.
+    calls \code{cluster::agnes} with \code{method = "ward"}. This is
+    Ward's criterion applied to the dissimilarities as they are, the same as
+    \code{stats::hclust} with \code{method = "ward.D2"} (Murtagh and Legendre
+    2014). See also \code{wards}.
     }
     \item{ flexible }{
     calls \code{cluster::agnes} with \code{method = "flexible"} and
@@ -108,7 +111,15 @@ implementation details are given below:
     preferred.
     }
     \item{ wards }{
-    calls \code{stats::hclust} with \code{method = "ward.D"}.
+    calls \code{stats::hclust} with \code{method = "ward.D"}. This is
+    the same as \code{method = "ward.D2"} (or method \code{"ward"}) applied to the
+    square roots of the dissimilarities, only the heights of the dendrogram are
+    squared. It is the appropriate variant for Bray-Curtis dissimilarities.
+    Their square roots are Euclidean distances, as Ward's criterion assumes, but
+    the dissimilarities themselves in general are not. Results of equivalent
+    variants may differ if dissimilarities are tied.
+    The Ward clusterings mentioned in \sQuote{Cover or presence/absence} were
+    obtained in this way.
     }
     \item{ fanny }{
     calls \code{cluster::fanny} with \code{k = k}, argument \code{memb.exp} is
@@ -224,6 +235,10 @@ of \code{\link{optpred}} for another way to include location.
 
   Lance, G.N. and Williams, W.T. (1967). A general theory of classificatory
   sorting strategies, I. Hierarchical systems. The Computer Journal, 9:373-380.
+
+  Murtagh, F. and Legendre, P. (2014). Ward's hierarchical agglomerative
+  clustering method: which algorithms implement Ward's criterion? Journal of
+  Classification, 31:274-295. \doi{10.1007/s00357-014-9161-z}.
 
   Roberts, D.W. (2015). Vegetation classification by two new iterative
   reallocation optimization algorithms. Plant Ecology, 216:741-758.

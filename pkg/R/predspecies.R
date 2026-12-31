@@ -81,7 +81,7 @@ predspecies <- function (x, k = c(5, 10), method = "flexible", optimize = "none"
 	if (!is.numeric(nitr) || length(nitr) != 1 || !is.finite(nitr) || nitr < 1) stop("need at least one iteration")
 	nitr <- as.integer(nitr)
 	method <- .predspeciesMethods(method)
-	OPTIMIZE <- c("none", "optsil", "remos", "optpred", "betabinomial", "opttdv")
+	OPTIMIZE <- c("none", "optsil", "remos", "optpred", setdiff(.optpredCriteria, "loo"), "opttdv")
 	optimize <- unique(match.arg(optimize, OPTIMIZE, several.ok = TRUE))
 
 	#	as for consensus(), the defaults are a single alternative although they may have several steps
@@ -137,8 +137,9 @@ predspecies <- function (x, k = c(5, 10), method = "flexible", optimize = "none"
 						optsil = .optsil(p, y$Xd),
 						remos = .remos(y$Xd, p),
 						optpred = .optpred(U, p),
-						betabinomial = .optpred(U, p, criterion = "betabinomial"),
-						opttdv = .opttdv(U, p))$clustering
+						opttdv = .opttdv(U, p),
+						#	other criteria of optpred()
+						.optpred(U, p, criterion = o))$clustering
 					g <- .predspeciesScore(U, V, q)
 					n <- as.vector(table(q))
 				}

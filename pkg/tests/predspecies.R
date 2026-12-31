@@ -56,10 +56,11 @@ stopifnot(length(unique(abbr[s$species])) == round(n / 2), anyDuplicated(abbr) >
 
 #	scores are those of partitions made with the functions of the package
 f <- list(none = identity, optsil = optsil, remos = remos, optpred = optpred,
-	betabinomial = function (x) optpred(x, criterion = "betabinomial"), opttdv = opttdv)
+	betabinomial = function (x) optpred(x, criterion = "betabinomial"), opttdv = opttdv,
+	gkv = function (x) optpred(x, criterion = "gkv"))
 r <- predspecies(windsfeld, k = c(6, 3), method = c("flexible", "pam"), optimize = names(f),
 	vegtrans = c("none", "^0.25"), nitr = 2, seed = 1, verbose = FALSE)
-stopifnot(nrow(r$scores) == 2 * 2 * 2 * 6 * 2, !anyNA(r$scores), unique(r$scores$k) == c(3, 6))
+stopifnot(nrow(r$scores) == 2 * 2 * 2 * 7 * 2, !anyNA(r$scores), unique(r$scores$k) == c(3, 6))
 m <- as.logical(windsfeld)
 set.seed(1)
 s <- split(m, splitAbbr(windsfeld)$abbr)
@@ -88,14 +89,16 @@ i <- function (o, k0) subset(r$scores, k == k0 & method == "flexible" & optimize
 j <- which(s$k == 6 & s$method == "flexible" & s$optimize == "optpred" & s$setting == "bray")
 d <- i("optpred", 6)$r2 - i("optsil", 6)$r2
 stopifnot(all.equal(s$r2.diff[j], mean(d)), s$r2.better[j] == sum(d > 0))
-stopifnot(all.equal(s$gain[j], mean(i("optpred", 6)$gain)), s$r2.diff[2] == 0, nrow(s) == 48)
+stopifnot(all.equal(s$gain[j], mean(i("optpred", 6)$gain)), s$r2.diff[2] == 0, nrow(s) == 56)
 print(r)
 print(a)
 
-#	functions, alone and in a list, partitions that are not used
+#	Ward clustering of square roots of dissimilarities is method "wards"
 ward <- function (Xd, k, ...) cutree(hclust(sqrt(Xd), method = "ward.D2"), k)
-a <- predspecies(windsfeld, k = 4, method = list("ward", mine = ward), nitr = 1, verbose = FALSE)
-stopifnot(a$scores$method == c("ward", "mine"))
+a <- predspecies(windsfeld, k = 4, method = list("wards", mine = ward), nitr = 1, verbose = FALSE)
+stopifnot(a$scores$method == c("wards", "mine"), a$scores$r2[1] == a$scores$r2[2])
+
+#	a single function, partitions that are not used
 a <- predspecies(VegsoupPartition(windsfeld, k = 2), k = 4, method = ward, nitr = 1, verbose = FALSE)
 print(a)
 
@@ -115,4 +118,4 @@ print(a)
 error <- function (...) inherits(try(predspecies(..., verbose = FALSE), silent = TRUE), "try-error")
 stopifnot(error(1), error(windsfeld, k = 1), error(windsfeld, k = 200), error(windsfeld, nitr = 0),
 	error(windsfeld, method = "external"), error(windsfeld, optimize = "other"))
-stopifnot(inherits(try(summary(r, reference = 99), silent = TRUE), "try-error"))
+stopifnot(inherits(try(summary(r, reference = 999), silent = TRUE), "try-error"))

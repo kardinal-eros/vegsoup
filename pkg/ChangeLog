@@ -14,6 +14,11 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-31, version 0.3-48
+
+optpred() has further criteria for comparison, "ml" (maximum likelihood), "sc" (marginal likelihood with a fixed prior), "gkv" (stochastic complexity of Gyllenberg et al.) and "gower" (number of correct predictions), also available for argument optimize of predspecies(), the default does not change any results
+the help page of VegsoupPartition() explains the difference between methods "ward" and "wards"
+
 --- 2026-12-31, version 0.3-47
 
 new function predspecies() evaluates methods, settings and optimizations by how well partitions based on a random half of the species predict the other half, scores are the share of dissimilarity explained and the gain in log-likelihood
