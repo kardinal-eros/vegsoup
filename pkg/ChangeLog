@@ -14,6 +14,11 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-31, version 0.3-46
+
+the help page of VegsoupPartition() warns that partitions based on untransformed cover, the default, predicted other species worst in a comparison of 35 data sets, and points to presence/absence and reduced cover, the default does not change
+the help page of optsil(), opttdv() and optpred() explains that a better value of a criterion does not mean better prediction of other species, when optpred() is of most use, and that the default minsiz = 5 of opttdv() differs from package diffval
+
 --- 2026-12-31, version 0.3-45
 
 accuracy() has new argument match, with match = TRUE partitions are matched as to give the largest number of correctly classified plots, the number of partitions may differ, before numbers of partitions had to be the same and were compared although they are arbitrary
