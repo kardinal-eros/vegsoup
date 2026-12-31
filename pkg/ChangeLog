@@ -14,9 +14,13 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
---- 2026-12-31, version 0.3-40
+--- 2026-12-31, version 0.3-41
 
 VegsoupPartition() accepts objects of classes that other packages derive from class VegsoupPartition, before this was an error
+
+--- 2026-12-31, version 0.3-40
+
+optpred() has new argument criterion, "betabinomial" maximises the marginal likelihood of a beta-binomial model instead of the prediction of plots that are left out, the default does not change any results
 
 --- 2026-12-30, version 0.3-39
 
