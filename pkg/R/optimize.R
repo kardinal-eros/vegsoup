@@ -148,7 +148,8 @@ setMethod("opttdv",
 #	p: integer vector of partitions, 1 to k
 #	W: matrix of weights, their sum over all pairs of plots in the same partition
 #	is added to the criterion, NULL if location does not count
-.optpred <- function (x, p, maxitr = 100, W = NULL) {
+#	criterion: "loo" leaves each plot out, "betabinomial" is the marginal likelihood
+.optpred <- function (x, p, maxitr = 100, W = NULL, criterion = "loo") {
 	k <- max(p)
 	r <- .Fortran(F_optpred,
 			pa = as.integer(t(x)), # species in rows
@@ -167,7 +168,8 @@ setMethod("opttdv",
 			clsscr = double(k),
 			usewgt = as.integer(!is.null(W)),
 			wgt = if (is.null(W)) 0 else as.double(W),
-			nbr = double(k))
+			nbr = double(k),
+			crtrn = match(criterion, c("loo", "betabinomial")))
 	return(r[c("clustering", "start", "score", "shrink", "numitr")])
 }
 
@@ -178,13 +180,13 @@ setMethod("opttdv",
 
 #	as .optpred(), but the best of several starts: p and nstart random partitions
 #	value: total criterion of all starts, best: index of the best, 1 is p
-.optpredStarts <- function (x, p, maxitr = 100, nstart = 0, W = NULL) {
+.optpredStarts <- function (x, p, maxitr = 100, nstart = 0, W = NULL, criterion = "loo") {
 	k <- max(p)
 	n <- nrow(x)
 	total <- numeric(nstart + 1)
 	for (i in seq_len(nstart + 1)) {
 		q <- if (i == 1) p else sample(rep(seq_len(k), length.out = n))
-		a <- .optpred(x, q, maxitr, W)
+		a <- .optpred(x, q, maxitr, W, criterion)
 		total[i] <- a$score + if (is.null(W)) 0 else .sumWeights(W, a$clustering)
 		#	differences below are rounding errors
 		if (i == 1 || total[i] > total[best] + 1e-6) {
@@ -215,13 +217,13 @@ setMethod("opttdv",
 }
 
 setGeneric("optpred",
-	function (x, maxitr = 100, verbose = FALSE, nstart = 0, weight = 0, range = 10, seed = NULL, ...)
+	function (x, maxitr = 100, verbose = FALSE, nstart = 0, weight = 0, range = 10, seed = NULL, criterion = c("loo", "betabinomial"), ...)
 		standardGeneric("optpred")
 )
 
 setMethod("optpred",
 	signature(x = "VegsoupPartition"),
-	function (x, maxitr = 100, verbose = FALSE, nstart = 0, weight = 0, range = 10, seed = NULL, ...) {
+	function (x, maxitr = 100, verbose = FALSE, nstart = 0, weight = 0, range = 10, seed = NULL, criterion = c("loo", "betabinomial"), ...) {
 		k <- getK(x)
 		if (k == 1) stop("meaningless with k = ", k)
 		if (!is.numeric(nstart) || length(nstart) != 1 || !is.finite(nstart) || nstart < 0)
@@ -237,6 +239,7 @@ setMethod("optpred",
 			}
 			W <- weight * .neighbourWeights(.kilometers(x), range)
 		}
+		criterion <- match.arg(criterion)
 		if (!is.null(seed)) set.seed(seed)
 
 		n <- names(x@part) # save names
@@ -244,7 +247,7 @@ setMethod("optpred",
 		p <- as.integer(.clustify(partitioning(x)))
 
 		cpu.time <- system.time( {
-			r <- .optpredStarts(m, p, maxitr = maxitr, nstart = floor(nstart), W = W)
+			r <- .optpredStarts(m, p, maxitr = maxitr, nstart = floor(nstart), W = W, criterion = criterion)
 		}, gcFirst = FALSE)
 
 		#	modify object
@@ -265,7 +268,8 @@ setMethod("optpred",
 				cpu.time[3], "sec")
 			cat("\n number of iterations performed:", r$numitr)
 			#	the start of the best one may be random
-			cat("\n log-likelihood of plots left out:", .optpred(m, p, maxitr = 0)$start,
+			cat(if (criterion == "loo") "\n log-likelihood of plots left out:" else "\n log marginal likelihood:",
+				.optpred(m, p, maxitr = 0, criterion = criterion)$start,
 				"before and", r$score, "after optimisation\n")
 			if (length(r$total) > 1) {
 				cat(" best of", length(r$total), "starts, reached by",

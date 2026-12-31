@@ -14,6 +14,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-31, version 0.3-40
+
+optpred() has new argument criterion, "betabinomial" maximises the marginal likelihood of a beta-binomial model instead of the prediction of plots that are left out, the default does not change any results
+
 --- 2026-12-30, version 0.3-38
 
 simsoup() simulates the location of plots with the new argument extent, groups may form areas (patchiness, range), plots may be clustered in localities, and species may have a regional distribution independent of groups (flora), by default there are no coordinates and results do not change

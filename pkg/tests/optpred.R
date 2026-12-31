@@ -76,3 +76,43 @@ stopifnot(sort(unique(partitioning(o))) == seq_len(getK(o)))
 #	meaningless for a single partition
 x <- VegsoupPartition(windsfeld, k = 1)
 stopifnot(inherits(try(optpred(x), silent = TRUE), "try-error"))
+
+#	marginal likelihood of a beta-binomial model, in plain R
+marginal <- function (x, p, a) {
+	q <- (colSums(x) + 0.5) / (nrow(x) + 1)
+	r <- sapply(split(seq_len(nrow(x)), p), function (i) {
+		y <- colSums(x[i, , drop = FALSE])
+		sum(lbeta(y + a * q, length(i) - y + a * (1 - q)) - lbeta(a * q, a * (1 - q)))
+	})
+	return(sum(r))
+}
+b <- function (...) f(..., criterion = "betabinomial")
+for (i in 0:1) {
+	r <- b(m, p, maxitr = 100 * i)
+	s <- sapply(grid, function (a) marginal(m, r$clustering, a))
+	stopifnot(all.equal(r$score, max(s)), r$shrink == grid[which.max(s)])
+}
+stopifnot(r$score > r$start)
+for (i in seq_along(p)) {
+	for (j in setdiff(1:3, r$clustering[i])) {
+		q <- r$clustering
+		q[i] <- j
+		stopifnot(marginal(m, q, r$shrink) <= r$score + 1e-6)
+	}
+}
+#	species in all or no plots, clusters of a single plot
+q <- g
+i <- c(1:4, 21:23, 33:34)
+q[i] <- q[i] %% 3 + 1
+stopifnot(b(y <- cbind(sapply(1:60, function (i) g == i %% 3 + 1), TRUE, FALSE), q)$clustering == g)
+stopifnot(is.finite(b(m, c(1L, 2L, rep(3L, nrow(m) - 2)), maxitr = 0)$score))
+
+#	argument criterion, also with random starts and location
+x <- VegsoupPartition(windsfeld, k = 5)
+o <- optpred(x, criterion = "betabinomial")
+stopifnot(validObject(o), any(partitioning(o) != partitioning(optpred(x))))
+stopifnot(identical(partitioning(optpred(x)), partitioning(optpred(x, criterion = "loo"))))
+score <- function (x) b(as.logical(x), as.integer(partitioning(x)), maxitr = 0)$score
+stopifnot(score(optpred(x, nstart = 5, seed = 1, criterion = "betabinomial")) >= score(o) - 1e-6)
+stopifnot(validObject(optpred(x, weight = 3, range = 0.2, criterion = "betabinomial")))
+stopifnot(inherits(try(optpred(x, criterion = "other"), silent = TRUE), "try-error"))
