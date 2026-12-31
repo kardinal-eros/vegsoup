@@ -194,7 +194,8 @@ of \code{\link{optpred}} for another way to include location.
 
   This refers to the prediction of species only, which is one property of a
   classification among others. It does not show that presence/absence is
-  preferable in general.
+  preferable in general. Use \code{\link{predspecies}} to compare settings with
+  your own data.
 }
 
 \section{Warning}{
@@ -242,7 +243,7 @@ of \code{\link{optpred}} for another way to include location.
   \code{\linkS4class{VegsoupPartition}},
   \code{\link{partitioning}},
   \code{\link{OptimStride}}, \code{\link{predstride}}, \code{\link{predstrength}}, \code{\link{predregion}}, \code{\link{consensus}} to find a number of
-  partitions,
+  partitions, \code{\link{predspecies}} to compare methods and settings,
   \code{\link{optsil}}, \code{\link{remos}}, \code{\link{opttdv}},
   \code{\link{optpred}} to optimize an existing partitioning,
   \code{\link{agnes}}, \code{\link{hclust}}, \code{\link{twinspan}}

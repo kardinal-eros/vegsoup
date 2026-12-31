@@ -109,7 +109,7 @@ Ward clustering of presence/absence reached 0.296. From this start \code{optpred
 
 \code{optpred} is of most use if the start is poor. From a Ward clustering of untransformed cover it increased the value from 0.228 to 0.294, which is about what the clustering of presence/absence reaches without it.
 
-This is no judgement on the methods for their own purposes, that is compact partitions (\code{optsil}, \code{remos}) or many differential species (\code{opttdv}).
+This is no judgement on the methods for their own purposes, that is compact partitions (\code{optsil}, \code{remos}) or many differential species (\code{opttdv}). Results differ between data sets, use \code{\link{predspecies}} for a comparison with your own data.
 }
 
 \value{
@@ -178,6 +178,7 @@ par(op)
 \code{\link[cluster:silhouette]{silhouette}},
 \code{\link{tdv}},
 \code{\link{predstride}},
+\code{\link{predspecies}},
 \code{\link{VegsoupPartition}} for dissimilarities that include location,
 \code{\link{confusion}}
 }
