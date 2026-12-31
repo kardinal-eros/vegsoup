@@ -9,12 +9,16 @@
 ! frequency in the whole data set. The shrinkage counts as many plots as given
 ! by shrink, which is chosen from a grid as to maximise the score.
 !
+! If crtrn is 2 the score is the log marginal likelihood of a beta-binomial
+! model instead. The frequency of a species in a cluster is integrated out, its
+! prior has the frequency in the whole data set as mean and shrink as strength.
+!
 ! If usewgt is not 0 the location of plots counts too. The sum of weights wgt of
 ! all pairs of plots in the same cluster is added to the score.
 !
       subroutine optpred(pa,numplt,numspc,clusid,numcls,maxitr,       &
                          numitr,start,score,shrink,cnt,clssiz,spctot, &
-                         clsscr,usewgt,wgt,nbr)
+                         clsscr,usewgt,wgt,nbr,crtrn)
 
       implicit none
 
@@ -31,6 +35,7 @@
       double precision score
       double precision shrink
       integer usewgt
+      integer crtrn
       double precision wgt(numplt,*)
 
 !* scratch arrays, occurrences in clusters and number of plots in clusters,
@@ -65,7 +70,7 @@
 
       numitr = 0
       call tunshr(cnt,clssiz,spctot,numplt,numspc,numcls,clsscr,      &
-                  shrink,score)
+                  shrink,score,crtrn)
       start = score
 
       do k=1,maxitr
@@ -88,13 +93,13 @@
           cnt(:,mvefrm) = cnt(:,mvefrm) - pa(:,i)
           clssiz(mvefrm) = clssiz(mvefrm) - 1
           call scrcls(cnt(1,mvefrm),clssiz(mvefrm),spctot,numplt,     &
-                      numspc,shrink,scrfrm)
+                      numspc,shrink,scrfrm,crtrn)
 
           do j=1,numcls
             if (j .eq. mvefrm) cycle
             cnt(:,j) = cnt(:,j) + pa(:,i)
             call scrcls(cnt(1,j),clssiz(j)+1,spctot,numplt,numspc,    &
-                        shrink,scrto)
+                        shrink,scrto,crtrn)
             cnt(:,j) = cnt(:,j) - pa(:,i)
             gain = scrfrm + scrto - clsscr(mvefrm) - clsscr(j)
             if (usewgt .ne. 0) gain = gain + nbr(j) - nbr(mvefrm)
@@ -119,7 +124,7 @@
         if (nummve .eq. 0) return
         numitr = k
         call tunshr(cnt,clssiz,spctot,numplt,numspc,numcls,clsscr,    &
-                    shrink,score)
+                    shrink,score,crtrn)
       end do
 
       return
@@ -130,11 +135,12 @@
 ! choose the shrinkage and calculate the scores of all clusters
 
       subroutine tunshr(cnt,clssiz,spctot,numplt,numspc,numcls,       &
-                        clsscr,shrink,score)
+                        clsscr,shrink,score,crtrn)
 
       implicit none
 
       integer numplt,numspc,numcls
+      integer crtrn
       integer cnt(numspc,numcls)
       integer clssiz(numcls)
       integer spctot(numspc)
@@ -152,7 +158,7 @@
       do i=1,numgrd
         do j=1,numcls
           call scrcls(cnt(1,j),clssiz(j),spctot,numplt,numspc,        &
-                      grid(i),clsscr(j))
+                      grid(i),clsscr(j),crtrn)
         end do
         total = sum(clsscr)
         if (i .eq. 1 .or. total .gt. score) then
@@ -163,7 +169,7 @@
 
       do j=1,numcls
         call scrcls(cnt(1,j),clssiz(j),spctot,numplt,numspc,shrink,   &
-                    clsscr(j))
+                    clsscr(j),crtrn)
       end do
 
       return
@@ -171,24 +177,44 @@
       end
 
 !********************* scrcls ****************************
-! score of a single cluster, each of its plots left out in turn
+! score of a single cluster, crtrn 1: each of its plots left out in turn,
+! crtrn 2: marginal likelihood
 
-      subroutine scrcls(cnt,num,spctot,numplt,numspc,shrink,score)
+      subroutine scrcls(cnt,num,spctot,numplt,numspc,shrink,score,    &
+                        crtrn)
 
       implicit none
 
       integer numplt,numspc
       integer cnt(numspc)
       integer num
+      integer crtrn
       integer spctot(numspc)
       double precision shrink
       double precision score
       double precision frq
       double precision den
+      double precision prs,absn
       integer s
 
       score = 0.0d0
       if (num .eq. 0) return
+
+      if (crtrn .eq. 2) then
+        do s=1,numspc
+          frq = (dble(spctot(s)) + 0.5d0) / dble(numplt + 1)
+          prs = shrink * frq
+          absn = shrink * (1.0d0 - frq)
+          if (cnt(s) .gt. 0) score = score +                          &
+              log_gamma(dble(cnt(s)) + prs) - log_gamma(prs)
+          if (cnt(s) .lt. num) score = score +                        &
+              log_gamma(dble(num - cnt(s)) + absn) - log_gamma(absn)
+        end do
+        score = score + dble(numspc) *                                &
+                (log_gamma(shrink) - log_gamma(dble(num) + shrink))
+        return
+      endif
+
       den = dble(num - 1) + shrink
 
       do s=1,numspc

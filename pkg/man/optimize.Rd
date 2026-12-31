@@ -37,7 +37,8 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
 \S4method{opttdv}{VegsoupPartition}(x, maxitr = 100, minsiz = 5, verbose = FALSE, ...)
 
 \S4method{optpred}{VegsoupPartition}(x, maxitr = 100, verbose = FALSE, nstart = 0,
-        weight = 0, range = 10, seed = NULL, ...)
+        weight = 0, range = 10, seed = NULL,
+        criterion = c("loo", "betabinomial"), ...)
 
 \S4method{remos}{VegsoupPartition}(x, lim = -0.001, method = 2, maxitr = Inf, verbose = FALSE, ...)
 }
@@ -73,6 +74,9 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
   \item{ seed }{
     set the random number generator to make results with random starts reproducible.
   }
+  \item{ criterion }{
+    character. The criterion of \code{optpred}, either \code{"loo"}, each plot is left out in turn (the default), or \code{"betabinomial"}, the marginal likelihood of a beta-binomial model. See \sQuote{Details}.
+  }
   \item{ \dots }{
     arguments passed to \code{\link{as.dist}} (\code{optsil}) or
     \code{\link{as.matrix}} (\code{optindval}), not used by \code{opttdv},
@@ -88,6 +92,8 @@ Modify the partitioning of an object as to optimize silhouette widths (distance 
 \code{opttdv} maximizes the total differential value (TDV) of Monteiro-Henriques (2025), see \code{\link{tdv}}. Each iteration carries out the best of all reassignments of a single plot, until there is no improvement (hill climbing). The result is a local optimum and depends on the partitioning of \code{x}. High values are often obtained by separating a few outlying plots from all others. It is therefore advisable to start from a meaningful partitioning and to set \code{minsiz} not too low. Partitions smaller than \code{minsiz} are left as they are or grow, they are not dissolved. The method was written for \pkg{vegsoup}. Package \pkg{diffval} by the author of the method has more optimization algorithms, among them random starts.
 
 \code{optpred} maximizes how well the partitions predict the species list of a plot that is left out. The probability of a species is its frequency in the partition of the plot, calculated without the plot itself. It is shrunken towards the frequency in the whole data set, so that single occurrences in small partitions count little. The strength of the shrinkage is estimated from the data. The criterion is the sum of the log-likelihoods of presences and absences of all species in all plots. Plots are visited in turn and moved to the partition that increases the criterion most, until no plot moves. The result is a local optimum. It may depend on the partitioning of \code{x} and on the order of plots, and partitions may be dissolved. Cover values and the dissimilarity set by \code{\link{vegdist}} are not used, and layers count as species of their own. The criterion is not suited to choose the number of partitions: it usually increases with \code{k}, also for data without any groups, because plots are assigned by their own species lists, see \code{\link{predstride}} for a comparison with random data. If species richness differs strongly between plots, partitions may reflect richness. The idea to form groups that best predict binary properties goes back to the maximal predictive classification of Gower (1974), who counted correct predictions instead of using probabilities. The method was written for \pkg{vegsoup}.
+
+With \code{criterion = "betabinomial"} plots are not left out. Instead, the frequency of a species in a partition is treated as unknown, with a beta distribution whose mean is the frequency in the whole data set, and all possible values are averaged. The criterion is the logarithm of this marginal likelihood, summed over species and partitions. The strength of the prior is estimated from the data, as is the shrinkage of the default. Everything else, including random starts and location, works in the same way. In a comparison of 35 data sets partitions found by this criterion predicted species that were not used for the classification slightly better than those of the default in most data sets, but the gain was small. It takes two to three times as long. Values of the two criteria can not be compared with each other. Functions \code{\link{predstride}}, \code{\link{consensus}} and \code{\link{predict}} always use the default criterion.
 
 The local optimum found from a single start may be far from the best one, especially in large data sets. With \code{nstart} the procedure is repeated from random partitions. In a data set of 511 plots on siliceous screes 40 random starts improved the prediction of species not used for the classification considerably, 12 were not enough. Use \code{verbose = TRUE} to see how many starts reached the best result. If it is only one, use more. If different results are almost equally good, there is no single best partition. Partitions found from a random start are numbered, and named, according to the largest overlap with those of \code{x}.
 
@@ -135,6 +141,10 @@ confusion(x, xp)
 
 # random starts
 xp <- optpred(x, nstart = 10, seed = 1, verbose = TRUE)
+
+# marginal likelihood of a beta-binomial model
+xb <- optpred(x, criterion = "betabinomial", verbose = TRUE)
+confusion(xp, xb)
 
 # neighbours within some hundred metres count too
 xl <- optpred(xp, weight = 3, range = 0.2)
