@@ -18,6 +18,12 @@ implement a more general method comparison frame work
 
 optpred() has new argument criterion, "betabinomial" maximises the marginal likelihood of a beta-binomial model instead of the prediction of plots that are left out, the default does not change any results
 
+--- 2026-12-30, version 0.3-39
+
+plot() for class VegsoupPartition was rewritten, partitions have their own colours and symbols, a legend gives their names and number of plots, axes are labelled and have the same scale, ellipses are no longer cut off, each pair of axes is only drawn once
+the ordination of plot() for class VegsoupPartition uses the dissimilarities of the object, as.dist(x), before it always used presence/absence, and scores preserve distances among plots
+plot() for class VegsoupPartition has new arguments, among them ord to supply another ordination, choices to select axes, spider, ellipse, conf and label, two axes give a single panel
+
 --- 2026-12-30, version 0.3-38
 
 simsoup() simulates the location of plots with the new argument extent, groups may form areas (patchiness, range), plots may be clustered in localities, and species may have a regional distribution independent of groups (flora), by default there are no coordinates and results do not change
