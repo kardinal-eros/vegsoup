@@ -14,9 +14,15 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
---- 2026-12-31, version 0.3-41
+--- 2026-12-31, version 0.3-42
 
 VegsoupPartition() accepts objects of classes that other packages derive from class VegsoupPartition, before this was an error
+
+--- 2026-12-31, version 0.3-41
+
+plainsoup() derives the cover scale from the data if argument coverscale is missing, the scale chosen and others that match are reported with verbose = TRUE
+plainsoup() no longer takes the most frequent value as absence, before occurrences were lost and zeros kept if a value was more frequent than zero, absences are zeros, missing values, empty strings, "." and "-"
+plainsoup() no longer rounds cover values to 7 digits, warns if plots without species are dropped, and returns its result visibly
 
 --- 2026-12-31, version 0.3-40
 
