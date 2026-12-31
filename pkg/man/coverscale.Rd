@@ -3,6 +3,7 @@
 \name{coverscale}
 
 \alias{Coverscale}
+\alias{crosswalk}
 
 \alias{coverscale}
 \alias{coverscale,Vegsoup-method}
@@ -33,7 +34,8 @@
   or alternatively of a continuous scale (counts, frequencies or percentages).
   Objects of this class are mandatory for \verb{Vegsoup} and its extending
   classes. Method \code{coverscale} retrieves or sets the scale of a
-  \verb{Vegsoup*} object.
+  \verb{Vegsoup*} object. Any scale can be converted to any other ordinal scale
+  or to percentage cover, function \code{crosswalk} shows how codes are translated.
 }
 
 \usage{
@@ -50,6 +52,8 @@ Coverscale(name, codes, lims)
 \S4method{is.continuous}{Vegsoup}(x)
 
 \S4method{is.occurrence}{Vegsoup}(x)
+
+crosswalk(from, to)
 
 is.occurence(x) # deprecated, use is.occurrence
 }
@@ -74,6 +78,10 @@ is.occurence(x) # deprecated, use is.occurrence
   \item{ value }{
 	A \code{Coverscale} object or a \code{character} specifying a coverscale as accepted by
 	argument name of function \code{Coverscale}.
+  }
+  \item{ from, to }{
+	A \code{Coverscale} object, the name of a built in scale, or a \code{Vegsoup*}
+	object, whose scale is used. Scale \code{from} must be ordinal.
   }
 }
 
@@ -113,25 +121,53 @@ test the type of the scale of an object. Note, \code{is.continuous} is also
 \code{TRUE} for scale \code{"pa"}.
 
 The replacement method assigns a different scale and transforms the cover values
-if necessary. The original values are lost. The following transformations are
-possible:
+if necessary. The original values are lost. See section \sQuote{Conversion}.
+}
+
+\section{Conversion}{
+All scales are converted by the same method, percentage cover is their common
+currency:
 \itemize{
   \item to \code{"pa"} from any other scale.
-  \item from the extended to the original Braun-Blanquet scale, see
-	\code{\link{BraunBlanquetReduce}}.
-  \item from any other scale to an ordinal one. The mean cover values
-	(\emph{slot 'lims'}) of the ordinal scale serve as the lower bounds of its
-	classes, lower values are assigned to the first class. Values must not
-	exceed 100. Codes of an ordinal scale are first translated to their mean
-	cover, details are lost if the new scale has fewer or other classes. This is useful, for example, for
-	\code{\link{write.verbatim}} or \code{\link{Latex}}.
+  \item to an ordinal scale. Codes are first translated to the mean cover of
+	their class (\emph{slot 'lims'}). Cover is then assigned to the class of the
+	new scale that contains it. A class includes its upper limit, 25 percent is
+	\code{"2b"} and not \code{"3"} in the scale of Braun-Blanquet. Values must
+	not exceed 100.
+  \item among scales with classes of abundance. The classes r, +, 1 and 2m of
+	the scale of Braun-Blanquet stand for the number of individuals at a cover
+	below 5 percent. The mean covers assigned to them are conventions that differ
+	between scales. These classes, and their equivalents in the scales
+	\code{"ordinal"}, \code{"dengler"}, \code{"doing"} and \code{"doing2"}, are
+	matched among each other, and have the same cover (0.3, 0.7, 3 and 4 percent)
+	if the new scale has no such classes. This also applies to user supplied
+	variants of the scale of Braun-Blanquet.
+  \item from an ordinal scale to \code{"percentage"}. Codes are replaced by mean
+	covers, as in \code{\link{as.numeric}}. A scale \code{"as.is"} takes codes as
+	numbers, if they are. Classes can't be converted to counts or frequencies.
 }
+The limits of classes are known for the built in scales. For user supplied scales
+they are derived from the mean covers: the limit between two neighbouring classes
+is one of 1, 5, 12.5, 25, 50 or 75 percent if there is one in between, and else
+the geometric mean of the two.
+
+Conversion can't add information. Details are lost if the new scale has fewer or
+other classes, and if it has more classes only some of them are used. The class
+\code{"2"} of the original scale of Braun-Blanquet, for example, is always assigned
+to \code{"2b"}, which contains its mean cover. \code{"2m"} is assigned to covers
+between 3.5 and 5 percent, although the number of individuals is unknown. Of the
+overlapping classes of the scale of Londo only the main ones are assigned, but not
+\code{"1-"} or \code{"1+"}. Presence/absence has no cover, 1 percent is assumed
+with a warning. Use \code{crosswalk} to inspect the result beforehand.
 }
 
 \value{
 Function \code{Coverscale} and method \code{coverscale} return an object of class
 \code{\linkS4class{Coverscale}}. The replacement method returns the modified
-\code{Vegsoup*} object. All other methods return a logical value.
+\code{Vegsoup*} object. Function \code{crosswalk} returns a \code{data.frame} with
+a row for each code of scale \code{from}, its mean cover (\code{from.cover}), the
+corresponding code in scale \code{to}, and the mean cover of that code
+(\code{to.cover}). All other methods return a logical value.
 }
 
 \references{
@@ -143,6 +179,8 @@ Peet, R.K. & Roberts D.W. (2013). Classification of natural and semi-natural veg
 Barkman, J.J., Doing, H. & Segal, S. (1964). Kritische Bemerkungen und \enc{Vorschläge}{Vorschlaege} zur quantitativen Vegetationsanalyse. Acta Botanica Neerlandica, 13:394-419.
 
 Currall, J. (1987). A transformation of the Domin scale. Vegetatio, 72(2):81-87.
+
+Dengler, J. & Dembicz, I. (2023). Should we estimate plant cover in percent or on ordinal scales? Vegetation Classification and Survey, 4:131-138.
 
 Pfadenhauer, J., Poschlod, P., and Buchwald, R. (1986). \enc{Überlegungen}{Ueberlegungen} zu einem Konzept geobotanischer \enc{Dauerbeobachtungsflächen}{Dauerbeobachtungsflaechen} \enc{für}{fuer} Bayern, Teil I. Berichte der ANL, 10:41-60.
 }
@@ -205,6 +243,15 @@ table(species(x1)$cov)
 x3 <- x
 coverscale(x3) <- "domin"
 table(species(x)$cov, species(x3)$cov)
+
+# how codes are translated
+crosswalk("braun.blanquet", "domin")
+crosswalk("londo", "braun.blanquet")
+
+# mean percentage cover
+x4 <- x
+coverscale(x4) <- "percentage"
+table(species(x)$cov, species(x4)$cov)
 
 # presence/absence
 coverscale(x1) <- "pa"
