@@ -95,3 +95,10 @@ x <- read.verbatim(system.file("extdata", "Erschbamer1992Tab4.txt",
 	package = "vegsoup"), colnames = "Aufnahme Nr.")
 stopifnot(identical(capture.output(print(x)),
 	capture.output(print(as.data.frame(x)))))
+
+#	classes derived from class VegsoupPartition in other packages
+setClass("Derived", representation(foo = "character"), contains = "VegsoupPartition")
+x <- VegsoupPartition(windsfeld, k = 4)
+y <- new("Derived", x, foo = "bar")
+stopifnot(identical(VegsoupPartition(y, k = 3), VegsoupPartition(x, k = 3)))
+stopifnot(identical(VegsoupPartition(y, clustering = "alliance"), VegsoupPartition(x, clustering = "alliance")))
