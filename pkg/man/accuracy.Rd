@@ -92,10 +92,7 @@ A list with the following components:
   Oaks: Sage Publications. 
 }
 
-\author{
-Adapted by Roland Kaiser for \pkg{vegsoup} from code by \emph{Antti Arppe} for
-function \code{crosstable.statistics} in package \pkg{polytomous}.
-}
+\uthor{ Roland Kaiser }
 
 \seealso{
 \code{\link{confusion}}, \code{\link{rand}}

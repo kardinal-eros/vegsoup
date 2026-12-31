@@ -63,6 +63,7 @@ The package contains code of other authors:
 | `src/optpart.f90`, `src/tabdev.f90`, `src/permute.f90`, `R/optpart.R` | `VegsoupPartition(method = "optpart")`, `partana()`, `tabdev()`, `disdiam()`, `murdoch()`, `typical()` | package [optpart](https://github.com/cran/optpart) 3.0-3 by David W. Roberts ([ORCID 0000-0001-7128-6243](https://orcid.org/0000-0001-7128-6243)), archived on CRAN | GPL (>= 2) |
 | `src/optsil.f90`, `src/optindval.f90` | `optsil()`, `optindval()` | algorithms of package optpart 3.0-3 by David W. Roberts, rewritten for vegsoup | GPL (>= 2) |
 | parts of `R/fidelity-measures.R` and `R/VegsoupPartition-BaseMethods.R` | Fisher test in `fidelity()` and `FisherTest()` | function `isotab()` of package [isopam](https://cran.r-project.org/package=isopam) by Sebastian Schmidtlein ([ORCID 0000-0003-1888-1865](https://orcid.org/0000-0003-1888-1865)) and others | GPL (>= 2) |
+| parts of `R/accuracy.R` | `accuracy()` | function `crosstable.statistics()` of package [polytomous](https://github.com/cran/polytomous) by Antti Arppe | GPL (>= 2) |
 
 Changes to the original code are described at the top of the source files. The
 MIT license of package twinspan is reproduced in
