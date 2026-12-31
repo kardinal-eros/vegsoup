@@ -103,7 +103,7 @@ With \code{weight} the location of plots counts too. Each pair of plots in the s
 }
 
 \section{Optimization and prediction}{
-All methods find partitions with a better value of their own criterion. This does not mean that the partitions are better in other respects. In a comparison of 35 data sets, mostly from the Eastern Alps, plots were classified by a random half of the species, and the partitions were judged by how well they predict the other half (adjusted \eqn{R^2}{R2}, means of 5 and 10 partitions).
+All methods find partitions with a better value of their own criterion. This does not mean that the partitions are better in other respects. In a comparison of 35 data sets, mostly from the Eastern Alps, plots were classified by a random half of the species, and the partitions were judged by how well they predict the other half (adjusted \eqn{R^2}{R2}, means of 5 and 10 partitions). Dissimilarities were those of presence/absence, \code{optindval} was not included.
 
 Ward clustering of presence/absence reached 0.296. From this start \code{optpred} gave 0.303 (0.304 with \code{criterion = "betabinomial"}), a small gain. \code{remos} made hardly any difference (0.296), \code{optsil} was slightly worse (0.288), and \code{opttdv} was worse (0.274 with \code{minsiz = 5}, 0.269 with \code{minsiz = 1}). Searching harder for the best value of a criterion can increase the loss: with 10 partitions, the best of 15 starts (six clusterings and nine random partitions) compared with a single one reduced the value from 0.325 to 0.292 for \code{optsil} and from 0.296 to 0.246 for \code{opttdv} (with \code{minsiz = 1}). For \code{optpred} it hardly changed (0.339 and 0.338), but large data sets may differ, see \sQuote{Details}.
 
