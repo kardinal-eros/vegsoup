@@ -14,16 +14,16 @@ importFrom("utils", head, tail, str)
 
 importFrom("graphics", abline, plot, hist)
 
-importFrom("grDevices", "cm.colors", "colorRampPalette", "hcl.colors", "heat.colors", "n2mfrow", "rgb", "xy.coords")
+importFrom("grDevices", "cm.colors", "colorRampPalette", "hcl.colors", "heat.colors", "adjustcolor", "n2mfrow", "rgb", "xy.coords")
 
-importFrom("graphics", "axis", "frame", "identify", "image", "legend", "lines", "matlines", "par",
+importFrom("graphics", "axis", "frame", "identify", "image", "legend", "lines", "matlines", "mtext", "par",
            "strheight", "strwidth",
-           "plot.window", "points", "rect", "rug", "segments", "text", "title")
+           "plot.new", "plot.window", "points", "polygon", "rect", "rug", "segments", "text", "title")
 
-importFrom("stats", "aggregate", "cor", "cutree", "dendrapply",
+importFrom("stats", "aggregate", "cor", "cov", "cutree", "dendrapply",
            "dhyper", "fivenum", "hclust", "heatmap", "is.leaf",
            "kmeans", "mad", "median", "model.frame", "phyper", "pnorm",
-           "plogis", "predict", "qlogis", "rbeta", "reshape", "rlnorm",
+           "plogis", "predict", "qchisq", "qlogis", "rbeta", "reshape", "rlnorm",
            "rnorm", "rpois", "runif", "sd", "var")
 
 importFrom("utils", "combn", "read.csv", "setTxtProgressBar", "stack",
@@ -46,7 +46,7 @@ importFrom("gclus", dmat.color, plotcolors, order.single)
 importFrom("labdsv", indval)
 
 importFrom("vegan", coverscale, vegdist, decostand, distconnected,
-	capscale, scores, ordiplot, ordiellipse, ordispider,
+	capscale, eigenvals, scores, ordiplot, ordiellipse, ordispider,
 	wisconsin, decorana, wascores, indpower)
 
 importFrom("cluster", ellipsoidhull, agnes, pam, silhouette, fanny)

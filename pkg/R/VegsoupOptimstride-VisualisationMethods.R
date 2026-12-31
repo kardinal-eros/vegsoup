@@ -89,8 +89,7 @@ setMethod("plot",
 
 	#	a method always has the same colour and line type
 	if (missing(col)) {
-		col <- c("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647", "#191919")
-		col <- rep(col, length.out = length(METHODS))[m]
+		col <- rep(.partitionColors, length.out = length(METHODS))[m]
 	}
 	if (missing(lty)) lty <- rep(1:6, length.out = length(METHODS))[m]
 	col <- rep(col, length.out = nm)
