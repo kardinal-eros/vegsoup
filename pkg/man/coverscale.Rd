@@ -110,7 +110,7 @@ Print the scale to see all codes and values, e.g. \code{Coverscale("domin")}.
 
 The mean cover of class 4 of the scales of Braun-Blanquet is 62.5 percent, the
 centre of the class (50 to 75 percent), see Dengler & Dembicz (2023) for a
-discussion of such values. Up to version 0.3-40 it was 68 percent, the value used
+discussion of such values. Before version 0.3-43 it was 68 percent, the value used
 by Turboveg. Objects created with these versions keep it, assign the scale again to
 update them, e.g. \code{coverscale(x) <- "braun.blanquet"}.
 

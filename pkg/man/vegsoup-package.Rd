@@ -106,7 +106,8 @@ classes, with the following functions:
     main constructor function that demands the full specification
   }
   \item{ \code{\link{plainsoup}} }{
-    supply just a community matrix and coverscale but no further data elements
+    supply just a community matrix but no further data elements, the cover scale is
+    derived from the data if not given
   }
   \item{ \code{\link{instantsoup}} }{
     shorthand function when data files conform to some specific conventions

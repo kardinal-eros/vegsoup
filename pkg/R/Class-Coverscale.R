@@ -31,7 +31,7 @@ setClass("Coverscale",
 
 #	ordinal scales	
 #	Braun-Blanquet new
-#	class 4 is the centre of 50 to 75 percent, up to version 0.3-40 it was 68,
+#	class 4 is the centre of 50 to 75 percent, before version 0.3-43 it was 68,
 #	as in Turboveg, see Dengler & Dembicz (2023)
 .braun.blanquet <- list(
 	name = "Braun-Blanquet", 

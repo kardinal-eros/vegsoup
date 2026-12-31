@@ -62,7 +62,7 @@
 
 #	name of a built in ordinal scale with the same codes and mean covers, or NULL
 ".builtinCoverscale" <- function (x) {
-	#	objects saved with versions up to 0.3-40 have 68 instead of 62.5
+	#	objects saved with versions before 0.3-43 have 68 instead of 62.5
 	key <- function (codes, lims) {
 		sort(paste(codes, replace(lims, lims == 68, 62.5)))
 	}

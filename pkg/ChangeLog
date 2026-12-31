@@ -22,6 +22,12 @@ coverscale(x) <- "percentage" translates codes to mean covers, before the data w
 class 4 of the scale of Braun-Blanquet has a mean cover of 62.5 percent, the centre of the class, before it was 68 as in Turboveg, this applies to scales "braun.blanquet", "braun.blanquet2" and "ordinal", and to data sets barmstein and windsfeld, numeric results change, existing objects keep 68 until coverscale(x) <- value is called
 new function crosswalk() lists the codes of one scale and the corresponding codes of another one
 
+--- 2026-12-31, version 0.3-41
+
+plainsoup() derives the cover scale from the data if argument coverscale is missing, the scale chosen and others that match are reported with verbose = TRUE
+plainsoup() no longer takes the most frequent value as absence, before occurrences were lost and zeros kept if a value was more frequent than zero, absences are zeros, missing values, empty strings, "." and "-"
+plainsoup() no longer rounds cover values to 7 digits, warns if plots without species are dropped, and returns its result visibly
+
 --- 2026-12-31, version 0.3-40
 
 optpred() has new argument criterion, "betabinomial" maximises the marginal likelihood of a beta-binomial model instead of the prediction of plots that are left out, the default does not change any results
