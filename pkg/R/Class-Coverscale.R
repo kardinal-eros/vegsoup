@@ -31,16 +31,18 @@ setClass("Coverscale",
 
 #	ordinal scales	
 #	Braun-Blanquet new
+#	class 4 is the centre of 50 to 75 percent, before version 0.3-43 it was 68,
+#	as in Turboveg, see Dengler & Dembicz (2023)
 .braun.blanquet <- list(
 	name = "Braun-Blanquet", 
 	codes = c("r", "+", "1", "2m", "2a", "2b", "3", "4", "5"),
-	lims = c(  0.3, 0.7, 3,   4,    8,    18,   38,  68,  88))
+	lims = c(  0.3, 0.7, 3,   4,    8,    18,   38,  62.5,88))
 
 #	Braun-Blanquet old
 .braun.blanquet2 <- list(
 	name = "Braun-Blanquet 2", 
 	codes = c("r", "+", "1", "2", "3", "4", "5"),
-	lims = c(  0.3, 0.7, 3,   13,  38,  68,  88))
+	lims = c(  0.3, 0.7, 3,   13,  38,  62.5,88))
 
 #	Hult, Sernander, Du Rietz
 #	reference
@@ -53,7 +55,7 @@ setClass("Coverscale",
 .ordinal <- list(
 	name = "ordinal",
 	codes = c("1", "2", "3", "4", "5", "6",  "7", "8", "9"),
-	lims =  c( 1,   2,   3,   4,   8,   18,   38,  68,  88)) 
+	lims =  c( 1,   2,   3,   4,   8,   18,   38,  62.5,88)) 
 
 #	Domin (sensu curral 1987)
 #	Currall , J. (1987). A transformation of the Domin scale. Vegetatio 72:81-87
@@ -144,3 +146,32 @@ setClass("Coverscale",
 	counts = .counts,
 	as.is = .as.is,
 	pa = .pa)
+
+#	upper limits of cover classes, used to convert cover values to a scale
+#	only for scales where limits can't be derived from mean covers,
+#	see .upperCoverscale(), limits of the lowest classes are conventions
+#	Londo: classes such as "1-" and "1+" overlap with "1" and are not assigned
+.COVERLIMITS <- list(
+	hult = c("1" = 6.25, "2" = 12.5, "3" = 25, "4" = 50, "5" = 100),
+	domin = c("+" = 0.16, "1" = 0.35, "2" = 1, "3" = 4, "4" = 10, "5" = 25,
+		"6" = 33, "7" = 50, "8" = 75, "9" = 95, "X" = 100),
+	carolina = c("1" = 0.22, "2" = 1, "3" = 2, "4" = 5, "5" = 10, "6" = 25,
+		"7" = 50, "8" = 75, "9" = 95, "X" = 100),
+	doing = c("r" = 1.4, "a" = 2.8, "m" = 5, "01" = 15, "02" = 25, "03" = 35,
+		"04" = 45, "05" = 55, "06" = 65, "07" = 75, "08" = 85, "09" = 95,
+		"10" = 100),
+	doing2 = c("r" = 1.4, "1a" = 2.4, "1b" = 3.5, "2m" = 5, "2a" = 12.5,
+		"2b" = 25, "3a" = 37.5, "3b" = 50, "4a" = 62.5, "4b" = 75, "5a" = 87.5,
+		"5b" = 100),
+	londo = c(".1" = 1, "*2" = 3, "*4" = 5, "1" = 15, "2" = 25, "3" = 35,
+		"4" = 45, "5" = 55, "6" = 65, "7" = 75, "8" = 85, "9" = 95, "10" = 100),
+	londo2 = c(".1" = 1, ".2" = 3, ".4" = 5, "1" = 15, "2" = 25, "3" = 35,
+		"4" = 45, "5" = 55, "6" = 65, "7" = 75, "8" = 85, "9" = 95, "10" = 100))
+
+#	classes defined by abundance (number of individuals) rather than cover,
+#	grades correspond to r, +, 1 and 2m, see .gradeCoverscale()
+.COVERGRADES <- list(
+	ordinal = c("1" = 1, "2" = 2, "3" = 3, "4" = 4),
+	doing = c("r" = 1, "p" = 2, "a" = 3, "m" = 4),
+	doing2 = c("r" = 1, "+r" = 2, "+p" = 2, "+a" = 2, "+b" = 2, "1p" = 3,
+		"1a" = 3, "1b" = 3, "2m" = 4))

@@ -76,9 +76,9 @@ for (i in c(1, 50, 101)) {
 	stopifnot(all.equal(predict(y, windsfeld[i, ], type = "values"), v[i, , drop = FALSE]))
 	s <- predict(y, windsfeld[i, ])
 	stopifnot(s$partition == r$partition[i], s$second == r$second[i])
-	#	the plot itself counts in both cases
-	if (r$partition[i] == p[i]) stopifnot(all.equal(s$typical, sum(
-		predict(x, type = "values")[p == p[i], p[i]] >= v[i, p[i]] - 1e-9) / sum(p == p[i])))
+	#	the plot itself counts, others are compared without it
+	if (r$partition[i] == p[i]) stopifnot(all.equal(s$typical, (1 + sum(
+		predict(y, type = "values")[p[-i] == p[i], p[i]] >= v[i, p[i]] - 1e-9)) / sum(p == p[i])))
 }
 o <- optpred(x)
 stopifnot(mean(predict(o, method = "species")$partition == partitioning(o)) > 0.9)
