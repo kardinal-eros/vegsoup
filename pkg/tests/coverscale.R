@@ -58,6 +58,20 @@ stopifnot(
 tv <- Coverscale("Turboveg", c("r", "+", "1", "2", "3", "4", "5"), c(1, 2, 3, 13, 38, 68, 88))
 stopifnot(codes(tv, "braun.blanquet2") == tv@codes)
 
+#	class 4 is 62.5 percent, objects of older versions have 68
+for (i in c(bb, "braun.blanquet2", "ordinal")) {
+	x <- y <- Coverscale(i)
+	stopifnot(sum(x@lims == 62.5) == 1, !any(x@lims == 68))
+	y@lims[y@lims == 62.5] <- 68
+	stopifnot(codes(y, x) == x@codes, codes(x, y) == x@codes,
+		codes(y, "dengler") == codes(x, "dengler"))
+}
+stopifnot(codes(bb, "londo")["4"] == "6")
+y <- barmstein
+y@coverscale@lims[8] <- 68
+coverscale(y) <- bb
+stopifnot(identical(coverscale(y), Coverscale(bb)), identical(species(y)$cov, species(barmstein)$cov))
+
 #	methods for objects
 x <- barmstein
 y <- quiet(BraunBlanquetReduce(x))

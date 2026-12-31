@@ -19,6 +19,7 @@ implement a more general method comparison frame work
 coverscale(x) <- value converts between all cover scales, a mean cover is assigned to the class that contains it, before mean covers of the new scale were taken as lower limits of classes, e.g. 30 percent became 2b instead of 3 of the scale of Braun-Blanquet, results differ from previous versions
 coverscale(x) <- value matches classes of abundance (r, +, 1, 2m and their equivalents in other scales) among each other, e.g. + of Braun-Blanquet is now + in the scale of Dengler, before it was r
 coverscale(x) <- "percentage" translates codes to mean covers, before the data were silently left as they are, conversion of codes to counts or frequencies is an error, conversion of presence/absence to cover gives a warning
+class 4 of the scale of Braun-Blanquet has a mean cover of 62.5 percent, the centre of the class, before it was 68 as in Turboveg, this applies to scales "braun.blanquet", "braun.blanquet2" and "ordinal", and to data sets barmstein and windsfeld, numeric results change, existing objects keep 68 until coverscale(x) <- value is called
 new function crosswalk() lists the codes of one scale and the corresponding codes of another one
 
 --- 2026-12-31, version 0.3-40

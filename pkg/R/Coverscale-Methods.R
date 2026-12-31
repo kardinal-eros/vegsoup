@@ -62,7 +62,10 @@
 
 #	name of a built in ordinal scale with the same codes and mean covers, or NULL
 ".builtinCoverscale" <- function (x) {
-	key <- function (codes, lims) sort(paste(codes, lims))
+	#	objects saved with versions up to 0.3-40 have 68 instead of 62.5
+	key <- function (codes, lims) {
+		sort(paste(codes, replace(lims, lims == 68, 62.5)))
+	}
 	r <- vapply(.COVERSCALES, function (y) {
 		!is.null(y$codes) && identical(key(y$codes, y$lims), key(x@codes, x@lims))
 	}, logical(1))

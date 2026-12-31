@@ -108,6 +108,12 @@ built in scales are:
 }
 Print the scale to see all codes and values, e.g. \code{Coverscale("domin")}.
 
+The mean cover of class 4 of the scales of Braun-Blanquet is 62.5 percent, the
+centre of the class (50 to 75 percent), see Dengler & Dembicz (2023) for a
+discussion of such values. Up to version 0.3-40 it was 68 percent, the value used
+by Turboveg. Objects created with these versions keep it, assign the scale again to
+update them, e.g. \code{coverscale(x) <- "braun.blanquet"}.
+
 \strong{Continuous scales} have a value of \code{NULL} for slots \emph{'codes'}
 and \emph{'lims'}. The built in scales are \code{"percentage"},
 \code{"frequency"}, \code{"counts"} and \code{"as.is"}. All treat the data as it
@@ -180,7 +186,7 @@ Barkman, J.J., Doing, H. & Segal, S. (1964). Kritische Bemerkungen und \enc{Vors
 
 Currall, J. (1987). A transformation of the Domin scale. Vegetatio, 72(2):81-87.
 
-Dengler, J. & Dembicz, I. (2023). Should we estimate plant cover in percent or on ordinal scales? Vegetation Classification and Survey, 4:131-138.
+Dengler, J. & Dembicz, I. (2023). Should we estimate plant cover in percent or on ordinal scales? Vegetation Classification and Survey, 4:131-138. \doi{10.3897/VCS.98379}
 
 Pfadenhauer, J., Poschlod, P., and Buchwald, R. (1986). \enc{Überlegungen}{Ueberlegungen} zu einem Konzept geobotanischer \enc{Dauerbeobachtungsflächen}{Dauerbeobachtungsflaechen} \enc{für}{fuer} Bayern, Teil I. Berichte der ANL, 10:41-60.
 }

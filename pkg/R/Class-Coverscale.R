@@ -31,16 +31,18 @@ setClass("Coverscale",
 
 #	ordinal scales	
 #	Braun-Blanquet new
+#	class 4 is the centre of 50 to 75 percent, up to version 0.3-40 it was 68,
+#	as in Turboveg, see Dengler & Dembicz (2023)
 .braun.blanquet <- list(
 	name = "Braun-Blanquet", 
 	codes = c("r", "+", "1", "2m", "2a", "2b", "3", "4", "5"),
-	lims = c(  0.3, 0.7, 3,   4,    8,    18,   38,  68,  88))
+	lims = c(  0.3, 0.7, 3,   4,    8,    18,   38,  62.5,88))
 
 #	Braun-Blanquet old
 .braun.blanquet2 <- list(
 	name = "Braun-Blanquet 2", 
 	codes = c("r", "+", "1", "2", "3", "4", "5"),
-	lims = c(  0.3, 0.7, 3,   13,  38,  68,  88))
+	lims = c(  0.3, 0.7, 3,   13,  38,  62.5,88))
 
 #	Hult, Sernander, Du Rietz
 #	reference
@@ -53,7 +55,7 @@ setClass("Coverscale",
 .ordinal <- list(
 	name = "ordinal",
 	codes = c("1", "2", "3", "4", "5", "6",  "7", "8", "9"),
-	lims =  c( 1,   2,   3,   4,   8,   18,   38,  68,  88)) 
+	lims =  c( 1,   2,   3,   4,   8,   18,   38,  62.5,88)) 
 
 #	Domin (sensu curral 1987)
 #	Currall , J. (1987). A transformation of the Domin scale. Vegetatio 72:81-87
