@@ -35,7 +35,7 @@ predspecies(x, k = c(5, 10), method = "flexible", optimize = "none",
 	Methods of \code{\link{VegsoupPartition}}, except for \code{"external"}. A vector of names, a function, or a list of names and functions. Names of the list are used in the result. See \code{\link{VegsoupPartition}} for the arguments of a function.
   }
   \item{ optimize }{
-	character. What to do with the partitions found by \code{method}: use them as they are (\code{"none"}), or optimize them with \code{"\link{optsil}"}, \code{"\link{remos}"}, \code{"\link{optpred}"}, \code{optpred} with \code{criterion = "betabinomial"} (\code{"betabinomial"}), or \code{"\link{opttdv}"}. All other arguments of these functions have their defaults.
+	character. What to do with the partitions found by \code{method}: use them as they are (\code{"none"}), or optimize them with \code{"\link{optsil}"}, \code{"\link{remos}"}, \code{"\link{optpred}"}, \code{optpred} with another criterion (\code{"betabinomial"}, \code{"ml"}, \code{"sc"}, \code{"gkv"}, \code{"gower"}), or \code{"\link{opttdv}"}. All other arguments of these functions have their defaults.
   }
   \item{ vegtrans, decostand, vegdist }{
 	Alternatives for the settings of the same name, see \code{\link{vegtrans}}, \code{\link{decostand}} and \code{\link{vegdist}}. The default is the setting of \code{x}. Each element is an alternative, all combinations are used. \code{"none"} (or \code{NULL} in a list) stands for no transformation or standardization. Use a list if several steps make up one alternative, e.g. \code{list("pa", c("max", "total"))}.
@@ -58,6 +58,8 @@ predspecies(x, k = c(5, 10), method = "flexible", optimize = "none",
 }
 \details{
 The taxa are divided at random into two halves of equal size. All layers of a taxon belong to the same half. Plots without species in one of the halves are omitted. The first half is used to classify the plots, including standardization, dissimilarities and optimization. The second half, the held-out species, is only used for evaluation. This is repeated \code{nitr} times. All combinations of \code{method}, \code{optimize} and settings are given the same splits, and two calls with the same \code{seed} and \code{nitr} use the same splits as well.
+
+The clustering of square roots of dissimilarities with Ward's method is available as \code{method = "wards"}. It was used in the comparison of 35 data sets mentioned in \code{\link{optpred}}, see also \code{\link{VegsoupPartition}}.
 
 An existing classification can \strong{not} be evaluated in this way if it was made from all species, because no species are left that did not contribute to it. The partitioning of an object of class \code{VegsoupPartition} is therefore not used.
 
@@ -116,11 +118,11 @@ summary(r, reference = 3)
 #	values of single splits
 head(r$scores)
 
-#	any other method, here Ward clustering of square roots of dissimilarities
-ward <- function (Xd, k, ...) {
-	cutree(hclust(sqrt(Xd), method = "ward.D2"), k)
+#	any other method, e.g. average linkage
+upgma <- function (Xd, k, ...) {
+	cutree(hclust(Xd, method = "average"), k)
 }
-predspecies(windsfeld, k = 5, method = list("flexible", ward = ward),
+predspecies(windsfeld, k = 5, method = list("wards", upgma = upgma),
             decostand = "pa", nitr = 5, seed = 1)
 }
 

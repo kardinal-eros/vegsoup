@@ -148,7 +148,11 @@ setMethod("opttdv",
 #	p: integer vector of partitions, 1 to k
 #	W: matrix of weights, their sum over all pairs of plots in the same partition
 #	is added to the criterion, NULL if location does not count
-#	criterion: "loo" leaves each plot out, "betabinomial" is the marginal likelihood
+#	criterion: one of .optpredCriteria, "loo" leaves each plot out, "betabinomial" is the
+#	marginal likelihood, others are explained in optpred.f90
+#	value: shrink is 0 for criteria without shrinkage
+.optpredCriteria <- c("loo", "betabinomial", "ml", "sc", "gkv", "gower") # order as in optpred.f90
+
 .optpred <- function (x, p, maxitr = 100, W = NULL, criterion = "loo") {
 	k <- max(p)
 	r <- .Fortran(F_optpred,
@@ -169,7 +173,7 @@ setMethod("opttdv",
 			usewgt = as.integer(!is.null(W)),
 			wgt = if (is.null(W)) 0 else as.double(W),
 			nbr = double(k),
-			crtrn = match(criterion, c("loo", "betabinomial")))
+			crtrn = match(criterion, .optpredCriteria))
 	return(r[c("clustering", "start", "score", "shrink", "numitr")])
 }
 
@@ -217,13 +221,13 @@ setMethod("opttdv",
 }
 
 setGeneric("optpred",
-	function (x, maxitr = 100, verbose = FALSE, nstart = 0, weight = 0, range = 10, seed = NULL, criterion = c("loo", "betabinomial"), ...)
+	function (x, maxitr = 100, verbose = FALSE, nstart = 0, weight = 0, range = 10, seed = NULL, criterion = c("loo", "betabinomial", "ml", "sc", "gkv", "gower"), ...)
 		standardGeneric("optpred")
 )
 
 setMethod("optpred",
 	signature(x = "VegsoupPartition"),
-	function (x, maxitr = 100, verbose = FALSE, nstart = 0, weight = 0, range = 10, seed = NULL, criterion = c("loo", "betabinomial"), ...) {
+	function (x, maxitr = 100, verbose = FALSE, nstart = 0, weight = 0, range = 10, seed = NULL, criterion = c("loo", "betabinomial", "ml", "sc", "gkv", "gower"), ...) {
 		k <- getK(x)
 		if (k == 1) stop("meaningless with k = ", k)
 		if (!is.numeric(nstart) || length(nstart) != 1 || !is.finite(nstart) || nstart < 0)
@@ -268,8 +272,10 @@ setMethod("optpred",
 				cpu.time[3], "sec")
 			cat("\n number of iterations performed:", r$numitr)
 			#	the start of the best one may be random
-			cat(if (criterion == "loo") "\n log-likelihood of plots left out:" else "\n log marginal likelihood:",
-				.optpred(m, p, maxitr = 0, criterion = criterion)$start,
+			cat("\n ", switch(criterion, loo = "log-likelihood of plots left out:",
+				ml = "maximum log-likelihood:", gkv = "negative stochastic complexity:",
+				gower = "number of correct predictions:", "log marginal likelihood:"), " ", sep = "")
+			cat(.optpred(m, p, maxitr = 0, criterion = criterion)$start,
 				"before and", r$score, "after optimisation\n")
 			if (length(r$total) > 1) {
 				cat(" best of", length(r$total), "starts, reached by",

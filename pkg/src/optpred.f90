@@ -13,6 +13,12 @@
 ! model instead. The frequency of a species in a cluster is integrated out, its
 ! prior has the frequency in the whole data set as mean and shrink as strength.
 !
+! Other values of crtrn are criteria without shrinkage, shrink is returned as 0:
+! 3 maximum likelihood, 4 marginal likelihood with prior beta(1/2, 1/2),
+! 5 stochastic complexity of Gyllenberg et al. (1997, equation 4.8), with prior
+! beta(1, 1) and the number of ways to assign plots to clusters, 6 number of
+! correct predictions of Gower (1974).
+!
 ! If usewgt is not 0 the location of plots counts too. The sum of weights wgt of
 ! all pairs of plots in the same cluster is added to the score.
 !
@@ -165,6 +171,11 @@
           score = total
           shrink = grid(i)
         endif
+!       nothing to choose
+        if (crtrn .gt. 2) then
+          shrink = 0.0d0
+          return
+        endif
       end do
 
       do j=1,numcls
@@ -178,7 +189,7 @@
 
 !********************* scrcls ****************************
 ! score of a single cluster, crtrn 1: each of its plots left out in turn,
-! crtrn 2: marginal likelihood
+! crtrn 2: marginal likelihood, others see above
 
       subroutine scrcls(cnt,num,spctot,numplt,numspc,shrink,score,    &
                         crtrn)
@@ -214,6 +225,39 @@
                 (log_gamma(shrink) - log_gamma(dble(num) + shrink))
         return
       endif
+
+      select case (crtrn)
+      case (3)
+        den = dble(num)
+        do s=1,numspc
+          if (cnt(s) .gt. 0 .and. cnt(s) .lt. num) score = score +    &
+              dble(cnt(s)) * log(dble(cnt(s)) / den) +                &
+              dble(num - cnt(s)) * log(1.0d0 - dble(cnt(s)) / den)
+        end do
+        return
+      case (4)
+        do s=1,numspc
+          score = score + log_gamma(dble(cnt(s)) + 0.5d0) +           &
+                  log_gamma(dble(num - cnt(s)) + 0.5d0)
+        end do
+!       log(beta(1/2, 1/2)) is log(pi)
+        score = score - dble(numspc) * (log_gamma(dble(num) + 1.0d0)  &
+                + 2.0d0 * log_gamma(0.5d0))
+        return
+      case (5)
+        do s=1,numspc
+          score = score + log_gamma(dble(cnt(s)) + 1.0d0) +           &
+                  log_gamma(dble(num - cnt(s)) + 1.0d0)
+        end do
+        score = score + log_gamma(dble(num) + 1.0d0) -                &
+                dble(numspc) * log_gamma(dble(num) + 2.0d0)
+        return
+      case (6)
+        do s=1,numspc
+          score = score + dble(max(cnt(s), num - cnt(s)))
+        end do
+        return
+      end select
 
       den = dble(num - 1) + shrink
 
