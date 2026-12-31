@@ -25,22 +25,25 @@
 	return(x)
 }
 
-rand <- function (obj1, obj2, adjusted = TRUE) {
-	stopifnot(isTRUE(adjusted) || isFALSE(adjusted))
-	x <- .groups(obj1)
-	y <- .groups(obj2)
-	
+#	groups of the same plots in the same order
+.samePlots <- function (x, y) {
 	n <- names(x)
 	m <- names(y)
 	if (length(x) != length(y))
 		stop("obj1 and obj2 need the same plots", call. = FALSE)
-	if (length(x) < 2)
-		stop("need at least two plots", call. = FALSE)
 	#	vectors without names are in the order of plots
 	if (!is.null(n) && !is.null(m)) {
 		if (anyDuplicated(n) || anyDuplicated(m) || !setequal(n, m))
 			stop("obj1 and obj2 need the same plots", call. = FALSE)
 		y <- y[match(n, m)]
 	}
-	return(.rand(table(x, y), adjusted))
+	return(list(x, y))
+}
+
+rand <- function (obj1, obj2, adjusted = TRUE) {
+	stopifnot(isTRUE(adjusted) || isFALSE(adjusted))
+	p <- .samePlots(.groups(obj1), .groups(obj2))
+	if (length(p[[1]]) < 2)
+		stop("need at least two plots", call. = FALSE)
+	return(.rand(table(p[[1]], p[[2]]), adjusted))
 }

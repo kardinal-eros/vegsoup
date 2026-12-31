@@ -14,6 +14,11 @@ R/fidelity-measures.R, R/VegsoupPartition-BaseMethods.R
     isopam by Sebastian Schmidtlein and others, GPL (>= 2),
     https://cran.r-project.org/package=isopam
 
+R/accuracy.R
+    the statistics were adapted from function crosstable.statistics() of
+    package polytomous by Antti Arppe, GPL (>= 2),
+    https://github.com/cran/polytomous
+
 src/twinspan.f, parts of R/twinspan.R
     TWINSPAN by Mark O. Hill (1979), taken from package twinspan by Jari
     Oksanen, version 0.9-9 (commit fd8c306),
