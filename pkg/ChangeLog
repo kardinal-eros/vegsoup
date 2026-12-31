@@ -22,6 +22,10 @@ coverscale(x) <- "percentage" translates codes to mean covers, before the data w
 class 4 of the scale of Braun-Blanquet has a mean cover of 62.5 percent, the centre of the class, before it was 68 as in Turboveg, this applies to scales "braun.blanquet", "braun.blanquet2" and "ordinal", and to data sets barmstein and windsfeld, numeric results change, existing objects keep 68 until coverscale(x) <- value is called
 new function crosswalk() lists the codes of one scale and the corresponding codes of another one
 
+--- 2026-12-31, version 0.3-42
+
+VegsoupPartition() accepts objects of classes that other packages derive from class VegsoupPartition, before this was an error
+
 --- 2026-12-31, version 0.3-41
 
 plainsoup() derives the cover scale from the data if argument coverscale is missing, the scale chosen and others that match are reported with verbose = TRUE
