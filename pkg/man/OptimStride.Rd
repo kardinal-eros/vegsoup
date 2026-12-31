@@ -93,7 +93,8 @@ OptimStride(x, k, ft.threshold = 1e-3, alternative = "greater",
 	\code{\link{VegsoupPartition}}, a function, or a list of methods and named
 	functions, e.g. \code{list("ward", average = f)}. If it is missing, all listed
 	methods are computed. Select some of them to save time, \code{"optpart"} is
-	the slowest one. For \code{stride} one or several of the computed methods.
+	the slowest one. Method \code{"twinspan"} is only computed on request. For
+	\code{stride} one or several of the computed methods.
   }
   \item{ fast }{
 	accelerate computations using package \pkg{parallel}. Depending on the dimension of the community matrix
@@ -131,7 +132,8 @@ OptimStride(x, k, ft.threshold = 1e-3, alternative = "greater",
   All partitions are kept. Therefore another threshold does not need to compute
   the partitions again, and \code{\link{VegsoupPartition}} returns exactly the
   partition that was tested, also for methods that start at random
-  (\code{"kmeans"}, \code{"FCM"} and \code{"KM"}) and for functions. The latter
+  (\code{"kmeans"}, \code{"FCM"} and \code{"KM"}), for method
+  \code{"twinspan"} and for functions. The latter
   are selected by their name. This applies as long as plots, species,
   dissimilarity measure and standardization are not changed, and neither
   \code{seed}, \code{polish} nor further arguments are given. If argument

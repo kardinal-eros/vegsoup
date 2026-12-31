@@ -96,6 +96,7 @@ export(
 	"predstrength",
 	"predregion",
 	"consensus",
+	"twinspan",
 	"VegsoupPartition",
 	"plotPCO",
 	"read.verbatim",
@@ -310,6 +311,11 @@ S3method(print, consensus)
 S3method(plot, consensus)
 S3method(summary, consensus)
 S3method(print, summary.consensus)
+S3method(print, twinspanVegsoup)
+S3method(summary, twinspanVegsoup)
+S3method(cut, twinspanVegsoup)
+S3method(as.hclust, twinspanVegsoup)
+S3method(plot, twinspanVegsoup)
 
 #	objects returned by partana, tabdev, disdiam and murdoch
 S3method(silhouette, partana)

@@ -17,7 +17,8 @@ OptimStride <- function (x, k, ft.threshold = 1e-3, alternative = "greater", met
 	alternative <- match.arg(as.character(alternative), c("greater", "less", "two.sided"))
 
 	#	a named list of methods
-	METHODS <- eval(formals(OptimStride)$method)
+	#	twinspan is not one of the defaults, but available
+	METHODS <- c(eval(formals(OptimStride)$method), "twinspan")
 	if (is.function(method)) {
 		M <- if (is.name(CALL$method)) as.character(CALL$method) else "FUN"
 		method <- list(method)
