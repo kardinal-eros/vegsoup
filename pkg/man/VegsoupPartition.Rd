@@ -13,7 +13,8 @@ clustering algorithm, an existing grouping or a function.
 
 \usage{
 VegsoupPartition(obj, k, method = c("flexible", "ward", "pam", "kmeans",
-                 "optpart", "wards", "fanny", "FCM", "KM", "external"),
+                 "optpart", "wards", "fanny", "FCM", "KM", "twinspan",
+                 "external"),
                  clustering, polish = FALSE, seed = NULL, verbose = FALSE,
                  alpha = 0, range = Inf, ...)
 }
@@ -59,14 +60,17 @@ VegsoupPartition(obj, k, method = c("flexible", "ward", "pam", "kmeans",
     not. Only used if \code{alpha} is not 0.
   }
   \item{ \dots }{
-    only used for the fuzziness exponent, that is \code{memb.exp} for method
-    \code{"fanny"} and \code{m} for method \code{"FCM"}.
+    the fuzziness exponent, that is \code{memb.exp} for method \code{"fanny"}
+    and \code{m} for method \code{"FCM"}, and arguments \code{cutlevels},
+    \code{groupmin} and \code{heterogeneity} for method \code{"twinspan"},
+    otherwise not used.
   }
 }
 
 \details{
 The function creates a partitioned object of class \code{'Vegsoup'} using
-several clustering methods. All methods except \code{"kmeans"} take a
+several clustering methods. All methods except \code{"kmeans"} and
+\code{"twinspan"} take a
 \code{'dist'} object as data argument, \code{\link{as.dist}(obj)}. Therefore the
 standardization and the dissimilarity measure set for the object
 (\code{\link{decostand}} and \code{\link{vegdist}}) determine the result. If
@@ -114,6 +118,19 @@ implementation details are given below:
     \code{1.1} if not supplied. If you need further arguments use the function
     interface (see below).
     }
+    \item{ twinspan }{
+    the modified TWINSPAN of \enc{Roleček}{Rolecek} et al. (2009). The most
+    heterogeneous group is divided by TWINSPAN until there are \code{k} groups.
+    It uses cover values, neither standardization nor transformation count.
+    Pseudospecies are defined by \code{cutlevels = c(0, 2, 5, 10, 20)}, and
+    groups with less than \code{groupmin = 5} plots are not divided. If therefore
+    \code{k} is not reached there is a warning. The heterogeneity of a group is
+    either its total inertia in a correspondence analysis of pseudospecies
+    (\code{heterogeneity = "inertia"}, the default), Whittaker's beta diversity
+    (\code{"whittaker"}), or the mean of dissimilarities as defined by
+    \code{\link{vegdist}(obj)} (\code{"dissimilarity"}). See
+    \code{\link{twinspan}} for indicator species, a tree, and the classic method.
+    }
     \item{ external }{
     takes the grouping supplied with argument \code{clustering}, there is no
     need to specify the method. If \code{clustering} is of length 1, it is the
@@ -152,8 +169,8 @@ where \eqn{g} are geographic distances, both divided by their maximum. For
 method \code{"ward"} this follows the idea of Chavent et al. (2018). If
 \code{range} is given, \eqn{g} is \eqn{1 - \exp(-km / range)}{1 - exp(-km / range)},
 so that it makes little difference if plots are far or very far apart. All plots
-need coordinates. Methods \code{"kmeans"} and \code{"external"} do not use
-dissimilarities and give an error. Functions such as
+need coordinates. Methods \code{"kmeans"}, \code{"twinspan"} and \code{"external"} do
+not use dissimilarities and give an error. Functions such as
 \code{\link{silhouette}} still refer to the dissimilarities of species. Values
 of \code{alpha} above about 0.25 easily replace types of vegetation by regions.
 Compare the result with that of \code{alpha = 0}, and see argument \code{weight}
@@ -190,6 +207,11 @@ of \code{\link{optpred}} for another way to include location.
   Roberts, D.W. (2015). Vegetation classification by two new iterative
   reallocation optimization algorithms. Plant Ecology, 216:741-758.
 
+  \enc{Roleček}{Rolecek}, J., \enc{Tichý}{Tichy}, L., \enc{Zelený}{Zeleny}, D. and
+  \enc{Chytrý}{Chytry}, M. (2009). Modified TWINSPAN classification in which the
+  hierarchy respects cluster heterogeneity. Journal of Vegetation Science,
+  20:596-602. \doi{10.1111/j.1654-1103.2009.01062.x}.
+
   Ward, J.H. (1963). Hierarchical grouping to optimize an objective function.
   Journal of the American Statistical Association, 58:236-244.
 }
@@ -203,7 +225,7 @@ of \code{\link{optpred}} for another way to include location.
   partitions,
   \code{\link{optsil}}, \code{\link{remos}}, \code{\link{opttdv}},
   \code{\link{optpred}} to optimize an existing partitioning,
-  \code{\link{agnes}}, \code{\link{hclust}}
+  \code{\link{agnes}}, \code{\link{hclust}}, \code{\link{twinspan}}
 }
 
 \examples{

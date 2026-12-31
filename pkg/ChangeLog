@@ -14,6 +14,12 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-31, version 0.3-44
+
+twinspan() computes the classic TWINSPAN of plots and species, with methods summary (indicator species), cut, as.hclust and plot, the Fortran code was taken from package twinspan by Jari Oksanen
+VegsoupPartition() has new method "twinspan", the modified TWINSPAN of Rolecek et al. (2009), with arguments cutlevels, groupmin and heterogeneity, also available for OptimStride(), but not among its default methods
+the origin of code taken from other packages is documented in DESCRIPTION, README.md and the new file COPYRIGHTS, with ORCID iDs
+
 --- 2026-12-31, version 0.3-43
 
 coverscale(x) <- value converts between all cover scales, a mean cover is assigned to the class that contains it, before mean covers of the new scale were taken as lower limits of classes, e.g. 30 percent became 2b instead of 3 of the scale of Braun-Blanquet, results differ from previous versions

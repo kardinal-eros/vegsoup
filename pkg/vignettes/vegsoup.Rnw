@@ -373,7 +373,7 @@ envfit(ord ~ altitude, data = sites(x))
 
 \subsection{Partitions}
 
-\verb@VegsoupPartition@ divides the plots into \verb@k@ clusters. Available methods include hierarchical clustering (\verb@"ward"@, \verb@"wards"@, \verb@"flexible"@), partitioning (\verb@"pam"@, \verb@"kmeans"@, \verb@"KM"@, \verb@"optpart"@) and fuzzy clustering (\verb@"fanny"@, \verb@"FCM"@). Argument \verb@method@ also accepts a function, and with \verb@clustering@ an existing classification can be used.
+\verb@VegsoupPartition@ divides the plots into \verb@k@ clusters. Available methods include hierarchical clustering (\verb@"ward"@, \verb@"wards"@, \verb@"flexible"@), partitioning (\verb@"pam"@, \verb@"kmeans"@, \verb@"KM"@, \verb@"optpart"@), modified TWINSPAN (\verb@"twinspan"@) and fuzzy clustering (\verb@"fanny"@, \verb@"FCM"@). Argument \verb@method@ also accepts a function, and with \verb@clustering@ an existing classification can be used.
 
 <<partition>>=
 prt <- VegsoupPartition(x, k = 4, method = "flexible")

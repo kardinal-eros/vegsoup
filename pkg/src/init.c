@@ -45,6 +45,20 @@ void F77_NAME(tabdev)(double *tab, int *nrow, int *ncol, int *mu, int *ntypes,
 	double *devian, double *totdev, double *pval, int *nitr, double *relsum,
 	double *colsum, double *spcsum, int *pclass, int *tclass);
 
+/* TWINSPAN, twinspan.f */
+void F77_NAME(pseudo)(int *mm, int *nn, int *nmax, int *nl, int *ndat,
+	int *nspec, int *idat, int *lcut, int *jnflag, int *jname1, int *jnam,
+	int *indpot, int *iiy);
+
+void F77_NAME(class)(int *mm, int *nn, int *ndat, int *mind, int *mmz,
+	int *mms, int *ix, int *iclass, int *iirow, int *iaddr, int *indpot,
+	int *indord, int *izone, int *iy, int *jjcol, int *idat, int *indsig,
+	int *ipict, double *x, double *xx, double *rtot, double *rrwt,
+	double *rowwgt, double *y, double *yy, double *ctot, double *ccwt,
+	double *colwgt, int *jname1, int *jnam, double *x3, double *x4,
+	double *x5, int *lind, int *inlevmax, int *inmmin, double *eigen,
+	int *indics, int *limpos, int *isec);
+
 static const R_FortranMethodDef FortranEntries[] = {
 	{"optpart",   (DL_FUNC) &F77_NAME(optpart),   17},
 	{"optsil",    (DL_FUNC) &F77_NAME(optsil),    9},
@@ -56,6 +70,8 @@ static const R_FortranMethodDef FortranEntries[] = {
 	{"crvbll",    (DL_FUNC) &F77_NAME(crvbll),    6},
 	{"remos",     (DL_FUNC) &F77_NAME(remos),     17},
 	{"tabdev",    (DL_FUNC) &F77_NAME(tabdev),    14},
+	{"pseudo",    (DL_FUNC) &F77_NAME(pseudo),    13},
+	{"class",     (DL_FUNC) &F77_NAME(class),     40},
 	{NULL, NULL, 0}
 };
 

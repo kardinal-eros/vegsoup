@@ -8,7 +8,7 @@
 
 #	low level function to allow distance matrix as argument Xd and raw species matrix as argument X
 #	this speeds up calculation in OptimStride() 
-.VegsoupPartition <- function (obj, k, method = c("flexible", "ward", "pam", "kmeans", "optpart", "wards", "fanny", "FCM", "KM", "external"), clustering, polish = FALSE, seed = NULL, verbose = FALSE, X, Xd, alpha = 0, range = Inf, ...) {
+.VegsoupPartition <- function (obj, k, method = c("flexible", "ward", "pam", "kmeans", "optpart", "wards", "fanny", "FCM", "KM", "twinspan", "external"), clustering, polish = FALSE, seed = NULL, verbose = FALSE, X, Xd, alpha = 0, range = Inf, ...) {
 
 	CALL <- match.call()
 	
@@ -43,7 +43,7 @@
 			# what we have in the function signature
 			METHODS <- c("flexible", "ward", "pam",
 						 "kmeans", "optpart", "wards", "fanny",
-						 "FCM", "KM", "external")
+						 "FCM", "KM", "twinspan", "external")
 			M <- match.arg(method, METHODS)
 		}
 	}
@@ -117,7 +117,7 @@
 	if (!is.numeric(alpha) || length(alpha) != 1 || is.na(alpha) || alpha < 0 || alpha > 1)
 		stop("alpha must be a single number between 0 and 1")
 	if (alpha > 0) {
-		if (any(M == c("external", "kmeans")))
+		if (any(M == c("external", "kmeans", "twinspan")))
 			stop("alpha has no effect for method ", M, ", it needs dissimilarities")
 		.testRange(range)
 		Xd <- .mixLocation(Xd, .kilometers(obj), alpha, range)
@@ -194,6 +194,9 @@
 				P <- vegclustdist(Xd, mobileMemb = k, method = "KM")
 				#	more options available
 				#	, ...)
+			}, twinspan = {
+				#	pseudospecies are defined by cover, regardless of X
+				P <- .twinpartition(.cast(obj, "numeric"), k = k, Xd = Xd, ...)
 			}, external = {
 				P <- clustering
 			}, FUN = {
@@ -245,11 +248,11 @@
 			G <- P$clustering
 			names(G) <- rownames(obj)
 		}
-		if (is.vector(P)) { # method external
+		if (is.vector(P)) { # methods external and twinspan
 			G <- as.numeric(factor(P))
 			# warning: prone to error if clustering is not selected from sites!
 			names(G) <- rownames(obj)
-			if (verbose) {
+			if (verbose && M == "external") {
 				print(data.frame(clustering = levels(factor(clustering)),
 					assigned = as.numeric(factor(levels(factor(clustering)))) )
 				)
@@ -312,14 +315,15 @@
 }
 
 #	partition computed by OptimStride(), NULL if it has to be computed
-#	needed for methods that start at random and for functions, others give the same result again
+#	needed for methods that start at random or take further arguments (twinspan) and for functions,
+#	others give the same result again
 .fromOptimstride <- function (obj, k, method) {
 	os <- obj@optimstride
 	if (!is.character(method) || length(method) != 1 || !any(method == vegsoup::method(obj))) return(NULL)
 	#	a function that was given a name
-	fun <- !any(method == eval(formals(OptimStride)$method))
+	fun <- !any(method == c(eval(formals(OptimStride)$method), "twinspan"))
 	if (!fun) {
-		if (!any(method == c("kmeans", "FCM", "KM")) || k < 2 || k > getK(obj)) return(NULL)
+		if (!any(method == c("kmeans", "FCM", "KM", "twinspan")) || k < 2 || k > getK(obj)) return(NULL)
 		if (is.null(os$partitionings) ||
 			!identical(os$settings$dist, obj@dist) || !identical(os$settings$decostand, obj@decostand)) return(NULL)
 		if (!identical(rownames(os$partitionings[[1]]), rownames(obj)) || os$settings$ncol != ncol(obj)) return(NULL)
@@ -340,7 +344,7 @@
 }
 
 #	exported function
-VegsoupPartition <- function (obj, k, method = c("flexible", "ward", "pam", "kmeans", "optpart", "wards", "fanny", "FCM", "KM", "external"), clustering, polish = FALSE, seed = NULL, verbose = FALSE, alpha = 0, range = Inf, ...) {
+VegsoupPartition <- function (obj, k, method = c("flexible", "ward", "pam", "kmeans", "optpart", "wards", "fanny", "FCM", "KM", "twinspan", "external"), clustering, polish = FALSE, seed = NULL, verbose = FALSE, alpha = 0, range = Inf, ...) {
 	
 	#	use results of OptimStride()
 	if (inherits(obj, "VegsoupOptimstride") && missing(clustering)) {

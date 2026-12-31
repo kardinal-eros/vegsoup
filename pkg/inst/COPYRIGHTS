@@ -1,0 +1,41 @@
+Package vegsoup is distributed under the terms of the GNU General Public
+License, version 2 or later. It contains code of other authors:
+
+src/optpart.f90, src/tabdev.f90, src/permute.f90, R/optpart.R
+    taken from package optpart, version 3.0-3, https://github.com/cran/optpart
+    Copyright (C) David W. Roberts, GPL (>= 2)
+
+src/optsil.f90, src/optindval.f90
+    algorithms of package optpart, version 3.0-3, by David W. Roberts,
+    GPL (>= 2), rewritten for vegsoup
+
+R/fidelity-measures.R, R/VegsoupPartition-BaseMethods.R
+    the code of the Fisher test was adapted from function isotab() of package
+    isopam by Sebastian Schmidtlein and others, GPL (>= 2),
+    https://cran.r-project.org/package=isopam
+
+src/twinspan.f, parts of R/twinspan.R
+    TWINSPAN by Mark O. Hill (1979), taken from package twinspan by Jari
+    Oksanen, version 0.9-9 (commit fd8c306),
+    https://github.com/jarioksa/twinspan, under the MIT license:
+
+    Copyright (c) 2019 Jari Oksanen
+
+    Permission is hereby granted, free of charge, to any person obtaining
+    a copy of this software and associated documentation files (the
+    "Software"), to deal in the Software without restriction, including
+    without limitation the rights to use, copy, modify, merge, publish,
+    distribute, sublicense, and/or sell copies of the Software, and to
+    permit persons to whom the Software is furnished to do so, subject to
+    the following conditions:
+
+    The above copyright notice and this permission notice shall be
+    included in all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+    EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

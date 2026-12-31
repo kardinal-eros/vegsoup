@@ -1,0 +1,1400 @@
+C     TWINSPAN, two-way indicator species analysis, by Mark O. Hill (1979)
+C
+C     Taken from version 0.9-9 of package twinspan by Jari Oksanen,
+C     https://github.com/jarioksa/twinspan (commit fd8c306), where the
+C     program was split into subroutines that are called from R. The files
+C     twinsub*.f were joined. The only change are two constants in REPORT,
+C     which had the wrong type (single precision). The functions that call
+C     the subroutines are in R/twinspan.R.
+C
+C     License of package twinspan (MIT):
+C
+C     Copyright (c) 2019 Jari Oksanen
+C
+C     Permission is hereby granted, free of charge, to any person obtaining
+C     a copy of this software and associated documentation files (the
+C     "Software"), to deal in the Software without restriction, including
+C     without limitation the rights to use, copy, modify, merge, publish,
+C     distribute, sublicense, and/or sell copies of the Software, and to
+C     permit persons to whom the Software is furnished to do so, subject to
+C     the following conditions:
+C
+C     The above copyright notice and this permission notice shall be
+C     included in all copies or substantial portions of the Software.
+C
+C     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+C     EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+C     MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+C     IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+C     CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+C     TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+C     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+C
+      SUBROUTINE ISORT(IX,N)
+      INTEGER IX(N)
+C     EFFICIENT (HEAP-SORT) IN SITU SORTING OF VECTOR IX(N)
+      DO 10 I=1,N
+         J=I
+         JX=IX(J)
+ 5       IF(J.EQ.1) GOTO 8
+         JJ=J/2
+         JJX=IX(JJ)
+         IF(JJX.GE.JX) GOTO 8
+         IX(J)=JJX
+         J=JJ
+         GOTO 5
+ 8       IX(J)=JX
+ 10   CONTINUE
+      I=N
+      GOTO 14
+ 12   IX(J)=JX
+ 14   IF(I.EQ.1) RETURN
+      JX=IX(I)
+      IX(I)=IX(1)
+      I=I-1
+      J=1
+      JJ=2
+ 15   IF(I .LT. JJ) THEN
+         GOTO 12
+      ELSE IF (I. EQ. JJ) THEN
+         GOTO 17
+      END IF
+      JJX=IX(JJ)
+      JJJ=JJ+1
+      JJJX=IX(JJJ)
+      IF(JJX.GE.JJJX) GOTO 18
+      IF(JX.GE.JJJX) GOTO 12
+      IX(J)=JJJX
+      J=JJJ
+      JJ=J*2
+      GOTO 15
+ 17   JJX=IX(JJ)
+ 18   IF(JX.GE.JJX) GOTO 12
+      IX(J)=JJX
+      J=JJ
+      JJ=J*2
+      GOTO 15
+      END
+C
+      SUBROUTINE PSEUDO(MM,NN,NMAX,NL,NDAT,NSPEC,IDAT,LCUT,
+     1     JNFLAG,JNAME1,JNAM,INDPOT,IIY)
+C     SETS UP PSEUDOSPECIES DATA IN IDAT, AND ALSO VECTOR INDPOT,
+C     WHICH STORES THE REAL SPECIES NUMBERS CORRESPONDING TO THE
+C     PSEUDOSPECIES.  PSEUDOSPECIES CUT LEVELS ARE IN LCUT.
+C     SPECIES NAMES IN JNAME1,2.  JNAM STORES LEVELS OF PSEUDOSPECIES.
+C---  Changed JNAME to CHARACTER: P.Minchin June 1997
+      INTEGER JTOP(10),IDAT(NDAT),LCUT(NL),
+     1     JNFLAG(NMAX),JNAM(NMAX),INDPOT(NMAX),IIY(NMAX)
+      INTEGER JNAME1(NMAX)
+      IBIG=50000
+      ID=0
+      IDMAX=0
+      DO 20 II=1,MM
+ 15      ID=ID+1
+         IDMAX=IDMAX+1
+         J=IDAT(ID)
+         IF(J.EQ.-1) GOTO 20
+         ID=ID+1
+         JQ=IDAT(ID)
+         JJQ=0
+         DO 16 IL=1,NL
+            IF(JQ.GE.LCUT(IL))JJQ=JJQ+1
+ 16      CONTINUE
+         IDAT(ID)=JJQ
+         IDMAX=IDMAX+JJQ-1
+         GOTO 15
+ 20   CONTINUE
+      IF(IDMAX.LE.NDAT) GOTO 40
+      IDMAX=IDMAX+50
+ 40   IID=NDAT
+ 80   IDAT(IID)=IDAT(ID)
+      ID=ID-1
+      IID=IID-1
+      IF(ID.GT.0) GOTO 80
+      DO 90 II=1,MM
+         JJJ=0
+ 84      IID=IID+1
+         J=IDAT(IID)
+         IF(J.EQ.-1) GOTO 87
+         IID=IID+1
+         JJQ=IDAT(IID)
+         IF(JJQ.EQ.0) GOTO 84
+         DO 86 JQ=1,JJQ
+            JJJ=JJJ+1
+            IIY(JJJ)=J+IBIG*(JQ-1)
+ 86      CONTINUE
+         GOTO 84
+ 87      DO 88 JJ=1,JJJ
+            ID=ID+1
+            IDAT(ID)=IIY(JJ)
+ 88      CONTINUE
+         ID=ID+1
+         IDAT(ID)=-1
+         IF(ID.LE.IID) GOTO 90
+         IDMAX=IDMAX+300
+ 90   CONTINUE
+C     WE NOW HAVE THE DESIRED INFORMATION IN IDAT.  ALL WE HAVE
+C     TO DO IS TO CONDENSE THE NUMBERING
+      IP=0
+c     Initialize jtop or compiler will warn that jtop may be used
+c     uninitialized - it is initialized in DO 140 loop, but compiler won't
+c     see that (and jtop(1) will have correct value)
+      JTOP(1) = -1
+      DO 140 IL=1,NL
+         DO 100 JJJ=1,NSPEC
+            IIY(JJJ)=0
+ 100     CONTINUE
+         ID=0
+         DO 110 II=1,MM
+ 103        ID=ID+1
+            JJJ=IDAT(ID)
+            IF(JJJ.EQ.-1) GOTO 110
+            IF(JJJ.GE.IBIG) GOTO 103
+            IF(JJJ.LT.-1) GOTO 103
+            IIY(JJJ)=IIY(JJJ)+1
+            GOTO 103
+ 110     CONTINUE
+         DO 120 JJJ=1,NSPEC
+            IF(IIY(JJJ).EQ.0) GOTO 120
+            IP=IP+1
+            IF(IP.LE.NMAX) INDPOT(IP)=JJJ
+            IIY(JJJ)=IP
+ 120     CONTINUE
+         ID=0
+         DO 130 II=1,MM
+ 123        ID=ID+1
+            JJJ=IDAT(ID)
+            IF(JJJ.EQ.-1) GOTO 130
+            IF(JJJ.GE.IBIG) GOTO 127
+            IF(JJJ.LT.-1) GOTO 123
+            JJJ=IIY(JJJ)
+ 127        IDAT(ID)=JJJ-IBIG
+            GOTO 123
+ 130     CONTINUE
+         JTOP(IL)=IP
+ 140  CONTINUE
+      ID=0
+      DO 150 II=1,MM
+ 145     ID=ID+1
+         JJ=IDAT(ID)
+         IF(JJ.EQ.-1) GOTO 150
+         IDAT(ID)=JJ+IBIG
+         GOTO 145
+ 150  CONTINUE
+      NN=IP
+      NSPEC=JTOP(1)
+      DO 160 JJ=1,NSPEC
+         J=INDPOT(JJ)
+         IIY(J)=JJ
+         JNFLAG(JJ)=JNFLAG(J)
+         JNAME1(JJ)=JNAME1(J)
+ 160  CONTINUE
+      DO 170 JJ=1,NN
+         J=INDPOT(JJ)
+         INDPOT(JJ)=IIY(J)
+ 170  CONTINUE
+      JJJ=2
+      IL=0
+      DO 180 JJ=1,NN
+         J=IABS(INDPOT(JJ))
+         JNFLAG(JJ)=JNFLAG(J)
+         JNAME1(JJ)=JNAME1(J)
+         IF(J.LE.JJJ) IL=IL+1
+         JNAM(JJ)=IL
+         JJJ=J
+ 180  CONTINUE
+      RETURN
+      END
+C
+      SUBROUTINE CLASS(MM,NN,NDAT,MIND,MMZ,MMS,IX,ICLASS,
+     1     IIROW,IADDR,INDPOT,INDORD,IZONE,IY,JJCOL,IDAT,
+     2     INDSIG,IPICT,X,XX,RTOT,RRWT,ROWWGT,Y,YY,CTOT,CCWT,
+     3     COLWGT,JNAME1,JNAM,X3,X4,X5,LIND,
+     4     INLEVMAX,INMMIN, EIGEN, INDICS, LIMPOS, ISEC)
+C     THIS DOES THE CLASSIFICATION.  IF ISEC.EQ.2 IT DOES A SPECIES
+C     CLASSIFICATION, PRINTING OUT LESS INFORMATION THAN IN THE CASE WHERE
+C     ISEC.EQ.1. Passes to caller EIGEN (eigen values of division), INDICS
+C     (signed indicator species for divisions) and LIMPOS (minimum indicator
+C     score for positive group).
+      IMPLICIT DOUBLE PRECISION (A-H,O-Z)
+      INTEGER IX(MM),ICLASS(MM),IIROW(MM),IADDR(MM),
+     1     INDPOT(NN),INDORD(NN),IZONE(MM),IY(NN),
+     2     JJCOL(NN),IDAT(NDAT),INDSIG(MMS),
+     3     IPICT(MMZ,MMS)
+C---  Changed ITEM, PLUS, MINUS to CHARACTER: P.Minchin 1997
+      INTEGER ITEM(200)
+      INTEGER LIND(10)
+      INTEGER JNAM(NN),JNAME1(NN)
+      REAL(8) X(MM),XX(MM),RTOT(MM),RRWT(MM),ROWWGT(MM),Y(NN),YY(NN),
+     1     CTOT(NN),CCWT(NN),COLWGT(NN)
+      REAL(8) X3(MM),X4(MM),X5(MM)
+c     eigen passes the eigenvalues of each division, indics the indices
+c     of indicator species so that negative indicators have negative
+c     sign
+      REAL(8) EIGEN(2**INLEVMAX-1)
+      INTEGER INDICS(MIND, 2**INLEVMAX-1), LIMPOS(2**INLEVMAX-1)
+      COMMON/WORK/ITEM
+      COMMON/PICT/MZ,MS,IZD,IIZD,ISD,ISHIFT,MZIND,
+     1     MZCRIT,MZOUT,NIND
+C---  Variable PRECIS added P.Minchin  June 1997
+      COMMON/LIMS/RARE,FEEBLE,FRQLIM,TOL,RATLIM,REPLIM,PRECIS
+C     COMMON/SECOND/ISEC
+      COMMON/SWITCH/IFAIL,IDIAGR,ISTOP,IREWT
+      COMMON/IARBS/ICWEXP,IEND,MMIN,IPREXP,LEVMAX
+      COMMON/ARBS/CWTMIN,CRLONG,CRCUT
+C     Values for COMMON block variables
+C     LIMS
+      RARE = 0.2
+      FEEBLE = 0.1
+      FRQLIM = 0.2
+      TOL = 1.5E-8
+      RATLIM = 3.0
+      REPLIM = 2.0
+      PRECIS = 1E-7
+C     IARBS: MMIN and LEVMAX were added as input arguments
+      ICWEXP = 1
+      MMIN = INMMIN
+      IPREXP = 4
+      LEVMAX = INLEVMAX
+      IEND = 2**(LEVMAX+2)
+C     ARBS
+      CWTMIN = 0.01
+      CRLONG = 0.2
+      CRCUT = 0.2
+C     SWITCH
+C     idiagr is an argument to turn on drawing diagrams of division: never do
+C     ifail and istop will be re-set later in this subroutine
+      IFAIL = 1
+      IDIAGR = 0
+      ISTOP = 0
+      IREWT = 2
+C     PICT
+C     MZ calculated similarly as in calling R function
+C     Presumably calculated later, but token values given here:
+C     izd, iizd, isd, ishift
+      MZCRIT = 8
+      MZOUT = 4
+      MZ = MZCRIT + 2 * MZOUT
+      MS = 1
+      IZD = 0
+      IIZD = 0
+      ISD = 0
+      ISHIFT = 1
+      MZIND = 4
+      IPUNCH = 0
+      JLEV=0
+      IC=1
+      LEVEL=1
+      ISTOP=0
+      IEND=2**(LEVMAX+2)
+      ID=1
+      DO 5 II=1,MM
+         IADDR(II)=ID
+ 4       JJ=IDAT(ID)
+         ID=ID+1
+         IF(JJ.EQ.-1) GOTO 5
+         GOTO 4
+    5 CONTINUE
+      DO 10 II=1,MM
+         ICLASS(II)=IC
+ 10   CONTINUE
+      DO 15 II=1,MM
+         ID=IADDR(II)
+         IF(IDAT(ID).EQ.-1) ICLASS(II)=IEND
+ 15   CONTINUE
+      GOTO 30
+ 20   CALL DECODE(M,MM,N,NDAT,IIROW,IADDR,IDAT,JJCOL)
+      CALL UPDATE(M,MM,IC,LEVEL,ICLASS,IIROW,IX)
+      IF(IPUNCH.EQ.0) GO TO 21
+C     IF(ISEC.EQ.2.AND.IPUNCH.EQ.1) GO TO 21
+      KLEV=LEVEL - 1
+      IF(KLEV.EQ.JLEV) GO TO 21
+      JLEV=KLEV
+ 21   CONTINUE
+      IF(ISTOP.EQ.1) GOTO 500
+ 30   CALL RECODE(M,MM,N,NN,NDAT,IC,ICLASS,IIROW,JJCOL,IADDR,IDAT)
+      IF(M.GE.MMIN) GOTO 40
+      IFAIL=1
+      GOTO 20
+ 40   CALL WEIGHT(M,MM,N,NN,NDAT,X,Y,IIROW,IADDR,
+     1     RRWT,ROWWGT,JJCOL,CCWT,COLWGT,IDAT)
+      CALL RA(M,MM,N,NDAT,EIG,X,XX,X3,X4,X5,Y,RTOT,
+     1     CTOT,IIROW,IADDR,ROWWGT,COLWGT,IDAT)
+      EIGEN(IC) = EIG
+      IF (IFAIL.EQ.1) GOTO 20
+      CALL XMAXMI(X,AXMAX,AXMIN,M)
+      IF (AXMAX.GT.-AXMIN) GOTO 45
+      DO 44 I=1,M
+         X(I)=-X(I)
+ 44   CONTINUE
+      AX=AXMAX
+      AXMAX=-AXMIN
+      AXMIN=-AX
+ 45   CRMIN=AXMIN*CRLONG
+      CRMAX=AXMAX*CRLONG
+      CRMID=0.5*(CRMIN+CRMAX)
+      CRHALF=0.5*(CRMAX-CRMIN)
+      IF(IREWT.EQ.0) GOTO 48
+      DO 47 IRE=1,IREWT
+         DO 46 I=1,M
+            AX=(X(I)-CRMID)/CRHALF
+            IF(AX.GT.1.0) AX=1.0
+            IF(AX.LT.-1.0) AX=-1.0
+            XX(I)=AX
+ 46      CONTINUE
+         CALL POLISH(M,MM,N,NN,NDAT,X,XX,Y,YY,IIROW,JJCOL,RTOT,
+     1        ROWWGT,CCWT,COLWGT,IADDR,IDAT)
+         CALL XMAXMI(X,AXMAX,AXMIN,M)
+         CRMID=0.5*(AXMIN+AXMAX)
+         CRHALF=0.5*CRLONG*(AXMAX-AXMIN)
+         CRMIN=CRMID-CRHALF
+         CRMAX=CRMID+CRHALF
+ 47   CONTINUE
+ 48   IF(IC.EQ.1) GOTO 63
+C     WE NOW FIND OUT WHICH OF THE DERIVED GROUPS MORE CLOSELY RESEMBLES
+C     THE BROTHER OF THE GROUP THAT HAS JUST BEEN DIVIDED
+C     TO DO THIS WE REQUIRE SPECIES TOTALS (IGNORING PSEUDOSPECIES WEIGHTS)
+      SMALL=1.0E-7
+      DO 49 JJ=1,NN
+         Y(JJ)=SMALL
+         YY(JJ)=SMALL
+ 49   CONTINUE
+      TOT0=0.0
+      TOT1=0.0
+      DO 52 I=1,M
+         II=IIROW(I)
+         ID=IADDR(II)
+         IF(X(I).GE.CRMID) TOT1=TOT1+RRWT(II)
+         IF(X(I).LE.CRMID) TOT0=TOT0+RRWT(II)
+ 51      J=IDAT(ID)
+         ID=ID+1
+         IF(J.EQ.-1) GOTO 52
+         JJ=JJCOL(J)
+         JJJ=IABS(INDPOT(JJ))
+         IF(X(I).GE.CRMID) YY(JJJ)=YY(JJJ)+RRWT(II)*CCWT(JJ)
+         IF(X(I).LE.CRMID) Y(JJJ)=Y(JJJ)+RRWT(II)*CCWT(JJ)
+         GOTO 51
+ 52   CONTINUE
+      IIC=IC+1
+      IF(IIC.EQ.(IIC/2)*2)  IIC=IIC-2
+      CALL CLOSER(YSCOR1,IIC,MM,N,NN,NDAT,IEND,TOT0,TOT1,
+     1     IDAT,ICLASS,IADDR,INDPOT,JJCOL,RRWT,CCWT,COLWGT,Y,YY)
+      IIIIC=IC/2+1
+      IF(IIIIC.EQ.(IIIIC/2)*2) IIIIC=IIIIC-2
+      YSCOR2=0.0
+      IF(IC.LE.3) GOTO 54
+      CALL CLOSER(YSCOR2,IIIIC,MM,N,NN,NDAT,IEND,TOT0,TOT1,
+     1     IDAT,ICLASS,IADDR,INDPOT,JJCOL,RRWT,CCWT,COLWGT,Y,YY)
+ 54   IW=IC-(IC/4)*4
+      W=0.5
+      IF(IW.EQ.1.OR.IW.EQ.2) W=-W
+      YSCORE=YSCOR1+W*YSCOR2
+      IF(IIC.NE.(IIC/2)*2) GOTO 559
+C     IIC IS EVEN, SO WE WANT THE NEGATIVE GROUP TO BE CLOSER TO IT
+      IF (YSCORE.LE.0) GOTO 63
+      GOTO 60
+C     IN THIS CASE IIC IS ODD
+ 559  IF (YSCORE.GE.0) GOTO 63
+ 60   DO 61 I=1,M
+         X(I)=-X(I)
+ 61   CONTINUE
+      AX=AXMAX
+      AXMAX=-AXMIN
+      AXMIN=-AX
+      AX=CRMAX
+      CRMAX=-CRMIN
+      CRMIN=-AX
+      CRMID=-CRMID
+ 63   CALL ZONEUP(X,AXMIN,CRMIN,CRMAX,AXMAX,M,MZ,MZOUT,MZCRIT,IZONE)
+      IF (MIND.EQ.0) GOTO 100
+      CUT1=CRMID-0.5*(CRMAX-CRMIN)*FLOAT(MZIND)/(FLOAT(MZCRIT)+0.001)
+      CUT2=2.0*CRMID-CUT1
+      CALL INDSCO(M,MM,N,NDAT,X,AXPOS,AXNEG,
+     1     CUT1,CUT2,Y,YY,IIROW,ROWWGT,IADDR,IDAT)
+      DO 65 J=1,N
+         Y(J)=YY(J)/AXPOS-Y(J)/AXNEG
+ 65   CONTINUE
+C---  Argument PRECIS added by P.Minchin June 1997
+      CALL TOPIND(N,NN,MIND,FEEBLE,Y,INDORD,INDSIG,
+     1     JJCOL,INDPOT,JNAM,NIND,LIND,PRECIS)
+      IF(NIND.EQ.0) GOTO 100
+      MIS=10000
+      CALL CODESC(M,MM,N,NDAT,NIND,INDORD,IX,IY,IIROW,IADDR,IDAT)
+C     NOW FIND BEST NUMBER OF INDICATORS AND BEST DIVISION POINT
+      DO 70 IIND=1,NIND
+         CALL TABLE(M,MMZ,MMS,MIND,IX,IZONE,INDSIG,IPICT,0,IIND)
+         CALL FIND(MMZ,MMS,IPICT,IZD1,ISD1,MISCL)
+         IF(MISCL.GE.MIS)GOTO 70
+         MIS=MISCL
+         ISD=ISD1
+         IZD=IZD1
+         IIZD=IZD-MZIND
+         IND=IIND
+ 70   CONTINUE
+      CALL TABLE(M,MMZ,MMS,MIND,IX,IZONE,INDSIG,IPICT,1,IND)
+      IT=0
+      DO 80 IIND=1,IND
+         J=INDORD(IIND)
+         JJ=JJCOL(J)
+c     save indices of indicators (with sign)
+         IF (INDSIG(IIND) .GT. 0) THEN
+            INDICS(IIND, IC) = JJ
+         ELSE
+            INDICS(IIND, IC) = -JJ
+         ENDIF
+         IT=IT+1
+         ITEM(IT) = JNAME1(JJ)
+         IT=IT+1
+         IT=IT+1
+         ITEM(IT) = JNAM(JJ)
+         IT=IT+1
+         IF(INDSIG(IIND).GT.0) GOTO 75
+c     Original function holds printable character string in ITEM and
+c     adds either + or - to show the side of indicator species. We
+c     currently work with integer indices, and make negative indicators
+c     negative
+         ITEM(IT)= -1 * ITEM(IT)
+ 75      CONTINUE
+ 80   CONTINUE
+      GOTO 120
+ 100  DO 110 I=1,M
+         IX(I)=0
+ 110  CONTINUE
+      MS=1
+      IZD=(1+MZ)/2
+      IIZD=IZD
+      ISD=0
+      IF(MIND.EQ.0) NIND=0
+ 120  CALL REPORT(M,MM,N,NDAT,IC,X,ROWWGT,
+     1     Y,YY,IX,IZONE,IIROW,IY,IADDR,IDAT,ISD2, ISEC)
+      LIMPOS(IC) = ISD2
+      DO 130 I=1,M
+         AX=X(I)
+         IF(AX.GT.3.5) IX(I)=1
+         IF(AX.LT.3.5) IX(I)=0
+ 130  CONTINUE
+      GOTO 20
+ 500  CONTINUE
+      RETURN
+      END
+C
+      SUBROUTINE CLOSER(YSCORE,IIC,MM,N,NN,NDAT,IEND,TOT0,TOT1,
+     1     IDAT,ICLASS,IADDR,INDPOT,JJCOL,RRWT,CCWT,Y,Y0,Y1)
+C     OBTAINS A QUANTITY YSCORE, TO DETERMINE WHICH ORDER THE TWO HALVES
+C     OF DIVISION SHOULD BE PUT IN.  IF YSCORE IS NEGATIVE, THEN GROUP
+C     IIC MORE CLOSELY RESEMBLES THE NEGATIVE SIDE OF DIVISION, AND
+C     VICE VERSA IF YSCORE IS POSITIVE.
+      IMPLICIT DOUBLE PRECISION(A-H,O-Z)
+      INTEGER IDAT(NDAT),IADDR(MM),ICLASS(MM),INDPOT(NN),JJCOL(NN)
+      REAL(8) RRWT(MM),CCWT(NN),Y(NN),Y0(NN),Y1(NN)
+      TOT=0.0
+      DO 50 JJ=1,NN
+         Y(JJ)=1.0E-7
+ 50   CONTINUE
+      DO 54 II=1,MM
+         IIIC=ICLASS(II)
+         IF(IIIC.GT.IEND) IIIC=IIIC-IEND
+         IF(IIIC.NE.IIC.AND.IIIC/2.NE.IIC.AND.IIIC/4.NE.IIC) GOTO 54
+         ID=IADDR(II)
+         TOT=TOT+RRWT(II)
+ 53      JJ=IDAT(ID)
+         ID=ID+1
+         IF(JJ.EQ.-1) GOTO 54
+         JJJ=IABS(INDPOT(JJ))
+         Y(JJJ)=Y(JJJ)+RRWT(II)*CCWT(JJ)
+         GOTO 53
+ 54   CONTINUE
+      YNEG=0.0
+      YIND=0.0
+      YPOS=0.0
+      X1NEG=0.0
+      X1IND=0.0
+      X1POS=0.0
+      X0NEG=0.0
+      X0IND=0.0
+      X0POS=0.0
+      DO 57 J=1,N
+         JJ=JJCOL(J)
+         JJJ=IABS(INDPOT(JJ))
+         IF(JJ.NE.JJJ) GOTO 57
+         AY=Y(JJ)/TOT
+         AY0=Y0(JJJ)/TOT0
+         AY1=Y1(JJJ)/TOT1
+         PREF=ABS(AY0-AY1)/(AY0+AY1)
+         PREF=PREF/0.3
+         IF(PREF.GT.1.0) PREF=1.0
+         PREF=PREF*PREF*PREF*PREF
+         IF(AY1.GT.AY0) GOTO 55
+         PNEG=PREF
+         PIND=(1.0-PREF)
+         PPOS=0.0
+         GOTO 56
+ 55      PNEG=0.0
+         PIND=(1.0-PREF)
+         PPOS=PREF
+ 56      YNEG=YNEG+PNEG*AY
+         YIND=YIND+PIND*AY
+         YPOS=YPOS+PPOS*AY
+         X0NEG=X0NEG+PNEG*AY0
+         X1NEG=X1NEG+PNEG*AY1
+         X0IND=X0IND+PIND*AY0
+         X1IND=X1IND+PIND*AY1
+         X0POS=X0POS+PPOS*AY0
+         X1POS=X1POS+PPOS*AY1
+ 57   CONTINUE
+      XNEG=X0NEG+X1NEG
+      XIND=X0IND+X1IND
+      XPOS=X0POS+X1POS
+      IF(XPOS.GT.XNEG)GOTO 58
+      IF(XIND.LE.(XNEG-XPOS)) GOTO 59
+      YIND=YIND*(XNEG-XPOS)/XIND
+      GOTO 59
+ 58   YIND=-YIND
+      XIND=-XIND
+      IF(-XIND.LE.(XPOS-XNEG)) GOTO 59
+      YIND=YIND*(XPOS-XNEG)/(-XIND)
+ 59   YSCORE=YPOS-YNEG+YIND
+      YSCORE=YSCORE*TOT
+      RETURN
+      END
+C
+      SUBROUTINE DECODE(M,MM,N,NDAT,IIROW,IADDR,IDAT,JJCOL)
+C     GOES THROUGH ROWS OF SUBMATRIX, BACKTRANSLATING J TO JJ, I.E.
+C     RETURNING TO COLUMN NUMBERING IN FULL MATRIX.
+      IMPLICIT DOUBLE PRECISION(A-H,O-Z)
+      INTEGER IIROW(M),IADDR(MM),IDAT(NDAT),JJCOL(N)
+      DO 10 I=1,M
+         II=IIROW(I)
+         ID=IADDR(II)
+ 5       J=IDAT(ID)
+         IF(J.EQ.-1) GOTO 10
+         IDAT(ID)=JJCOL(J)
+         ID=ID+1
+         GOTO 5
+ 10   CONTINUE
+      RETURN
+      END
+C
+      SUBROUTINE UPDATE(M,MM,IC,LEVEL,ICLASS,IIROW,IX)
+C     UPDATES CLASSIFICATION;  IF DIVISION HAS FAILED, ADDS IEND TO
+C     CLASS NUMBER IC;  FINDS NEW CLASS IC TO BE DIVIDED.
+      INTEGER ICLASS(MM),IIROW(M),IX(M)
+C---  FOLLOWING COMMON BLOCK ADDED BY P.R.MINCHIN SEPT 1986
+c     COMMON /LUNITS/ IUIN1,IUIN2,IUOUT1,IUOUT2,IUOUT3
+      COMMON/IARBS/ICWEXP,IEND,MMIN,IPREXP,LEVMAX
+      COMMON/SWITCH/IFAIL,IDIAGR,ISTOP,IREWT
+      IF(IFAIL.EQ.0) GOTO 20
+      DO 10 I=1,M
+         II=IIROW(I)
+         ICLASS(II)=ICLASS(II)+IEND
+ 10   CONTINUE
+      GOTO 40
+C     WE NOW APPLY THE DIVISION HELD IN IX(I) (=0 OR 1), AND UPDATE
+C     THE CLASS REGISTER FOR THE ROWS
+ 20   DO 30 I=1,M
+         II=IIROW(I)
+         ICLASS(II)=ICLASS(II)*2+IX(I)
+ 30   CONTINUE
+C     WE NOW FIND THE NEXT CLASS TO BE DIVIDED AND SET ISTOP=1 IF
+C     WE HAVE COME TO THE END OF THE DIVISIONS
+ 40   IC=IEND
+      DO 50 II=1,MM
+         IIC=ICLASS(II)
+         IF(IIC.LT.IC)IC=IIC
+ 50   CONTINUE
+      IF(IC.GE.IEND) GOTO 60
+      IF(2**LEVEL.GT.IC)GOTO 80
+c     WRITE (IUOUT2,1000) LEVEL
+c     1000 FORMAT(/'   END OF LEVEL',I4,//)
+      LEVEL=LEVEL+1
+      IF (LEVEL.LE.LEVMAX) GOTO 80
+ 60   ISTOP=1
+c     WRITE (IUOUT2,1001)
+c     1001 FORMAT(/'THIS IS THE END OF THE DIVISIONS REQUESTED')
+      DO 70 II=1,MM
+         IC=ICLASS(II)
+         IF(IC.GE.IEND)ICLASS(II)=IC-IEND
+ 70   CONTINUE
+ 80   RETURN
+      END
+C
+      SUBROUTINE RECODE(M,MM,N,NN,NDAT,IC,ICLASS,IIROW,
+     1     JJCOL,IADDR,IDAT)
+C     GIVEN CLASS IC TO BE DIVIDED, CALCULATES M,N, THE NUMBERS OF
+C     ROWS AND COLUMNS IN SUBMATRIX DEFINED BY IC.  RENUMBERS THESE
+C     WITH CONSECUTIVE NUMBERING, SETTING UP TRANSLATION VECTORS
+C     IIROW,JJCOL, TO GET BACK TO OLD NUMBERING WHEN NECESSARY.
+      INTEGER ICLASS(MM),IIROW(MM),JJCOL(NN),IADDR(MM),IDAT(NDAT)
+      I=0
+      DO 10 II=1,MM
+         IF (ICLASS(II).NE.IC) GOTO 10
+         I=I+1
+         IIROW(I)=II
+ 10   CONTINUE
+      M=I
+      DO 20 JJ=1,NN
+         JJCOL(JJ)=0
+ 20   CONTINUE
+C     NOW ACCUMULATE COLUMN TOTALS IN JJCOL
+      DO 30 I=1,M
+         II=IIROW(I)
+         ID=IADDR(II)
+ 25      JJ=IDAT(ID)
+         IF(JJ.EQ.-1) GOTO 30
+         JJCOL(JJ)=JJCOL(JJ)+1
+         ID=ID+1
+         GOTO 25
+ 30   CONTINUE
+      J=0
+      DO 40 JJ=1,NN
+         IF(JJCOL(JJ).EQ.0) GOTO 40
+         J=J+1
+         JJCOL(JJ)=J
+ 40   CONTINUE
+      N=J
+C     NOW GO THROUGH THE MATRIX RECODING THE COLUMNS
+      DO 50 I=1,M
+         II=IIROW(I)
+         ID=IADDR(II)
+ 45      JJ=IDAT(ID)
+         IF(JJ.EQ.-1) GOTO 50
+         IDAT(ID)=JJCOL(JJ)
+         ID=ID+1
+         GOTO 45
+ 50   CONTINUE
+C     NOW THE REVERSE CODING J TO JJ IS PUT IN JJCOL
+      J=0
+      DO 60 JJ=1,NN
+         IF(JJCOL(JJ).EQ.0) GOTO 60
+         J=J+1
+         JJCOL(J)=JJ
+ 60   CONTINUE
+      RETURN
+      END
+C
+      SUBROUTINE WEIGHT(M,MM,N,NN,NDAT,X,Y,IIROW,IADDR,RRWT,ROWWGT,
+     1     JJCOL,CCWT,COLWGT,IDAT)
+C     WEIGHTS COLUMNS ACCORDING TO HOW RARE THEY ARE.  THOSE RARER THAN
+C     A PROPORTION FRQLIM ARE DOWNWEIGHTED IN PROPORTION TO THEIR
+C     SHORTFALL FROM FRQLIM, RAISED TO THE POWER ICWEXP.  ROW-WEIGHTS
+C     FOR SUBMATRIX ARE PUT IN ROWWGT
+      IMPLICIT DOUBLE PRECISION (A-H,O-Z)
+      REAL(8) X(M),Y(N),RRWT(MM),ROWWGT(M),CCWT(NN),COLWGT(N)
+      INTEGER IIROW(M),IADDR(MM),JJCOL(NN),IDAT(NDAT)
+C---  Variable PRECIS added P.Minchin  June 1997
+      COMMON/LIMS/RARE,FEEBLE,FRQLIM,TOL,RATLIM,REPLIM,PRECIS
+      COMMON/IARBS/ICWEXP,IEND,MMIN,IPREXP,LEVMAX
+      COMMON/ARBS/CWTMIN,CRLONG,CRCUT
+      CWT=1.0-CWTMIN
+      IF(FRQLIM.LT.1.0E-10)FRQLIM=1.0E-10
+      DO 10 J=1,N
+         COLWGT(J)=1.0
+ 10   CONTINUE
+      TOT=0.0
+      DO 20 I=1,M
+         II=IIROW(I)
+         RR=RRWT(II)
+         ROWWGT(I)=RR
+         TOT=TOT+RR
+         X(I)=1.0
+ 20   CONTINUE
+      CALL XYMULT(M,MM,N,NDAT,X,Y,IIROW,IADDR,ROWWGT,
+     1     COLWGT,IDAT)
+      DO 30 J=1,N
+         JJ=JJCOL(J)
+         AY=Y(J)/TOT
+         IF(AY.GE.FRQLIM)AY=FRQLIM
+         COLWGT(J)=CCWT(JJ)*((AY/FRQLIM)**ICWEXP*CWT+CWTMIN)
+ 30   CONTINUE
+      RETURN
+      END
+C
+      SUBROUTINE RA(M,MM,N,NDAT,EIG,X,XX,X3,X4,X5,Y,
+     1     RTOT,CTOT,IIROW,IADDR,ROWWGT,COLWGT,IDAT)
+C     DOES RECIPROCAL AVERAGING, DERIVING EIGENVECTOR X AND EIGENVALUE
+C     EIG.  ROWWGT, COLWGT ARE ROW AND COLUMN WEIGHTS.  XX,X3,X4,X5,Y ARE
+C     WORKSPACE.
+      IMPLICIT DOUBLE PRECISION (A-H,O-Z)
+      REAL(8) X(M),XX(M),Y(N),RTOT(M),CTOT(N),ROWWGT(M),COLWGT(N)
+      REAL(8) X3(M),X4(M),X5(M)
+      INTEGER IIROW(M),IADDR(MM),IDAT(NDAT)
+C---  FOLLOWING COMMON BLOCK ADDED BY P.R.MINCHIN SEPT 1986
+c     COMMON /LUNITS/ IUIN1,IUIN2,IUOUT1,IUOUT2,IUOUT3
+C---  Variable PRECIS added P.Minchin  June 1997
+      COMMON/LIMS/RARE,FEEBLE,FRQLIM,TOL,RATLIM,REPLIM,PRECIS
+      COMMON/SWITCH/IFAIL,IDIAGR,ISTOP,IREWT
+      IFAIL=0
+      DO 10 I=1,M
+         XX(I)=1.0
+ 10   CONTINUE
+      DO 20 J=1,N
+         Y(J)=1.0
+ 20   CONTINUE
+      CALL XYMULT(M,MM,N,NDAT,XX,CTOT,IIROW,IADDR,ROWWGT,
+     1     COLWGT,IDAT)
+      CALL YXMULT(M,MM,N,NDAT,Y,RTOT,IIROW,IADDR,ROWWGT,
+     1     COLWGT,IDAT)
+      TOT=0.0
+      DO 30 J=1,N
+         TOT=TOT+CTOT(J)
+ 30   CONTINUE
+      DO 40 I=1,M
+         X(I)=FLOAT(I)
+ 40   CONTINUE
+      X(1)=1.1
+C     WE NOW HAVE TRIAL VECTOR X, DELIBERATELY MADE IRREGULAR TO AVOID
+C     NASTY COINCIDENCES
+      TTOL=1.0E-5
+      ICOUNT=0
+      IITIM=0
+ 50   A=0.0
+C     FIRST CENTER TO ZERO MEAN AND UNIT LENGTH
+      DO 60 I=1,M
+         A=A+X(I)*RTOT(I)
+ 60   CONTINUE
+      A=A/TOT
+      EX=0.0
+      DO 70 I=1,M
+         AX=X(I)-A
+         EX=EX+AX*AX*RTOT(I)
+         X(I)=AX
+ 70   CONTINUE
+      EX=SQRT(EX)
+      DO 80 I=1,M
+         X(I)=X(I)/EX
+ 80   CONTINUE
+      A11=0.0
+      A12=0.0
+      A22=0.0
+      A23=0.0
+      A33=0.0
+      A34=0.0
+      A44=0.0
+      B13=0.0
+      B14=0.0
+      B24=0.0
+      CALL XYMULT(M,MM,N,NDAT,X,Y,IIROW,
+     1     IADDR,ROWWGT,COLWGT,IDAT)
+      DO 81 J=1,N
+         Y(J)=Y(J)/CTOT(J)
+ 81   CONTINUE
+      CALL YXMULT(M,MM,N,NDAT,Y,XX,IIROW,
+     1     IADDR,ROWWGT,COLWGT,IDAT)
+      A=0.0
+      DO 82 I=1,M
+         AX=XX(I)
+         XX(I)=AX/RTOT(I)
+         A=A+AX
+         A11=A11+AX*X(I)
+ 82   CONTINUE
+      IF(A11.GT.TTOL) GOTO 83
+      IFAIL=1
+      RETURN
+ 83   A=A/TOT
+      DO 84 I=1,M
+         AX=XX(I)-A-A11*X(I)
+         A12=A12+AX*AX*RTOT(I)
+         XX(I)=AX
+ 84   CONTINUE
+      A12=SQRT(A12)
+      DO 86 I=1,M
+         XX(I)=XX(I)/A12
+ 86   CONTINUE
+      IF(A12.LT.TOL) GOTO 200
+C---  Maximum iteration limit increased by P.Minchin Jan 1997
+C     IF(ICOUNT.GT.5) GOTO 200
+      IF(ICOUNT.GT.999) GOTO 200
+      ICOUNT=ICOUNT+1
+      CALL XYMULT(M,MM,N,NDAT,XX,Y,IIROW,
+     1     IADDR,ROWWGT,COLWGT,IDAT)
+      DO 91 J=1,N
+         Y(J)=Y(J)/CTOT(J)
+ 91   CONTINUE
+      CALL YXMULT(M,MM,N,NDAT,Y,X3,IIROW,
+     1     IADDR,ROWWGT,COLWGT,IDAT)
+      A=0.0
+      DO 92 I=1,M
+         AX=X3(I)
+         X3(I)=AX/RTOT(I)
+         A=A+AX
+         A22=A22+AX*XX(I)
+         B13=B13+AX*X(I)
+ 92   CONTINUE
+      IF(A22.LT.TTOL) GOTO 120
+      A=A/TOT
+      DO 94 I=1,M
+         AX=X3(I)-A-A22*XX(I)-B13*X(I)
+         A23=A23+AX*AX*RTOT(I)
+         X3(I)=AX
+ 94   CONTINUE
+      A23=SQRT(A23)
+      DO 96 I=1,M
+         X3(I)=X3(I)/A23
+ 96   CONTINUE
+      CALL XYMULT(M,MM,N,NDAT,X3,Y,IIROW,
+     1     IADDR,ROWWGT,COLWGT,IDAT)
+      DO 101 J=1,N
+         Y(J)=Y(J)/CTOT(J)
+ 101  CONTINUE
+      CALL YXMULT(M,MM,N,NDAT,Y,X4,IIROW,
+     1     IADDR,ROWWGT,COLWGT,IDAT)
+      A=0.0
+      DO 102 I=1,M
+         AX=X4(I)
+         X4(I)=AX/RTOT(I)
+         A=A+AX
+         A33=A33+AX*X3(I)
+         B14=B14+AX*X(I)
+         B24=B24+AX*XX(I)
+ 102  CONTINUE
+      IF(A33.LT.TTOL) GOTO 120
+      A=A/TOT
+      DO 104 I=1,M
+         AX=X4(I)-(A+A33*X3(I)+B14*X(I)+B24*XX(I))
+         A34=A34+AX*AX*RTOT(I)
+         X4(I)=AX
+ 104  CONTINUE
+      A34=SQRT(A34)
+      DO 106 I=1,M
+         X4(I)=X4(I)/A34
+ 106  CONTINUE
+      CALL XYMULT(M,MM,N,NDAT,X4,Y,IIROW,
+     1     IADDR,ROWWGT,COLWGT,IDAT)
+      DO 111 J=1,N
+         Y(J)=Y(J)/CTOT(J)
+ 111  CONTINUE
+      CALL YXMULT(M,MM,N,NDAT,Y,X5,IIROW,
+     1     IADDR,ROWWGT,COLWGT,IDAT)
+      DO 112 I=1,M
+         A44=A44+X4(I)*X5(I)
+ 112  CONTINUE
+ 120  AX1=1.0
+      AX2=0.1
+      AX3=0.01
+      AX4=0.001
+      DO 130 ITIMES=1,100
+         AXX1=A11*AX1+A12*AX2
+         AXX2=A12*AX1+A22*AX2+A23*AX3
+         AXX3=A23*AX2+A33*AX3+A34*AX4
+         AXX4=A34*AX3+A44*AX4
+         AX1=A11*AXX1+A12*AXX2
+         AX2=A12*AXX1+A22*AXX2+A23*AXX3
+         AX3=A23*AXX2+A33*AXX3+A34*AXX4
+         AX4=A34*AXX3+A44*AXX4
+         EX=SQRT(AX1**2+AX2**2+AX3**2+AX4**2)
+         AX1=AX1/EX
+         AX2=AX2/EX
+         AX3=AX3/EX
+         AX4=AX4/EX
+         IF(ITIMES.NE.(ITIMES/5)*5) GOTO 130
+         EXX=SQRT(EX)
+         RESI=SQRT((AX1-AXX1/EXX)**2+(AX2-AXX2/EXX)**2+
+     1        (AX3-AXX3/EXX)**2+(AX4-AXX4/EXX)**2)
+         IF(RESI.LT.TOL*0.05) GOTO 135
+ 130  CONTINUE
+ 135  IITIM=IITIM+ITIMES
+      DO 140 I=1,M
+         X(I)=AX1*X(I)+AX2*XX(I)+AX3*X3(I)+AX4*X4(I)
+ 140  CONTINUE
+      GOTO 50
+ 200  CONTINUE
+c     200 WRITE (IUOUT2,1000) A11,ICOUNT
+c     1000 FORMAT('EIGENVALUE',F6.3,'  AT ITERATION',I4)
+c     IF(A12.GT.TOL) WRITE (IUOUT2,1010) ICOUNT,A12,TOL
+c     1010 FORMAT('RA TROUBLE',I4,' ITERATIONS, AND RESIDUAL IS STILL ',
+c     1F6.3,'  INSTEAD OF ',F8.6,' (THE TOLERANCE)')
+      EIG=A11
+      RETURN
+      END
+C
+      SUBROUTINE XMAXMI(X,AXMAX,AXMIN,M)
+C     CALCULATES MAXIMUM AND MINIMUM OF VECTOR X(M).
+      IMPLICIT DOUBLE PRECISION (A-H,O-Z)
+      REAL(8) X(M)
+      AXMAX=-1.0E10
+      AXMIN=-AXMAX
+      DO 10 I=1,M
+         AX=X(I)
+         IF(AX.GT.AXMAX)AXMAX=AX
+         IF(AX.LT.AXMIN)AXMIN=AX
+ 10   CONTINUE
+      RETURN
+      END
+C
+      SUBROUTINE POLISH(M,MM,N,NN,NDAT,X,XX,Y,YY,
+     1     IIROW,JJCOL,RTOT,ROWWGT,CCWT,COLWGT,IADDR,IDAT)
+C     SUBROUTINE POLARIZES ORDINATION X SO THAT ORDINATION APPROXIMATES
+C     BETTER TO A CLASSIFICATION.  TO DO THIS, DERIVES TWO NEW
+C     ORDINATIONS, TAKES THEIR SUM, AND PUTS BACK IN X.
+C     ORDINATION 1 IS ADDITIVE, DERIVED BY ADDITNG PREFERENCE SCORES IN
+C     A SUMMATION IN WHICH ONLY GOOD (I.E. REASONABLY FREQUENT AND
+C     REASONABLY PREFERENTIAL) SPECIES ARE GIVEN APPRECIABLE WEIGHT.
+C     ORDINATION 2 TAKES THE MEAN PREFERENCE SCORE OF THE SPECIES IN
+C     EACH STAND, UNWEIGHTED EXCEPT FOR BASIC WEIGHTS CCWT.
+      IMPLICIT DOUBLE PRECISION (A-H,O-Z)
+      INTEGER IIROW(M),JJCOL(N),IADDR(MM),IDAT(NDAT)
+      REAL(8) X(M),XX(M),Y(N),YY(N),RTOT(M),ROWWGT(M),CCWT(NN),COLWGT(N)
+C---  Variable PRECIS added P.Minchin  June 1997
+      COMMON/LIMS/RARE,FEEBLE,FRQLIM,TOL,RATLIM,REPLIM,PRECIS
+      COMMON/IARBS/ICWEXP,IEND,MMIN,IPREXP,LEVMAX
+      COMMON/ARBS/CWTMIN,CRLONG,CRCUT
+      CALL XMAXMI(X,AXMAX,AXMIN,M)
+      CUTMID=(AXMAX+AXMIN)*0.5
+      CUTHLF=(AXMAX-AXMIN)*0.5*CRCUT
+      CUT1=CUTMID-CUTHLF
+      CUT2=CUTMID+CUTHLF
+      CALL INDSCO(M,MM,N,NDAT,X,AXPOS,AXNEG,CUT1,CUT2,
+     1     Y,YY,IIROW,ROWWGT,IADDR,IDAT)
+C     PUT PREFERENCE SCORE IN YY AND CALCULATE APPROPRIATE COLUMN WEIGHTS
+      PRLIM=(RATLIM-1.0)/(RATLIM+1.0)
+      DO 10 J=1,N
+         JJ=JJCOL(J)
+         AY=Y(J)/AXNEG
+         AYY=YY(J)/AXPOS
+         PREF=(AYY-AY)/(AYY+AY)
+         FREQ=AYY+AY
+         IF(FREQ.GT.FRQLIM) FREQ=FRQLIM
+         IF(PREF.GT.PRLIM)PREF=PRLIM
+         IF(PREF.LT.-PRLIM)PREF=-PRLIM
+         IF(ABS(PREF).LT.0.001)PREF=0.001
+         COLWGT(J)=CCWT(JJ)*(FREQ/FRQLIM)**ICWEXP*
+     1         (ABS(PREF)/PRLIM)**IPREXP
+         Y(J)=PREF/PRLIM
+ 10   CONTINUE
+      CALL YXMULT(M,MM,N,NDAT,Y,X,IIROW,IADDR,ROWWGT,COLWGT,IDAT)
+      DO 20 I=1,M
+         X(I)=X(I)/ROWWGT(I)
+ 20   CONTINUE
+      CALL XMAXMI(X,AXMAX,AXMIN,M)
+      IF(ABS(AXMIN).GT.AXMAX)AXMAX=ABS(AXMIN)
+      DO 30 I=1,M
+         X(I)=X(I)/AXMAX
+ 30   CONTINUE
+C     WE NOW ABOLISH COLUMN WEIGHTS
+      DO 40 J=1,N
+         YY(J)=1.0
+         JJ=JJCOL(J)
+         COLWGT(J)=CCWT(JJ)
+ 40   CONTINUE
+      CALL YXMULT(M,MM,N,NDAT,YY,RTOT,IIROW,IADDR,
+     1     ROWWGT,COLWGT,IDAT)
+      CALL YXMULT(M,MM,N,NDAT,Y,XX,IIROW,IADDR,ROWWGT,COLWGT,IDAT)
+      DO 50 I=1,M
+         X(I)=X(I)+XX(I)/RTOT(I)
+ 50   CONTINUE
+      RETURN
+      END
+C
+      SUBROUTINE ZONEUP(X,AXMIN,CRMIN,CRMAX,AXMAX,M,MZ,MZOUT,
+     1     MZCRIT,IZONE)
+C     INPUT IS ORDINATION IN VECTOR X, WITH MAXIMUM AXMAX, MINIMUM
+C     AXMIN.  SETS UP ZONED ORDINATION, STORED IN VECTOR IZONE.
+C     CRITICAL ZONE LIES BERTWEEN CRMIN,CRMAX.  TOTAL NUMBER OF
+C     ZONES IS MZ.
+      IMPLICIT DOUBLE PRECISION (A-H,O-Z)
+      REAL(8) X(M)
+      INTEGER IZONE(M)
+      MZCRIT=MZ-2*MZOUT
+      SMALL=1.0E-10
+      SEG1=(CRMIN-AXMIN)/(FLOAT(MZOUT)+SMALL)+SMALL
+      SEG2=(CRMAX-CRMIN)/(FLOAT(MZCRIT)+SMALL)+SMALL
+      SEG3=(AXMAX-CRMAX)/(FLOAT(MZOUT)+SMALL)+SMALL
+      DO 10 I=1,M
+         AX=X(I)
+         IF(AX.GE.CRMIN) GOTO 3
+         IZ=IDINT((AX-AXMIN)/SEG1)+1
+         IF(IZ.GT.MZOUT) IZ=MZOUT
+         IF(IZ.LT.1)IZ=1
+         GOTO 8
+ 3       IF(AX.LE.CRMAX) GOTO 6
+         IZ=IDINT((AX-CRMAX)/SEG3)+1
+         IF(IZ.LT.1) IZ=1
+         IF(IZ.GT.MZOUT) IZ=MZOUT
+         IZ=IZ+MZ-MZOUT
+         GOTO 8
+ 6       IZ=IDINT((AX-CRMIN)/SEG2)+1
+         IF(IZ.LT.1)IZ=1
+         IF(IZ.GT.MZCRIT)IZ=MZCRIT
+         IZ=IZ+MZOUT
+ 8       IZONE(I)=IZ
+ 10   CONTINUE
+      RETURN
+      END
+C
+C---Argument PRECIS added by P.Minchin June 1997
+      SUBROUTINE TOPIND(N,NN,MIND,FEEBLE,Y,INDORD,INDSIG,
+     1     JJCOL,INDPOT,JNAM,NIND,LIND,PRECIS)
+C     INPUT IS INDICATOR VALUES STORED IN Y.  SETS UP NIND BEST
+C     INDICATORS IN INDORD, WITH THEIR SIGN IN INDSIG.  IY IS WORKSPACE.
+C     NIND IS SET TO MIND UNLESS THERE IS SHORTAGE OF GOOD INDICATORS.
+      IMPLICIT DOUBLE PRECISION (A-H,O-Z)
+      REAL(8) Y(N)
+      INTEGER INDORD(N),INDSIG(MIND),JJCOL(N),INDPOT(NN)
+      INTEGER JNAM(NN)
+      INTEGER LIND(10)
+      IBIG=10000
+      DO 10 J=1,N
+         INDORD(J)=-IBIG*IDINT(ABS(Y(J)*500.0))-IBIG+J
+ 10   CONTINUE
+      CALL ISORT(INDORD,N)
+      DO 20 J=1,N
+         IV=-INDORD(J)
+         INDORD(J)=(IV/IBIG)*IBIG-IV+IBIG
+ 20   CONTINUE
+C     INDORD NOW CONTAINS ORDERING BUT MUST BE DOCTORED TO TRUNCATE OFF
+C     POOR AND DISALLOWED INDICATORS
+      NIND=0
+      DO 60 IND=1,N
+         IF(NIND.EQ.MIND) GOTO 60
+         J=INDORD(IND)
+         JJ=JJCOL(J)
+         JJP=INDPOT(JJ)
+         IF(JJP.LT.1) GOTO 60
+         IP=INDPOT(JJP)
+         IF(IP.LT.1) GOTO 60
+C---  Comparison changed to use PRECIS: P.Minchin June 1997
+C     IF(ABS(Y(J)).LT.FEEBLE) GOTO 60
+         IF(FEEBLE-ABS(Y(J)).GT.PRECIS) GOTO 60
+         IL=JNAM(JJ)
+         IF(LIND(IL).EQ.0) GOTO 60
+         NIND=NIND+1
+         INDORD(NIND)=J
+         INDPOT(JJP)=-INDPOT(JJP)
+         INDSIG(NIND)=1
+         IF(Y(J).LT.0) INDSIG(NIND)=-1
+ 60   CONTINUE
+      IF(NIND.EQ.0) GOTO 80
+      DO 70 IND=1,NIND
+         J=INDORD(IND)
+         JJ=JJCOL(J)
+         JJP=IABS(INDPOT(JJ))
+         INDPOT(JJP)=JJP
+ 70   CONTINUE
+ 80   RETURN
+      END
+C
+      SUBROUTINE CODESC(M,MM,N,NDAT,NIND,INDORD,IX,IY,
+     1     IIROW,IADDR,IDAT)
+C     STARTING WITH NIND BEST INDICATORS, STORES INDICATOR-COMPOSITION
+C     OF SAMPLES IN CODED FORM IN IX.  THE FIRST (BEST) INDICATOR IS GIVEN
+C     A CODED SCORE OF 1, THE NEXT A SCORE OF 2, THE NTH A SCORE 2**(N-1).
+C     CODE NUMBERS ARE ADDED TO OBTAIN CODED INDICATOR-COMPOSITION.
+      INTEGER INDORD(N),IX(M),IY(N),IIROW(M),IADDR(MM),IDAT(NDAT)
+      DO 10 J=1,N
+         IY(J)=0
+ 10   CONTINUE
+      IIY=1
+      DO 20 IND=1,NIND
+         J=INDORD(IND)
+         IY(J)=IIY
+         IIY=IIY*2
+ 20   CONTINUE
+      DO 30 I=1,M
+         II=IIROW(I)
+         IIX=0
+         ID=IADDR(II)
+ 25      J=IDAT(ID)
+         IF(J.EQ.-1) GOTO 26
+         IIX=IIX+IY(J)
+         ID=ID+1
+         GOTO 25
+ 26      IX(I)=IIX
+ 30   CONTINUE
+      RETURN
+      END
+C
+      SUBROUTINE TABLE(M,MMZ,MMS,MIND,IX,IZONE,INDSIG,IPICT,
+     1     INDTRU,IIND)
+C     CODED INDICATOR-COMPOSITION IS IN IX.  CALCULATES MATRIX IPICT,
+C     RELATING ZONES TO INDICATOR-SCORES.  ONLY IIND TOP INDICATORS ARE
+C     USED.  ISHIFT IS ADDED TO INDICATOR-SCORES TO KEEP THEM POSITIVE.
+C     IF THE SWITCH INDTRU=1, SUBROUTINE ALSO REPLACES CODED INDICATOR-
+C     COMPOSITION BY THE TRUE INDICATOR-SCORES.
+      INTEGER IX(M),IZONE(M),INDSIG(MIND),IPICT(MMZ,MMS)
+      COMMON/PICT/MZ,MS,IZD,IIZD,ISD,ISHIFT,MZIND,MZCRIT,MZOUT,NIND
+      MS=IIND+1
+      ISHIFT=1
+      DO 10 IND=1,IIND
+         IF(INDSIG(IND).LT.0) ISHIFT=ISHIFT+1
+ 10   CONTINUE
+      DO 20 IZ=1,MZ
+         DO 21 IS=1,MS
+            IPICT(IZ,IS)=0
+ 21      CONTINUE
+ 20   CONTINUE
+      DO 30 I=1,M
+         IZ=IZONE(I)
+         IS=ISHIFT
+         IIX=IX(I)
+         DO 25 IND=1,IIND
+            IIIX=IIX/2
+            IS=IS+INDSIG(IND)*(IIX-IIIX*2)
+            IIX=IIIX
+ 25      CONTINUE
+         IF(INDTRU.EQ.1)IX(I)=IS
+         IPICT(IZ,IS)=IPICT(IZ,IS)+1
+ 30   CONTINUE
+      RETURN
+      END
+C
+      SUBROUTINE FIND(MMZ,MMS,IPICT,IZD1,ISD1,MISCL)
+C     INPUT IS MATRIX IPICT, RELATING INDICATOR SCORES TO ZONES.
+C     SUBROUTINE FINDS CLASSIFICATION CENTER IZD1,ISD1 THAT MINIMIZES
+C     NUMBER OF MISCLASSIFICATIONS MISCL.
+      INTEGER IPICT(MMZ,MMS)
+      COMMON/PICT/MZ,MS,IZD,IIZD,ISD,ISHIFT,MZIND,MZCRIT,MZOUT,NIND
+      MINZ=MZOUT+MZIND
+      MAXZ=MZOUT+MZCRIT
+C     WE FORM THE TOTALS IN IPICT OF THE ELEMENTS THAT LIE BELOW AND TO
+C     THE LEFT OF A GIVEN ONE. I.E. THE NEW VALUE OF IPICT(IZ,IS) IS THE
+C     SUM OF ALL THE OLD VALUES IF IPICT(IIZ,IIS) FOR WHICH IIZ IS LESS
+C     THAN OR EQUAL TO IZ AND IIS IS LESS THAN OR EQUAL TO IS.
+      DO 10 IS=2,MS
+         IPICT(1,IS)=IPICT(1,IS-1)+IPICT(1,IS)
+ 10   CONTINUE
+      DO 20 IZ=2,MZ
+         IPICT(IZ,1)=IPICT(IZ-1,1)+IPICT(IZ,1)
+ 20   CONTINUE
+      DO 31 IS=2,MS
+         DO 30 IZ=2,MZ
+            IIS=IS-1
+            IIZ=IZ-1
+            IPICT(IZ,IS)=IPICT(IIZ,IS)+IPICT(IZ,IIS)-
+     1           IPICT(IIZ,IIS)+IPICT(IZ,IS)
+ 30      CONTINUE
+ 31   CONTINUE
+c     miscl=10000 guarantees that the first branch (35) will be taken on the
+c     first pass in the arithmetic if(miss-miscl) and this sets iia, iib &
+c     cc. However, compiler warns that these may be used uninitialized. Set
+c     them any value here: they will be set later
+      MISCL=10000
+      IIA = 0
+      IIB = 0
+      CC = 0.0
+      DO 41 IZ=MINZ,MAXZ
+         DO 40 IS=1,MS
+            IIZ=IZ-MZIND
+            MISS=IPICT(IIZ,MS)-IPICT(IIZ,IS)+IPICT(MZ,IS)-IPICT(IZ,IS)
+            A=FLOAT(IPICT(IIZ,MS))
+            B=FLOAT(IPICT(MZ,MS)-IPICT(IZ,MS))
+            C=ABS((A-B)/(A+B))
+            IA=IABS(IS-ISHIFT)
+            IB=IABS(1+MZ-IZ-IIZ)
+c     See comment above about iia, iib & cc
+            IF (MISS .LT. MISCL) THEN
+               GOTO 35
+            ELSEIF (MISS .EQ. MISCL) THEN
+               GOTO 36
+            ELSE
+               GOTO 40
+            ENDIF
+ 35         MISCL=MISS
+            IZD1=IZ
+            ISD1=IS
+            IIA=IA
+            IIB=IB
+            CC=C
+            GOTO 40
+ 36         CONTINUE
+            IF(C .LT. CC) THEN
+               GOTO 35
+            ELSEIF (C .EQ. CC) THEN
+               GOTO 38
+            ELSE
+               GOTO 40
+            ENDIF
+ 38         IF(IA.LT.IIA) GOTO 35
+            IF(IB.LT.IIB) GOTO 35
+ 40      CONTINUE
+ 41   CONTINUE
+      RETURN
+      END
+C
+      SUBROUTINE REPORT(M,MM,N,NDAT,IC,X,ROWWGT,
+     1     Y,YY,IX,IZONE,IIROW,IY,IADDR,IDAT,ISD2, ISEC)
+C     REPORTS ON DICHOTOMY.  TRUE INDICATOR SCORES ARE NOW IN IX.
+C     MATRIX IPICT CONTAINS DIAGRAM OF DICHOTOMY, RELATING ZONES
+C     TO INDICATOR SCORES.
+      IMPLICIT DOUBLEPRECISION (A-H,O-Z)
+      REAL(8) X(M),ROWWGT(M),Y(N),YY(N)
+C---  Changed ITEM to CHARACTER: P.Minchin June 1997
+      INTEGER ITEM(200)
+C---  Changed INAME, JNAME to CHARACTER: P.Minchin June 1997
+      INTEGER IX(M),IZONE(M),IIROW(M),IY(N),
+     1     IADDR(MM),IDAT(NDAT),NCAT(6)
+      COMMON/PICT/MZ,MS,IZD,IIZD,ISD,ISHIFT,MZIND,MZCRIT,MZOUT,NIND
+C---  Variable PRECIS added P.Minchin  June 1997
+      COMMON/LIMS/RARE,FEEBLE,FRQLIM,TOL,RATLIM,REPLIM,PRECIS
+      COMMON/SWITCH/IFAIL,IDIAGR,ISTOP,IREWT
+      COMMON/IARBS/ICWEXP,IEND,MMIN,IPREXP,LEVMAX
+      COMMON/WORK/ITEM
+      DO 10 ICAT=1,6
+         NCAT(ICAT)=0
+ 10   CONTINUE
+      DO 20 I=1,M
+         IZ=IZONE(I)
+         IS=IX(I)
+         IF(IZ.GT.IIZD) GOTO 13
+         IF(IS.GT.ISD) GOTO 12
+         ICAT=1
+         GOTO 18
+ 12      ICAT=3
+         GOTO 18
+ 13      IF(IZ.GT.IZD) GOTO 16
+         IF(IS.GT.ISD) GOTO 15
+         ICAT=2
+         GOTO 18
+ 15      ICAT=5
+         GOTO 18
+ 16      IF(IS.GT.ISD) GOTO 17
+         ICAT=6
+         GOTO 18
+ 17      ICAT=4
+ 18      X(I)=FLOAT(ICAT)
+         NCAT(ICAT)=NCAT(ICAT)+1
+ 20   CONTINUE
+      NNEG=NCAT(1)+NCAT(2)+NCAT(3)
+      NPOS=NCAT(4)+NCAT(5)+NCAT(6)
+      CALL INDSCO(M,MM,N,NDAT,X,AXPOS,AXNEG,3.5D0,3.5D0,
+     1     Y,YY,IIROW,ROWWGT,IADDR,IDAT)
+      PRLIM=(REPLIM-1.0)/(REPLIM+1.0)-0.0001
+      DO 30 J=1,N
+         AY=Y(J)/AXNEG
+         AYY=YY(J)/AXPOS
+         IIY=0
+C--   Comparisons changed to use PRECIS: P.Minchin June 1997
+C     IF(AY.GE.RARE) IIY=1
+C     IF(AYY.GE.RARE) IIY=1
+         IF((AY-RARE).GE.PRECIS) IIY=1
+         IF((AYY-RARE).GE.PRECIS) IIY=1
+         PREF=(AYY-AY)/(AYY+AY)
+C--   Comparisons changed to use PRECIS: P.Minchin June 1997
+C     IF(PREF.GT.PRLIM) GOTO 25
+C     IF(PREF.LT.-PRLIM) GOTO 23
+         IF((PREF-PRLIM).GT.PRECIS) GOTO 25
+         IF((-PREF-PRLIM).GT.PRECIS) GOTO 23
+         IY(J)=IIY
+         GOTO 30
+ 23      IY(J)=2*IIY
+         GOTO 30
+ 25      IY(J)=3*IIY
+ 30   CONTINUE
+C     WE NOW HAVE A VARIABLE IY THAT IS 0 FOR RARITIES, 3 FOR POSITIVE
+C     PREFERENTIALS, 2 FOR NEGATIVE PREFERENTIALSS, 1 FOR INDIFFERENTS.
+      IF(NIND.EQ.0) GOTO 60
+      ISD1=ISD-ISHIFT
+      ISD2=ISD1+1
+ 60   IIC=IC*2
+      IF(NIND.EQ.0) GOTO 70
+      NOUT=NCAT(2)
+      IF(NOUT.EQ.0) GOTO 65
+ 65   NOUT=NCAT(3)
+      IF(NOUT.EQ.0) GOTO 70
+ 70   IIC=IC*2+1
+      IF(NIND.EQ.0) GOTO 80
+      NOUT=NCAT(5)
+      IF(NOUT.EQ.0) GOTO 75
+ 75   NOUT=NCAT(6)
+      IF(NOUT.EQ.0) GOTO 80
+C     WE NOW LIST OUT THE COMMONER SPECIES ACCORDING AS THEY ARE
+C     PREFERENTIAL OR NEUTRAL
+ 80   IF(ISEC.EQ.2) GOTO 100
+      CALL INDSCO(M,MM,N,NDAT,X,AXPOS,AXNEG,3.5D0,3.5D0,
+     1     Y,YY,IIROW,ROWWGT,IADDR,IDAT)
+ 100  RETURN
+      END
+C
+      SUBROUTINE XYMULT(M,MM,N,NDAT,X,Y,IIROW,IADDR,ROWWGT,
+     1     COLWGT,IDAT)
+C     FORMS MATRIX PRODUCT Y=AX, APPLYING ROW AND COLUMN WEIGHTS
+C     ROWWGT,COLWGT.
+      IMPLICIT DOUBLE PRECISION (A-H,O-Z)
+      REAL(8) X(M),Y(N),ROWWGT(M),COLWGT(N)
+      INTEGER IIROW(M),IADDR(MM),IDAT(NDAT)
+      DO 10 J=1,N
+         Y(J)=0.0
+ 10   CONTINUE
+      DO 20 I=1,M
+         II=IIROW(I)
+         AX=X(I)*ROWWGT(I)
+         ID=IADDR(II)
+ 15      J=IDAT(ID)
+         IF (J.EQ.-1) GOTO 20
+         Y(J)=Y(J)+AX
+         ID=ID+1
+         GOTO 15
+ 20   CONTINUE
+      DO 30 J=1,N
+         Y(J)=Y(J)*COLWGT(J)
+ 30   CONTINUE
+      RETURN
+      END
+C
+      SUBROUTINE YXMULT(M,MM,N,NDAT,Y,X,IIROW,IADDR,
+     1     ROWWGT,COLWGT,IDAT)
+C     FORMS MATRIX PRODUCT X=AY, WEIGHTED AS SUBROUTINE XYMULT.
+      IMPLICIT DOUBLE PRECISION (A-H,O-Z)
+      REAL(8) Y(N),X(M),ROWWGT(M),COLWGT(N)
+      INTEGER IIROW(M),IADDR(MM),IDAT(NDAT)
+      DO 10 J=1,N
+         Y(J)=Y(J)*COLWGT(J)
+ 10   CONTINUE
+      DO 20 I=1,M
+         II=IIROW(I)
+         AX=0.0
+         ID=IADDR(II)
+ 15      J=IDAT(ID)
+         IF(J.EQ.-1) GOTO 16
+         AX=AX+Y(J)
+         ID=ID+1
+         GOTO 15
+ 16      X(I)=AX*ROWWGT(I)
+ 20   CONTINUE
+      DO 30 J=1,N
+         Y(J)=Y(J)/COLWGT(J)
+ 30   CONTINUE
+      RETURN
+      END
+C
+      SUBROUTINE INDSCO(M,MM,N,NDAT,X,AXPOS,AXNEG,
+     1     CUT1,CUT2,Y,YY,IIROW,ROWWGT,IADDR,IDAT)
+C     INPUT IS ORDINATION IN X.  OUTPUT IS NEGATIVE INDICATOR SCORES IN Y,
+C     POSITIVE INDICATOR SCORES IN YY.  AXPOS,AXNEG ARE ROW-WEIGHTED SUMS
+C     OF POSITIVE AND NEGATIVE ELEMENTS.  CUT1,CUT2 ARE CUT-POINTS FOR
+C     ZONE OF INTERMEDIATENESS.
+      IMPLICIT DOUBLE PRECISION (A-H,O-Z)
+      INTEGER IIROW(M),IADDR(MM),IDAT(NDAT)
+      REAL(8) X(M),Y(N),YY(N),ROWWGT(M)
+      CUTMID=(CUT1+CUT2)/2.0
+      CUTHLF=(CUT2-CUT1)/2.0+1.0E-10
+      AXPOS=0.0
+      AXNEG=0.0
+      DO 10 J=1,N
+         Y(J)=0.0
+         YY(J)=0.0
+ 10   CONTINUE
+      DO 30 I=1,M
+         II=IIROW(I)
+         ID=IADDR(II)
+         AX=(X(I)-CUTMID)/CUTHLF
+         IF(AX.GT.1.0)AX=1.0
+         IF(AX.LT.-1.0)AX=-1.0
+         IF(AX.GT.0.0) GOTO 26
+         AX=AX*ROWWGT(I)
+         AXNEG=AXNEG-AX
+ 25      J=IDAT(ID)
+         IF(J.EQ.-1) GOTO 30
+         Y(J)=Y(J)-AX
+         ID=ID+1
+         GOTO 25
+ 26      AX=AX*ROWWGT(I)
+         AXPOS=AXPOS+AX
+ 27      J=IDAT(ID)
+         IF(J.EQ.-1) GOTO 30
+         YY(J)=YY(J)+AX
+         ID=ID+1
+         GOTO 27
+ 30   CONTINUE
+      RETURN
+      END
+C
