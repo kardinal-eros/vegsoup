@@ -321,7 +321,7 @@
 %% 13
   \bold{ 13) Comparisons of two objects }
 	\item{accuracy}{
-	  \code{signature(obj1 = "VegsoupPartition", obj2 = "VegsoupPartition")}:
+	  \code{signature(obj1 = "ANY", obj2 = "ANY")}:
 	  Accuracy statistics of two objects under comparison.
 	  See \code{\link{accuracy}}.
 	}

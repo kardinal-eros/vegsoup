@@ -43,24 +43,30 @@ setGeneric("confusion",
 #	reference (observed) as row margins, comparison (predicted) as column margins
 #	partitions with the same name correspond to each other, if there are none those
 #	with the same number
-.crosstab <- function (obj1, obj2) {
-	p1 <- partitioning(obj1)
-	p2 <- partitioning(obj2)
-	if (length(p1) != length(p2) || !setequal(names(p1), names(p2))) {
-		stop("obj1 and obj2 need the same plots", call. = FALSE)
-	}
-	p2 <- p2[match(names(p1), names(p2))]
+#	with match = TRUE all partitions of both objects, they don't correspond
+#	either object may also be a vector, its values are the names of groups
+.crosstab <- function (obj1, obj2, match = FALSE) {
+	p <- .samePlots(.groups(obj1), .groups(obj2))
+	p1 <- p[[1]]
+	p2 <- p[[2]]
 	
-	l1 <- .partitionLabels(obj1)
-	l2 <- .partitionLabels(obj2)
+	v1 <- !inherits(obj1, "VegsoupPartition")
+	v2 <- !inherits(obj2, "VegsoupPartition")
+	n1 <- if (v1) as.character(sort(unique(p1))) else partitionNames(obj1)
+	n2 <- if (v2) as.character(sort(unique(p2))) else partitionNames(obj2)
+	#	levels are also names of groups
+	f <- function (p, n, l = n) factor(n[base::match(p, sort(unique(p)))], levels = l)
+	if (match) return(table(f(p1, n1), f(p2, n2), dnn = c("", "")))
+	
+	l1 <- if (v1) n1 else .partitionLabels(obj1)
+	l2 <- if (v2) n2 else .partitionLabels(obj2)
 	if (length(l1) > 0 || length(l2) > 0) {
-		n1 <- partitionNames(obj1)
-		n2 <- partitionNames(obj2)
 		if (length(intersect(n1, n2)) > 0) {
 			l <- union(n1, n2)
-			f <- function (p, n) factor(n[match(p, sort(unique(p)))], levels = l)
-			return(table(f(p1, n1), f(p2, n2)))
+			return(table(f(p1, n1, l), f(p2, n2, l)))
 		}
+		if (v1 || v2)
+			stop("there are no common names of groups, use match = TRUE", call. = FALSE)
 		if (length(l1) > 0 && length(l2) > 0) {
 			message("there are no common names of partitions, compare by number")
 		}

@@ -534,6 +534,12 @@ pam <- VegsoupPartition(x, k = 4, method = "pam")
 confusion(prt, pam)[c("confusion", "lambda")]
 @
 
+With \verb@match = TRUE@ function \verb@accuracy@ finds the clusters that correspond to each other. The numbers of clusters may differ.
+
+<<accuracy>>=
+accuracy(prt, pam, match = TRUE)[c("accuracy", "match", "confusion")]
+@
+
 If the number of clusters differs, use \verb@rand@. The adjusted Rand index (Hubert \& Arabie 1985) does not depend on labels either, and also takes a variable of the sites data. Here we compare 4, 8 and 12 clusters with the syntaxa of the author.
 
 <<rand>>=

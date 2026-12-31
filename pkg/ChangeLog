@@ -14,6 +14,13 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2026-12-31, version 0.3-45
+
+accuracy() has new argument match, with match = TRUE partitions are matched as to give the largest number of correctly classified plots, the number of partitions may differ, before numbers of partitions had to be the same and were compared although they are arbitrary
+accuracy() accepts vectors, for example a variable of the sites data
+accuracy() also returns the F1 score, Cohen's kappa and the contingency table, the other components do not change
+accuracy() no longer returns probabilities of exactly zero if they are small, and NA instead of NaN or -Inf if the first object has a single partition
+
 --- 2026-12-31, version 0.3-44
 
 twinspan() computes the classic TWINSPAN of plots and species, with methods summary (indicator species), cut, as.hclust and plot, the Fortran code was taken from package twinspan by Jari Oksanen
