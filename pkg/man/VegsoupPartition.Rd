@@ -76,6 +76,8 @@ standardization and the dissimilarity measure set for the object
 (\code{\link{decostand}} and \code{\link{vegdist}}) determine the result. If
 nothing was set these are untransformed cover values and Bray-Curtis
 dissimilarities (\code{"bray"}).
+Untransformed cover is often not a good choice, see
+\sQuote{Cover or presence/absence}.
 \code{"kmeans"} uses the data matrix (\code{as.matrix(obj)}). Specific
 implementation details are given below:
 
@@ -175,6 +177,24 @@ not use dissimilarities and give an error. Functions such as
 of \code{alpha} above about 0.25 easily replace types of vegetation by regions.
 Compare the result with that of \code{alpha = 0}, and see argument \code{weight}
 of \code{\link{optpred}} for another way to include location.
+}
+
+\section{Cover or presence/absence}{
+  The default, untransformed cover values and Bray-Curtis dissimilarities, is
+  not a recommendation. Untransformed cover gives most weight to a few dominant
+  species. In a comparison of 35 data sets,
+  mostly from the Eastern Alps, plots were classified by a random half of the
+  species, and the partitions were judged by how well they predict the other
+  half. Partitions based on untransformed cover did worst (adjusted
+  \eqn{R^2}{R2} of method \code{"flexible"} 0.227 compared with 0.292 for
+  presence/absence, and of Ward clustering 0.228 compared with 0.296, or 0.298
+  for cover raised to the power of 0.25). Unless dominance is meant to define the
+  partitions, use presence/absence, \code{decostand(obj) <- "pa"}, or strongly
+  reduced cover, \code{vegtrans(obj) <- "^0.25"} (see \code{\link{vegtrans}}).
+
+  This refers to the prediction of species only, which is one property of a
+  classification among others. It does not show that presence/absence is
+  preferable in general.
 }
 
 \section{Warning}{
