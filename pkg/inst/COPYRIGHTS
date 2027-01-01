@@ -9,7 +9,7 @@ src/optsil.f90, src/optindval.f90
     algorithms of package optpart, version 3.0-3, by David W. Roberts,
     GPL (>= 2), rewritten for vegsoup
 
-R/fidelity-measures.R, R/VegsoupPartition-BaseMethods.R
+R/fisher.test.R
     the code of the Fisher test was adapted from function isotab() of package
     isopam by Sebastian Schmidtlein and others, GPL (>= 2),
     https://cran.r-project.org/package=isopam

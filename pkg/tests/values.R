@@ -152,6 +152,8 @@ for (i in c("greater", "less", "two.sided")) {
 	stopifnot(equal(FisherTest(P, alternative = i), fisher(i)))
 }
 stopifnot(equal(FisherTest(fidelity(P, verbose = FALSE)), fisher("greater")))
+#	values of the object, not computed again
+stopifnot(equal(FisherTest(fidelity(P, alternative = "less", verbose = FALSE)), fisher("less")))
 
 #	u values, corrected for continuity
 d <- np - n.i * Np / N
@@ -202,11 +204,15 @@ stopifnot(equal(fid("TCR"), ref(
 	1 / 15, 0, 15 / 1,
 	(4 / 3) / 2, 1 / 2, 2 / (4 / 3))))
 #	zero if the highest constancy is below 20 % or the highest total cover below 1 %
-k <- factor(rep(1:2, c(6, 5)))
-stopifnot(vegsoup:::.cr.s(c(1, rep(0, 10)), k) == 0)
-stopifnot(all.equal(vegsoup:::.cr.s(c(rep(0, 6), 1, rep(0, 4)), k), c(0, 20)))
-stopifnot(vegsoup:::.tcr.ind.s(c(5, rep(0, 10)), k) == 0)
-stopifnot(all.equal(vegsoup:::.tcr.ind.s(c(12, rep(0, 10)), k), c(20, 0)))
+ratio <- function (x, method) {
+	k <- factor(rep(1:2, c(6, 5)))
+	r <- vegsoup:::.fidelityStat(as.matrix(x), k, method, NULL, 1, "greater")
+	as.vector(r)
+}
+stopifnot(ratio(c(1, rep(0, 10)), "CR") == 0)
+stopifnot(all.equal(ratio(c(rep(0, 6), 1, rep(0, 4)), "CR"), c(0, 20)))
+stopifnot(ratio(c(5, rep(0, 10)), "TCR") == 0)
+stopifnot(all.equal(ratio(c(12, rep(0, 10)), "TCR"), c(20, 0)))
 
 #	standardised phi of target cluster and all other plots
 phi <- function (x) {
@@ -219,9 +225,30 @@ phi <- function (x) {
 stopifnot(equal(Phi(P), each(phi)))
 
 #	a single group
-for (i in c("r.g", "IndVal.g", "Fisher")) {
+for (i in c("r.g", "s.ind.g", "IndVal.g", "Fisher")) {
 	stopifnot(equal(fid1 <- getStat(suppressWarnings(fidelity(P, method = i,
 		group = 2, verbose = FALSE))), fid(i)[, 2]))
+}
+
+#	a single partition
+stopifnot(all(FisherTest(VegsoupPartition(X, k = 1)) == 1))
+stopifnot(all(getStat(fidelity(VegsoupPartition(X, k = 1), "B", verbose = FALSE)) == rowMeans(t(B))))
+
+#	bootstrap confidence limits, compared to samples of plots
+phi <- function (x, y) suppressWarnings(cor(x, y))
+p.fisher <- function (x, y) phyper(sum(x & y) - 1, sum(y), sum(!y), sum(x), lower.tail = FALSE)
+for (i in c("r", "Fisher")) {
+	h <- if (i == "r") phi else p.fisher
+	set.seed(1)
+	f <- fidelity(P, method = i, nboot = 20, alpha = 0.1, verbose = FALSE)
+	set.seed(1)
+	r <- replicate(20, {
+		b <- sample(10, replace = TRUE)
+		r <- sapply(1:3, function (k) apply(B[b, ], 2, h, y = g[b] == k))
+		ifelse(is.na(r), 0, r)
+	})
+	r <- apply(r, 1:2, sort)
+	stopifnot(equal(f@lowerCI, r[1, , ]), equal(f@upperCI, r[19, , ]))
 }
 
 #	distances of plots p02 and p03, abundances in order of abbr

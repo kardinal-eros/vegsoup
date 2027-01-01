@@ -1,81 +1,16 @@
 #	diagnostic values are computed by functions in fidelity-measures.R
 
 #	compute fidelity measure for all species, returns matrix of species by clusters
-.fidelityStat <- function (X, cluster, method, group, c, alternative, fast, verbose) {
-	if (verbose) {
-		pbapply::pboptions(char = ".")
-	}	
-	if (fast) {
-		dm <- mclapply(as.data.frame(X),
-			function (x, ...) .fidelityMethod(
-			x, cluster, method, group, c, ...))
-		dm <- matrix(unlist(dm), ncol = nlevels(cluster), nrow = length(dm),
-			dimnames = list(names(dm), levels(cluster)), byrow = TRUE)
-	}
-	else {
-		if (verbose) {
-		dm <- t(pbapply(X, 2,
-			function (x, ...) .fidelityMethod(
-			x, cluster, method, group, c, alternative = alternative, ...)))
-		}
-		else {
-			dm <- t(apply(X, 2,
-				function (x, ...) .fidelityMethod(
-					x, cluster, method, group, c, alternative = alternative, ...)))
-		}
-	}
-
-	if (is.null(group)) {
-		colnames(dm) <- levels(cluster)
-	} else {
-		dm <- t(dm)
-		colnames(dm) <- group
-	}
-
-	#	warning! should not happen
-	dm[is.na(dm)] <- 0
-
-	#	Latex method needs rownames for indexing
-	#	all.equal(rownames(dm), names(obj))
-
-	#	IndVal.g returns the square root of indval (package(labdsv))!
-	if (method == "IndVal.g") {
-		dm <- dm ^ 2
-	}
-	
-	return(dm)
-}
-
-#	compute Fisher test for all species, returns matrix of species by clusters
-.fidelityFisher <- function (X, cluster, group, alternative, fast, verbose) {
-	if (verbose) {
-		pbapply::pboptions(char = ".")
-	}	
-	if (fast) {
-		ft <- mclapply(as.data.frame(X),
-			function (x, ...) .fidelityMethod(
-			x, cluster, "Fisher", group, alternative = alternative))
-		ft <- matrix(unlist(ft), ncol = nlevels(cluster), nrow = length(ft),
-			dimnames = list(names(ft), levels(cluster)), byrow = TRUE)
-	}
-	else {
-		ft <- t(pbapply::pbapply(X, 2,
-			function (x, ...) .fidelityMethod(
-			x, cluster, "Fisher", group, alternative = alternative)))
-	}
-	
-	if (is.null(group)) {
-		colnames(ft) <- levels(cluster)
-	} else {
-		ft <- t(ft)
-		colnames(ft) <- group
-	}
-	
-	return(ft)
+#	X: plots in rows
+.fidelityStat <- function (X, cluster, method, group, c, alternative, w = NULL) {
+	Np <- if (is.null(w)) table(cluster) else rowsum(w, cluster)
+	r <- .fidelityMethod(.sumPartitions(X, cluster, w), Np, method, c, alternative)
+	if (!is.null(group)) r <- r[, group, drop = FALSE]
+	return(r)
 }
 
 #	perform bootstrap of diagnostic values, returns lower and upper confidence limits
-.fidelityBootstrap <- function (X, cluster, method, group, c, nboot, alpha, verbose) {
+.fidelityBootstrap <- function (X, cluster, method, group, c, alternative, nboot, alpha, verbose) {
 	nsps <- ncol(X)
 	nsts <- nrow(X)
 	ngps <- if (is.null(group)) nlevels(cluster) else 1
@@ -91,12 +26,9 @@
 	
 	for (b in seq_len(nboot)) {
 		if (verbose) setTxtProgressBar(pb, b)
-		bi <- sample(nsts, replace = TRUE)
-		clusterb <- cluster[bi]
-		for (i in seq_len(nsps)) {
-			savb <- X[bi, i]
-			dmb[b, i, ] <- .fidelityMethod(savb, clusterb, method, group, c)
-		}
+		#	number of times each plot is drawn
+		w <- tabulate(sample(nsts, replace = TRUE), nsts)
+		dmb[b, , ] <- .fidelityStat(X, cluster, method, group, c, alternative, w)
 	}
 
 	for (i in seq_len(nsps)) {	
@@ -133,8 +65,7 @@
 	#	OptimClass (Tichy et al. 2010)
 	#	tests the right-tailed hypothesis (alternative = "greater") of a Fisher test
 	
-	#	gmv: group membership vector (clusters)
-	#	sav: species abundance vector
+	#	argument fast is no longer used
 
 	if (getK(obj) < 2) {
 		if (verbose)
@@ -158,6 +89,7 @@
 		r.ind <- FALSE # Fisher can use matrix X
 	}
 
+	alternative <- match.arg(as.character(alternative), c("greater", "less", "two.sided"))
 	cluster <- as.factor(partitioning(obj))
 	
 	if (!is.null(group)) {
@@ -167,34 +99,35 @@
 	if (sum(is.na(cluster)) > 0) stop("Cannot deal with NA values. Please Remove and run again.")
 	if (sum(is.na(X)) > 0) stop("Cannot deal with NA values. Please Remove and run again.")
 	
-	#	init multicore if active
-	if (fast) {
-		message("fork multicore process on ", parallel::detectCores(), " cores")
-	}	
 	#	compute fidelity measure
-	cpu.time.dm <- system.time({
-		dm <- .fidelityStat(X, cluster, method, group, c, alternative, fast, verbose)
-	})
+	#	system.time() calls gc(), which takes much longer than the computation
+	start <- proc.time()[[3]]
+	dm <- .fidelityStat(X, cluster, method, group, c, alternative)
+	#	not defined, e.g. for species present in all plots
+	dm[is.na(dm)] <- 0
+	#	IndVal.g returns the square root of indval (package(labdsv))!
+	if (method == "IndVal.g") dm <- dm ^ 2
+	time.dm <- proc.time()[[3]] - start
 	
 	#	compute Fisher test
 	
 	#	get binary matrix if fidelity measure is based on abundances
 	if (r.ind) X <- as.logical(obj)
 	
-	cpu.time.ft <- system.time({
-		ft <- .fidelityFisher(X, cluster, group, alternative, fast, verbose)
-	})
+	start <- proc.time()[[3]]
+	ft <- .fidelityStat(X, cluster, "Fisher", group, c, alternative)
+	time.ft <- proc.time()[[3]] - start
 	
 	if (verbose) {
 		message("computed fidelity measure ", method, " in ",
-			round(cpu.time.dm[3], 3), " sec", appendLF = FALSE)
+			round(time.dm, 3), " sec", appendLF = FALSE)
 		message(" and Fisher test in ",
-			round(cpu.time.ft[3], 3), " sec")
+			round(time.ft, 3), " sec")
 	}
 	
 	#	perform bootstrap of diagnostic values
 	if (nboot > 0) {
-		ci <- .fidelityBootstrap(X, cluster, method, group, c, nboot, alpha, verbose)
+		ci <- .fidelityBootstrap(X, cluster, method, group, c, alternative, nboot, alpha, verbose)
 	}
 	else {
 		ci <- matrix(NA, nrow = nrow(dm), ncol = ncol(dm))
