@@ -144,11 +144,11 @@ has been maintained since 2015. As of January 2027 its condensed data sets hold
 were recorded by R. Kaiser and/or T. Eberl, 2,812 were digitised from the literature
 and other authors, and the remainder was contributed by others. The repository
 includes 218 R scripts that build a data set from its raw files with `vegsoup`, so
-that each step from the raw files to the finished object can
-be traced. One of these data sets belongs to a study of *Juniperus sabina* at the
-edge of the Alps [@Helm2026].
+that each step from the raw files to the finished object can be traced.
 
-The author used `vegsoup` for all data sets recorded together with T. Eberl. They
+`vegsoup` was used for a study of *Juniperus sabina* at the edge of the Alps
+[@Helm2026], whose data set is part of the repository. The author also used it for
+all data sets recorded together with T. Eberl. They
 include surveys commissioned by public authorities, such as the mapping of alpine
 alluvial vegetation in the Nockberge for the provincial government of Carinthia
 [@Wittmann2014] and a survey of ravine forests for the provincial government of
