@@ -24,9 +24,9 @@
 \description{
   Method \code{fidelity} calculates fidelity values for objects inheriting
   \code{'VegsoupPartition'} and returns an extended object of class
-  \code{\linkS4class{VegsoupPartitionFidelity}}. Function \code{fidelity} is
-  based on the implementation of function \code{\link[indicspecies]{strassoc}}
-  in \pkg{indicspecies} and offers all its methods plus some more
+  \code{\linkS4class{VegsoupPartitionFidelity}}. Function \code{fidelity} offers
+  all methods of function \code{\link[indicspecies]{strassoc}} in package
+  \pkg{indicspecies} plus some more
   (see \sQuote{Details}).
 
   Functions \code{Phi} and \code{Indval} calculate the \emph{phi} and \emph{Indval}
@@ -154,7 +154,7 @@ De \enc{Cáceres}{Caceres}, M., Legendre, P., and Moretti, M. (2010). Improving 
 Bruelheide, H. (2000). A new measure of fidelity and its application to defining species groups. Journal of Vegetation Science, 11(2):167-178.
 }
 \author{
-Roland Kaiser, based on code from Miquel De \enc{Cáceres}{Caceres} Ainsa taken from function \code{\link[indicspecies:strassoc]{strassoc}} in package \pkg{indicspecies}.
+Roland Kaiser. The code was rewritten for \pkg{vegsoup}, it is originally based on function \code{\link[indicspecies:strassoc]{strassoc}} of package \pkg{indicspecies} by Miquel De \enc{Cáceres}{Caceres}.
 }
 \seealso{
 \code{\linkS4class{VegsoupPartitionFidelity}}, \code{\link{SigFidelity}},

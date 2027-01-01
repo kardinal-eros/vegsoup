@@ -62,7 +62,6 @@ The package contains code of other authors:
 | `src/twinspan.f`, parts of `R/twinspan.R` | `twinspan()`, `VegsoupPartition(method = "twinspan")` | Fortran program TWINSPAN by Mark O. Hill (1979), taken from package [twinspan](https://github.com/jarioksa/twinspan) 0.9-9 by Jari Oksanen ([ORCID 0000-0001-7102-9626](https://orcid.org/0000-0001-7102-9626)) | MIT |
 | `src/optpart.f90`, `src/tabdev.f90`, `src/permute.f90`, `R/optpart.R` | `VegsoupPartition(method = "optpart")`, `partana()`, `tabdev()`, `disdiam()`, `murdoch()`, `typical()` | package [optpart](https://github.com/cran/optpart) 3.0-3 by David W. Roberts ([ORCID 0000-0001-7128-6243](https://orcid.org/0000-0001-7128-6243)), archived on CRAN | GPL (>= 2) |
 | `src/optsil.f90`, `src/optindval.f90` | `optsil()`, `optindval()` | algorithms of package optpart 3.0-3 by David W. Roberts, rewritten for vegsoup | GPL (>= 2) |
-| parts of `R/fisher.test.R` | Fisher test in `fidelity()` and `FisherTest()` | function `isotab()` of package [isopam](https://cran.r-project.org/package=isopam) by Sebastian Schmidtlein ([ORCID 0000-0003-1888-1865](https://orcid.org/0000-0003-1888-1865)) and others | GPL (>= 2) |
 | parts of `R/accuracy.R` | `accuracy()` | function `crosstable.statistics()` of package [polytomous](https://github.com/cran/polytomous) by Antti Arppe | GPL (>= 2) |
 
 Changes to the original code are described at the top of the source files. The

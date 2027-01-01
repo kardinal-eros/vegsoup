@@ -12,10 +12,7 @@ Authors@R: c(person("Roland", "Kaiser", role = c("aut", "cre"),
 					 comment = "original Fortran code of TWINSPAN"),
 			  person("Jari", "Oksanen", role = c("aut", "cph"),
 					 comment = c(ORCID = "0000-0001-7102-9626",
-					 "Fortran code of TWINSPAN taken from package twinspan 0.9-9, MIT license")),
-			  person("Sebastian", "Schmidtlein", role = "ctb",
-					 comment = c(ORCID = "0000-0003-1888-1865",
-					 "Fisher test adapted from package isopam")))
+					 "Fortran code of TWINSPAN taken from package twinspan 0.9-9, MIT license")))
 Maintainer: Roland Kaiser <kardinal.eros@gmail.com>
 Depends: R (>= 4.3.2), vegan
 Imports: methods, parallel,

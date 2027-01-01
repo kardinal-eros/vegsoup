@@ -1,5 +1,6 @@
 #	Fidelity measures
-#	adapted and extended from strassoc.R by Miquel De C\'{a}ceres in package(indicspecies)
+#	rewritten for vegsoup, originally based on function strassoc() of
+#	package indicspecies by Miquel De Caceres
 
 #	All measures are functions of sums in partitions and are computed
 #	for all species at once, each returns a matrix of species by partitions.
