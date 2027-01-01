@@ -13,7 +13,8 @@ Compare a Series of Partitions with Random Data
 Shows how much each further partition improves the prediction of species lists, and how much of this improvement is obtained in random data that have no further partition. This gives an upper limit for a meaningful number of partitions, not the best one.
 }
 \usage{
-predstride(x, k = 15, nitr = 99, seed = NULL, verbose = interactive())
+predstride(x, k = 15, nitr = 99, seed = NULL, verbose = interactive(),
+     mc.cores = 1)
 
 \method{plot}{predstride}(x, xlab = "Number of partitions", ylab = "Gain in log-likelihood",
      log = "y", ...)
@@ -33,6 +34,9 @@ predstride(x, k = 15, nitr = 99, seed = NULL, verbose = interactive())
   }
   \item{ verbose }{
 	logical. Show a progress bar.
+  }
+  \item{ mc.cores }{
+	integer. The number of processor cores used for random data, see \code{\link[parallel]{mclapply}}. Results do not depend on it. On Windows only one core can be used.
   }
   \item{ xlab, ylab }{
 	Axis labels.
@@ -81,7 +85,7 @@ Strona, G., Nappo, D., Boccacci, F., Fattorini, S. and San-Miguel-Ayanz, J. 2014
 Roland Kaiser
 }
 \note{
-Calculations take some time for large data sets, start with a low value of \code{nitr}.
+Calculations take some time for large data sets, use several cores (\code{mc.cores}) or start with a low value of \code{nitr}.
 }
 \seealso{
 \code{\link{optpred}}, \code{\link{predstrength}}, \code{\link{predregion}}, \code{\link{consensus}}, \code{\link{OptimStride}}, \code{\link{stable}}

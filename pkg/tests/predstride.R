@@ -12,7 +12,7 @@ m <- as.logical(windsfeld)
 x <- t(m)
 storage.mode(x) <- "integer"
 x <- x[rowSums(x) > 0, ]
-tab <- tables(ncol(x))
+tab <- tables(x)
 
 #	same criterion as optpred, and no better partition is reached from the result
 r <- path(x, 1:6, tab, back = TRUE)
@@ -41,18 +41,27 @@ g <- rep(1:3, c(20, 12, 8))
 y <- sapply(1:60, function (i) runif(40) < ifelse(g == i %% 3 + 1, 0.8, 0.1))
 y <- t(y)
 storage.mode(y) <- "integer"
-r <- path(y, 1:4, tables(40), back = TRUE)
+tab <- tables(y)
+r <- path(y, 1:4, tab, back = TRUE)
 s <- table(g, r$part[, 3])
 stopifnot(rowSums(s > 0) == 1, colSums(s > 0) == 1)
 gain <- diff(r$score)
 random <- sapply(1:3, function (i) replicate(19,
-	diff(path(curveball(y, r$part[, i]), c(i, i + 1L), tables(40), r$part[, i])$score)))
+	diff(path(curveball(y, r$part[, i]), c(i, i + 1L), tab, r$part[, i])$score)))
 stopifnot(gain[1] > max(random[, 1]), gain[2] > max(random[, 2]))
 stopifnot(gain[3] < max(random[, 3]))
 
 #	user function
 r <- predstride(windsfeld, k = 4, nitr = 5, seed = 1, verbose = FALSE)
 stopifnot(identical(r, predstride(windsfeld, k = 4, nitr = 5, seed = 1, verbose = FALSE)))
+#	the number of cores has no influence, and the random number generator goes on
+if (.Platform$OS.type != "windows") {
+	stopifnot(identical(r, predstride(windsfeld, k = 4, nitr = 5, seed = 1, verbose = FALSE, mc.cores = 2)))
+}
+a <- predstride(windsfeld, k = 2, nitr = 5, verbose = FALSE)
+b <- predstride(windsfeld, k = 2, nitr = 5, verbose = FALSE)
+stopifnot(a$gain$random != b$gain$random)
+stopifnot(inherits(try(predstride(windsfeld, k = 2, mc.cores = 0), silent = TRUE), "try-error"))
 stopifnot(r$gain$k == 2:4, r$gain$p.value >= 1 / 6, r$gain$p.value <= 1)
 stopifnot(all.equal(r$gain$gain, diff(r$score)))
 stopifnot(identical(rownames(r$partitioning), rownames(windsfeld)))
