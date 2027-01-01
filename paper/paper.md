@@ -139,7 +139,7 @@ history.
 Its main application is the open repository `vegsoup-data` [@vegsoupdata], which
 has been maintained since 2015. As of January 2027 its condensed data sets hold
 9,185 vegetation plots, mainly from Austria and neighbouring countries: 4,407
-were recorded by R. Kaiser and T. Eberl, 2,812 were digitised from the literature
+were recorded by R. Kaiser and/or T. Eberl, 2,812 were digitised from the literature
 and other authors, and the remainder was contributed by others. The repository
 includes 218 R scripts that build a data set from its raw files with `vegsoup`, so
 that each step from the raw files to the finished object can
