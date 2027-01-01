@@ -10,10 +10,12 @@ tags:
 authors:
   - name: Roland Kaiser
     orcid: 0000-0002-2487-9289
-    affiliation: 1
+    affiliation: "1, 2"
 affiliations:
   - name: Paris Lodron University of Salzburg, Austria
     index: 1
+  - name: ENNACON environment nature consulting, Austria
+    index: 2
 date: 1 January 2027
 bibliography: paper.bib
 ---
