@@ -14,6 +14,12 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2027-01-01, version 0.3-50
+
+predstride() is faster, about 5 times with 100 and 8 times with 340 plots, the partitions found do not change
+new argument mc.cores for predstride(), results do not depend on the number of cores
+random data of predstride() have seeds of their own, values for random data thus differ slightly from previous versions with the same seed
+
 --- 2027-01-01, version 0.3-49
 
 citation("vegsoup") is defined in the new file CITATION, authors of code taken from other packages are given in DESCRIPTION, README.md and COPYRIGHTS
