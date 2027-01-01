@@ -19,7 +19,7 @@ bibliography: paper.bib
 ---
 
 <!--
-DRAFT. Everything marked TODO has to be settled by Roland before submission.
+DRAFT, to be reviewed by Roland before submission.
 Required sections and length (750 to 1750 words):
 https://joss.readthedocs.io/en/latest/paper.html
 -->
@@ -131,8 +131,10 @@ macOS and Windows with each change.
 
 # Research impact statement
 
-`vegsoup` has been developed in public since 2011, first on R-Forge and since
-December 2026 on GitHub, where the complete history is preserved.
+`vegsoup` has been developed in public since 2011, first on R-Forge, with a
+[mirror on GitHub](https://github.com/r-forge/vegsoup) since 2014, and since
+December 2026 in a GitHub repository of its own, which preserves the complete
+history.
 
 Its main application is the open repository `vegsoup-data` [@vegsoupdata], which
 has been maintained since 2015. As of January 2027 its condensed data sets hold
@@ -144,14 +146,16 @@ that each step from the raw files to the finished object can
 be traced. One of these data sets belongs to a study of *Juniperus sabina* at the
 edge of the Alps [@Helm2026].
 
+The author used `vegsoup` for all data sets recorded together with T. Eberl. They
+include surveys commissioned by public authorities, such as the mapping of alpine
+alluvial vegetation in the Nockberge for the provincial government of Carinthia
+[@Wittmann2014] and a survey of ravine forests for the provincial government of
+Upper Austria, as well as grasslands in the National Park Berchtesgaden and the
+long-term monitoring of mixed beech forests in Salzburg.
+
 Beyond the author's own work, the developers of the Julia package `VegSci.jl` name
 `vegsoup` among the software whose functionality they aim to provide
 [@VegSci].
-
-TODO (Roland): publications, theses and reports whose *analyses or tables* were
-made with `vegsoup`. None could be verified so far. Please confirm for
-@Helm2026 that the package was used for the article itself and not only for the
-data set.
 
 # AI usage disclosure
 
@@ -174,9 +178,12 @@ core design decisions.
 
 `vegsoup` contains code by David W. Roberts, Mark O. Hill, Jari Oksanen, Miquel De
 Cáceres, Sebastian Schmidtlein, Antti Arppe, François Gillet and Lubomír Tichý, as
-documented in the package. The work was supported by the Austrian Research
-Promotion Agency (FFG). TODO (Roland): project name and grant number, whether the
-FFG had any involvement in the work (JOSS asks for this), and thanks to
-contributors of data and ideas.
+documented in the package. T. Eberl and M. Staudinger are thanked for contributing data.
+
+The development of `vegsoup` was supported by the Austrian research premium
+(Forschungsprämie), a tax incentive for research and development carried out by
+companies. The Austrian Research Promotion Agency (FFG) provided the annual expert
+opinions on eligibility required for it. It was not involved in the design or
+development of the software, or in writing this paper.
 
 # References
