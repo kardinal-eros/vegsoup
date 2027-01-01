@@ -22,7 +22,7 @@ FisherTest() is faster, since version 0.3-27 the old and slow method was still u
 fidelity() failed for a single partition, and with argument nboot for method "Fisher", and for method "r.ind.g" if a partition was missing in a bootstrap sample
 fidelity(x, method = "s.ind.g", group = i) returned other values than fidelity(x, method = "s.ind.g") for the same partition
 bootstrap confidence limits of fidelity() were square roots for method "IndVal.g", and computed from presence/absence for methods "r.ind", "r.ind.g", "s.ind", "s.ind.g" and "TCR", now they match the statistic
-origin of the rewritten code of fidelity() and FisherTest() is given in file COPYRIGHTS
+all authors of code that was adapted or rewritten are given in DESCRIPTION, README.md and COPYRIGHTS, now also De Cáceres, Arppe and Gillet
 
 --- 2027-01-01, version 0.3-50
 
