@@ -1,5 +1,5 @@
 Package: vegsoup
-Version: 0.3-50
+Version: 0.3-51
 Date: 2027-01-01
 Title: Classes and Methods for Phytosociology
 Authors@R: c(person("Roland", "Kaiser", role = c("aut", "cre"),
@@ -13,16 +13,25 @@ Authors@R: c(person("Roland", "Kaiser", role = c("aut", "cre"),
 			  person("Jari", "Oksanen", role = c("aut", "cph"),
 					 comment = c(ORCID = "0000-0001-7102-9626",
 					 "Fortran code of TWINSPAN taken from package twinspan 0.9-9, MIT license")),
+			  person("Miquel", "De Cáceres", role = "ctb",
+					 comment = c(ORCID = "0000-0001-7132-2080",
+					 "fidelity() and SigFidelity() based on package indicspecies")),
 			  person("Sebastian", "Schmidtlein", role = "ctb",
 					 comment = c(ORCID = "0000-0003-1888-1865",
-					 "Fisher test adapted from package isopam")))
+					 "Fisher test based on package isopam")),
+			  person("Antti", "Arppe", role = "ctb",
+					 comment = "accuracy() based on package polytomous"),
+			  person("François", "Gillet", role = "ctb",
+					 comment = "coldiss() based on code of the book Numerical Ecology with R"),
+			  person("Lubomír", "Tichý", role = "ctb",
+					 comment = "stable() based on a script supplied for the program JUICE"))
 Maintainer: Roland Kaiser <kardinal.eros@gmail.com>
 Depends: R (>= 4.3.2), vegan
 Imports: methods, parallel,
 	sf, sp (>= 2.1-2), terra,
 	labdsv, cluster, vegclust (>= 1.5.1),
 	mefa, gclus,
-	pbapply, Matrix, XML, RColorBrewer
+	Matrix, XML, RColorBrewer
 Suggests: misc3d, maps, mapdata, vegdata, Hmisc,
 	leaflet, jsonlite
 Description: S4 classes for phytosociological data. The classes document

@@ -45,13 +45,8 @@ setMethod("FisherTest",
 	alternative <- match.arg(as.character(alternative),
 		c("greater","less","two.sided"))
 	
-	N <- nrow(obj)                    # number of plots
-	n_i <- colSums(as.logical(obj))   # species frequencies
-	N_pi <- table(partitioning(obj))  # number of plots in partition
-	n_pi <- contingency(obj)          # number of occurrences in partition
-	
-	r <- .fisherPval(n_pi, n_i, N_pi, N, alternative)
-	return(r)
+	.fidelityStat(as.logical(obj), as.factor(partitioning(obj)), "Fisher",
+		group = NULL, c = 1, alternative = alternative)
 	}
 )
 

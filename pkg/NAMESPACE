@@ -33,8 +33,6 @@ importFrom("utils", "combn", "read.csv", "setTxtProgressBar", "stack",
 
 importFrom("RColorBrewer", brewer.pal) # also as RColorBrewer::brewer.pal
 
-importFrom("pbapply", pboptions, pbapply) # also as pbapply::pboptions and pbapply::pbapply
-
 importFrom("XML", xmlRoot, xmlTreeParse, xmlApply, xmlSApply, xmlValue, xmlAttrs)
 
 importFrom("mefa", mefa, stcs)

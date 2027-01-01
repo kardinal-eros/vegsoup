@@ -9,8 +9,17 @@ src/optsil.f90, src/optindval.f90
     algorithms of package optpart, version 3.0-3, by David W. Roberts,
     GPL (>= 2), rewritten for vegsoup
 
-R/fidelity-measures.R, R/VegsoupPartition-BaseMethods.R
-    the code of the Fisher test was adapted from function isotab() of package
+R/fidelity-measures.R
+    rewritten for vegsoup, originally based on function strassoc() of package
+    indicspecies by Miquel De Caceres, GPL (>= 2),
+    https://cran.r-project.org/package=indicspecies
+
+R/SigFidelity.R
+    adapted from function signassoc() of package indicspecies by Miquel
+    De Caceres, GPL (>= 2)
+
+R/fisher.test.R
+    rewritten for vegsoup, originally based on function isotab() of package
     isopam by Sebastian Schmidtlein and others, GPL (>= 2),
     https://cran.r-project.org/package=isopam
 
@@ -18,6 +27,14 @@ R/accuracy.R
     the statistics were adapted from function crosstable.statistics() of
     package polytomous by Antti Arppe, GPL (>= 2),
     https://github.com/cran/polytomous
+
+R/coldiss.R
+    adapted from function coldiss() by Francois Gillet, supplied with the
+    book Numerical Ecology with R (Borcard, Gillet & Legendre 2011)
+
+R/stable.R
+    adapted from the script Classification Stability supplied for the
+    program JUICE by Lubomir Tichy, see Tichy, Chytry & Smarda (2011)
 
 src/twinspan.f, parts of R/twinspan.R
     TWINSPAN by Mark O. Hill (1979), taken from package twinspan by Jari

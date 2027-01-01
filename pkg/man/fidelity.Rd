@@ -8,6 +8,7 @@
 
 \alias{FisherTest}
 \alias{FisherTest,VegsoupPartition-method}
+\alias{FisherTest,VegsoupPartitionFidelity-method}
 
 \alias{Phi}
 \alias{Phi,VegsoupPartition-method}
@@ -23,18 +24,17 @@
 \description{
   Method \code{fidelity} calculates fidelity values for objects inheriting
   \code{'VegsoupPartition'} and returns an extended object of class
-  \code{\linkS4class{VegsoupPartitionFidelity}}. Function \code{fidelity} is
-  based on the implementation of function \code{\link[indicspecies]{strassoc}}
-  in \pkg{indicspecies} and offers all its methods plus some more
+  \code{\linkS4class{VegsoupPartitionFidelity}}. Function \code{fidelity} offers
+  all methods of function \code{\link[indicspecies]{strassoc}} in package
+  \pkg{indicspecies} plus some more
   (see \sQuote{Details}).
 
   Functions \code{Phi} and \code{Indval} calculate the \emph{phi} and \emph{Indval}
   statistics according to \code{phi} in package
   \pkg{optpart}, respectively, \code{\link[labdsv:indval]{indval}} of package
-  \pkg{labdsv}. Function \code{FisherTest} is a slightly faster alternative to
-  \code{fidelity(obj, method = "Fisher")}. \code{Phi} and \code{Indval} are
-  also faster implementations compared to \code{fidelity} without option
-  \code{fast = TRUE}. All three methods do not return a \code{'VegsoupPartitionFidelity'}
+  \pkg{labdsv}. Function \code{FisherTest} returns the same values as
+  \code{fidelity(obj, method = "Fisher")}, for the result of \code{fidelity} it
+  returns the stored probabilities of the Fisher test. All three methods do not return a \code{'VegsoupPartitionFidelity'}
   object, but just the requested statistic! \code{Indval(x)}
   returns the same values as \code{fidelity(x, method = "IndVal.g")}.
 }
@@ -44,6 +44,8 @@
 		 alternative = "greater", fast = FALSE, verbose = TRUE, ...)
 
 \S4method{FisherTest}{VegsoupPartition}(obj, alternative = "greater")
+
+\S4method{FisherTest}{VegsoupPartitionFidelity}(obj)
 
 \S4method{Phi}{VegsoupPartition}(obj)
 
@@ -80,7 +82,7 @@
 	e.g. 100 for percent cover.
   }
   \item{ fast }{
-	logical. Accelerate computations using package \pkg{parallel}.
+	logical. Has no effect anymore, computations are always fast. Kept for compatibility.
   }
   \item{ verbose }{
 	display computation status bar.
@@ -89,8 +91,7 @@
 	alternative hypothesis. For \code{fidelity} takes effect only for \code{method = "Fisher"}
   }
   \item{ \dots }{
-	For \code{fidelity} additional arguments for \code{method = "fisher.s"}
-	and for \code{Indval} arguments passed to \code{\link[labdsv:indval]{indval}}.
+	For \code{Indval} arguments passed to \code{\link[labdsv:indval]{indval}}.
   }
 }
 
@@ -153,15 +154,12 @@ De \enc{Cáceres}{Caceres}, M., Legendre, P., and Moretti, M. (2010). Improving 
 Bruelheide, H. (2000). A new measure of fidelity and its application to defining species groups. Journal of Vegetation Science, 11(2):167-178.
 }
 \author{
-Roland Kaiser, based on code from Miquel De \enc{Cáceres}{Caceres} Ainsa taken from function \code{\link[indicspecies:strassoc]{strassoc}} in package \pkg{indicspecies}.
+Roland Kaiser. The code was rewritten for \pkg{vegsoup}, it is originally based on function \code{\link[indicspecies:strassoc]{strassoc}} of package \pkg{indicspecies} by Miquel De \enc{Cáceres}{Caceres}.
 }
 \seealso{
 \code{\linkS4class{VegsoupPartitionFidelity}}, \code{\link{SigFidelity}},
 \code{\link{isamic}}, \code{\link{compspec}}, \code{\link{Indpower}},
 \code{\link{differential}} and \code{\link{Latex}}
-}
-\note{
-  Calculations can be computationally intensive -- be patient.
 }
 \examples{
 require(vegsoup)
