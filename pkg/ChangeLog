@@ -14,6 +14,10 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2027-01-01, version 0.3-49
+
+citation("vegsoup") is defined in the new file CITATION, authors of code taken from other packages are given in DESCRIPTION, README.md and COPYRIGHTS
+
 --- 2026-12-31, version 0.3-48
 
 optpred() has further criteria for comparison, "ml" (maximum likelihood), "sc" (marginal likelihood with a fixed prior), "gkv" (stochastic complexity of Gyllenberg et al.) and "gower" (number of correct predictions), also available for argument optimize of predspecies(), the default does not change any results

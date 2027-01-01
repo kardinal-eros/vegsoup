@@ -1,0 +1,15 @@
+#	version and year are taken from DESCRIPTION
+year <- format(as.Date(meta$Date), "%Y")
+
+bibentry(
+	bibtype = "Manual",
+	header = "To cite package vegsoup in publications use:",
+	title = paste0("vegsoup: ", meta$Title),
+	author = person("Roland", "Kaiser", comment = c(ORCID = "0000-0002-2487-9289")),
+	year = year,
+	note = paste("R package version", meta$Version),
+	url = "https://github.com/kardinal-eros/vegsoup",
+	footer = paste("The package contains code of other authors, see file COPYRIGHTS.",
+		"Please also cite the references of the methods you use,",
+		"they are listed on the help pages, e.g. ?twinspan.")
+)
