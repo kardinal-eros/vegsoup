@@ -12,7 +12,7 @@ authors:
     orcid: 0000-0002-2487-9289
     affiliation: 1
 affiliations:
-  - name: "TODO (Roland): affiliation, or 'Independent Researcher, Austria'"
+  - name: Paris Lodron University of Salzburg, Austria
     index: 1
 date: 1 January 2027
 bibliography: paper.bib
@@ -155,8 +155,7 @@ data set.
 
 # AI usage disclosure
 
-Until December 2026 `vegsoup` was written without generative AI
-(TODO (Roland): confirm). Since 26 December 2026 Claude Opus 5.6 (Anthropic),
+Until December 2026 `vegsoup` was written without generative AI. Since 26 December 2026 Claude Opus 5.6 (Anthropic),
 used through Claude Code, has assisted with the software, its documentation and
 this paper. The scope was substantial: code review and correction of errors,
 refactoring, replacement of retired dependencies, faster implementations in
@@ -168,15 +167,16 @@ also drafted this paper, including the search for literature.
 Changes were submitted as pull requests, which the author merged. They were
 checked with automated tests and `R CMD check` on three operating systems.
 
-TODO (Roland): JOSS requires the following confirmation, which only the author can
-give. Suggested wording, to be used only if it is true: "The author reviewed,
-edited and validated all AI-assisted outputs and made the core design decisions."
+The author reviewed, edited and validated all AI-assisted outputs and made the
+core design decisions.
 
 # Acknowledgements
 
 `vegsoup` contains code by David W. Roberts, Mark O. Hill, Jari Oksanen, Miquel De
 Cáceres, Sebastian Schmidtlein, Antti Arppe, François Gillet and Lubomír Tichý, as
-documented in the package. TODO (Roland): thank contributors of data and ideas,
-and state financial support, or that there was none.
+documented in the package. The work was supported by the Austrian Research
+Promotion Agency (FFG). TODO (Roland): project name and grant number, whether the
+FFG had any involvement in the work (JOSS asks for this), and thanks to
+contributors of data and ideas.
 
 # References
