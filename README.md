@@ -69,8 +69,9 @@ Changes to the original code are described at the top of the source files. The
 MIT license of package twinspan is reproduced in
 [COPYRIGHTS](pkg/inst/COPYRIGHTS), which is also part of the installed package.
 
-If you use TWINSPAN please cite the original work, and for
-`VegsoupPartition(method = "twinspan")` also the modified method:
+To cite vegsoup see `citation("vegsoup")`. If you use TWINSPAN please also cite
+the original work, and for `VegsoupPartition(method = "twinspan")` the modified
+method:
 
 - Hill, M.O. (1979). TWINSPAN - a FORTRAN program for arranging multivariate
   data in an ordered two-way table by classification of the individuals and
