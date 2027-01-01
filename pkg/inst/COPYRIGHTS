@@ -32,6 +32,10 @@ R/coldiss.R
     adapted from function coldiss() by Francois Gillet, supplied with the
     book Numerical Ecology with R (Borcard, Gillet & Legendre 2011)
 
+R/stable.R
+    adapted from the script Classification Stability supplied for the
+    program JUICE by Lubomir Tichy, see Tichy, Chytry & Smarda (2011)
+
 src/twinspan.f, parts of R/twinspan.R
     TWINSPAN by Mark O. Hill (1979), taken from package twinspan by Jari
     Oksanen, version 0.9-9 (commit fd8c306),

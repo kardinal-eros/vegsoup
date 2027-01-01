@@ -67,6 +67,7 @@ The package contains code of other authors:
 | `R/fisher.test.R` | Fisher test in `fidelity()` and `FisherTest()` | rewritten for vegsoup, originally based on function `isotab()` of package [isopam](https://cran.r-project.org/package=isopam) by Sebastian Schmidtlein ([ORCID 0000-0003-1888-1865](https://orcid.org/0000-0003-1888-1865)) and others | GPL (>= 2) |
 | parts of `R/accuracy.R` | `accuracy()` | function `crosstable.statistics()` of package [polytomous](https://github.com/cran/polytomous) by Antti Arppe | GPL (>= 2) |
 | `R/coldiss.R` | `coldiss()` | function `coldiss()` by François Gillet, supplied with the book Numerical Ecology with R (Borcard, Gillet & Legendre 2011) | not stated |
+| `R/stable.R` | `stable()` | script Classification Stability supplied for the program JUICE by Lubomír Tichý, see Tichý, Chytrý & Šmarda (2011) | not stated |
 
 Changes to the original code are described at the top of the source files. The
 MIT license of package twinspan is reproduced in

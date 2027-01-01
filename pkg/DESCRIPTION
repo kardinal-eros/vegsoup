@@ -22,7 +22,9 @@ Authors@R: c(person("Roland", "Kaiser", role = c("aut", "cre"),
 			  person("Antti", "Arppe", role = "ctb",
 					 comment = "accuracy() based on package polytomous"),
 			  person("François", "Gillet", role = "ctb",
-					 comment = "coldiss() based on code of the book Numerical Ecology with R"))
+					 comment = "coldiss() based on code of the book Numerical Ecology with R"),
+			  person("Lubomír", "Tichý", role = "ctb",
+					 comment = "stable() based on a script supplied for the program JUICE"))
 Maintainer: Roland Kaiser <kardinal.eros@gmail.com>
 Depends: R (>= 4.3.2), vegan
 Imports: methods, parallel,
