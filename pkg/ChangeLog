@@ -16,11 +16,12 @@ implement a more general method comparison frame work
 
 --- 2027-01-01, version 0.3-51
 
-fidelity() is much faster, measures are computed for all species at once, also for bootstrap confidence limits, results do not change
+fidelity() is much faster, measures are computed for all species at once, also for bootstrap confidence limits, results do not change except for the errors below
 argument fast of fidelity() has no effect anymore, package pbapply is no longer needed
 FisherTest() is faster, since version 0.3-27 the old and slow method was still used, and FisherTest() applied to a result of fidelity() ignored its argument alternative
 fidelity() failed for a single partition, and with argument nboot for method "Fisher", and for method "r.ind.g" if a partition was missing in a bootstrap sample
 fidelity(x, method = "s.ind.g", group = i) returned other values than fidelity(x, method = "s.ind.g") for the same partition
+bootstrap confidence limits of fidelity() were square roots for method "IndVal.g", and computed from presence/absence for methods "r.ind", "r.ind.g", "s.ind", "s.ind.g" and "TCR", now they match the statistic
 
 --- 2027-01-01, version 0.3-50
 

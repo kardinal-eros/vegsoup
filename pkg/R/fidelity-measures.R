@@ -198,7 +198,7 @@
 		"r.ind.g" = .r.ind.g(np, Np, N, c), # phi individual based, group equalised
 		"s.ind" = .s.ind.s(np, Np, N, c), # sqrt of Indval A times Indval B
 		"s.ind.g" = .s.ind.g(np, Np, N, c), # sqrt of Indval A.g * Indval B, group equalised
-		"IndVal.g" = .indval(np, Np, TRUE), # Indval, group equalised
+		"IndVal.g" = .indval(np, Np, TRUE)^2, # Indval, group equalised, squared to agree with labdsv::indval()
 		"IndVal" = .indval(np, Np, FALSE), # Indval
 		"A.g" = .indval(np, Np, TRUE, "A"), # Indval A, group equalised
 		"A" = .indval(np, Np, FALSE, "A"), # Indval A

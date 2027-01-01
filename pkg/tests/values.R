@@ -237,14 +237,22 @@ stopifnot(all(getStat(fidelity(VegsoupPartition(X, k = 1), "B", verbose = FALSE)
 #	bootstrap confidence limits, compared to samples of plots
 phi <- function (x, y) suppressWarnings(cor(x, y))
 p.fisher <- function (x, y) phyper(sum(x & y) - 1, sum(y), sum(!y), sum(x), lower.tail = FALSE)
-for (i in c("r", "Fisher")) {
-	h <- if (i == "r") phi else p.fisher
+#	based on abundances
+s.ind <- function (x, y) sum(x[y]) / sqrt(sum(x) * 100 * sum(y))
+indval.g <- function (x, y, g) {
+	m <- sapply(1:3, function (k) if (any(g == k)) mean(x[g == k]) else 0)
+	mean(x[y])^2 / sum(m)
+}
+for (i in c("r", "Fisher", "s.ind", "IndVal.g")) {
+	h <- switch(i, r = phi, Fisher = p.fisher, s.ind = s.ind, IndVal.g = indval.g)
+	D <- if (i == "s.ind") M else B
 	set.seed(1)
-	f <- fidelity(P, method = i, nboot = 20, alpha = 0.1, verbose = FALSE)
+	f <- fidelity(P, method = i, c = 100, nboot = 20, alpha = 0.1, verbose = FALSE)
 	set.seed(1)
 	r <- replicate(20, {
 		b <- sample(10, replace = TRUE)
-		r <- sapply(1:3, function (k) apply(B[b, ], 2, h, y = g[b] == k))
+		r <- sapply(1:3, function (k) if (i == "IndVal.g") apply(D[b, ], 2, h, y = g[b] == k, g = g[b])
+			else apply(D[b, ], 2, h, y = g[b] == k))
 		ifelse(is.na(r), 0, r)
 	})
 	r <- apply(r, 1:2, sort)

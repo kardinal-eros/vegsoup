@@ -105,17 +105,15 @@
 	dm <- .fidelityStat(X, cluster, method, group, c, alternative)
 	#	not defined, e.g. for species present in all plots
 	dm[is.na(dm)] <- 0
-	#	IndVal.g returns the square root of indval (package(labdsv))!
-	if (method == "IndVal.g") dm <- dm ^ 2
 	time.dm <- proc.time()[[3]] - start
 	
 	#	compute Fisher test
 	
 	#	get binary matrix if fidelity measure is based on abundances
-	if (r.ind) X <- as.logical(obj)
+	pa <- if (r.ind) as.logical(obj) else X
 	
 	start <- proc.time()[[3]]
-	ft <- .fidelityStat(X, cluster, "Fisher", group, c, alternative)
+	ft <- .fidelityStat(pa, cluster, "Fisher", group, c, alternative)
 	time.ft <- proc.time()[[3]] - start
 	
 	if (verbose) {
