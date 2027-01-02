@@ -169,6 +169,16 @@ setMethod("show",
 	}
 )
 
+#	select rows, a part of valid data is valid, there is no need to test for duplicates
+#	again, unless rows are repeated or slot data was changed by hand
+".subsetSpecies" <- function (x, i) {
+	r <- x@data[i, , drop = FALSE]
+	if (anyDuplicated(i) || !all(vapply(r, is.character, NA))) return(species(r))
+	attr(r, "row.names") <- seq_len(nrow(r))
+	x@data <- r
+	return(x)
+}
+
 setMethod("[",
 	signature(x = "Species",
 	i = "ANY", j = "ANY", drop = "missing"),
