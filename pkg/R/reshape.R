@@ -68,14 +68,16 @@ shapeSpecies <- function (obj) {
 			stringsAsFactors = FALSE)
 	names(res) <- c("plot", "abbr", layers(obj))
 
-	res$plot <- rep(rownames(obj), richness(obj, "sample"))
-	res$abbr <- unlist(lapply(rownames(obj), function (x) {
-		taxonomy(obj[rownames(obj) == x, ])$abbr}))
-	#	slow
-	for (i in seq_len(nrow(res))) {
-		tmp <- res[i, ]
-		sel <- tmp$plot == spc$plot & tmp$abbr == spc$abbr
-   		res[i, match(spc[sel, 3], names(res))] <- spc[sel, 4]
+	#	species in plots, taxa are in order of taxonomy
+	pl <- rownames(obj)
+	ab <- taxonomy(obj)$abbr
+	n <- (match(spc$plot, pl) - 1) * length(ab) + match(spc$abbr, ab)
+	un <- sort(unique(n))
+	res$plot <- pl[(un - 1) %/% length(ab) + 1]
+	res$abbr <- ab[(un - 1) %% length(ab) + 1]
+	for (l in layers(obj)) {
+		i <- which(spc$layer == l)
+		res[[l]][match(n[i], un)] <- spc$cov[i]
 	}
 	return(invisible(res))
 }

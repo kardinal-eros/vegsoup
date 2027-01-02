@@ -9,8 +9,7 @@ setReplaceMethod("taxonomy",
 		x <- value$abbr # taxonomy
 		y <- species(obj)$abbr
 		#	keep order!
-		i <- logical(length(y))	
-		i[unlist(sapply(x, function (x) which(x == y)))] <- TRUE
+		i <- y %in% x
 		new("SpeciesTaxonomy",	
 			species = species(obj)[i, ],
 			taxonomy = value)
@@ -23,8 +22,7 @@ setReplaceMethod("taxonomy",
 	x <- value$abbr # taxonomy
 		y <- species(obj)$abbr
 		#	keep order!
-		sel <- logical(length(y))		
-		sel[unlist(sapply(x, function (x) which(x == y)))] <- TRUE
+		sel <- y %in% x
 		new("SpeciesTaxonomy",	
 		species = species(species(obj)[sel, ]),
 		taxonomy = value)

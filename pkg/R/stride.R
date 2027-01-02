@@ -53,7 +53,7 @@ n.sig <- sapply(res, function (x) x$n.sig)
 diff.stat <- t(rbind(0, apply(stat, 1, diff)))
 diff.stat <- apply(diff.stat, 2,
 	function(x)	c(sum(x[x > 0]), sum(x[x < 0])))
-})	
+}, gcFirst = FALSE)
 if (verbose) {
 	close(pb.stride)
 	cat("\n  computed stride in", cpu.time[3], "sec")

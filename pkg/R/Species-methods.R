@@ -215,9 +215,10 @@ setMethod("abbr",
 ".bind.Species" <- function (..., deparse.level = 1) {
 		allargs <- list(...)
 		x <- do.call("rbind", lapply(allargs, species))
-		if (any(duplicated(x))) {
+		test <- duplicated(.rowKey(x))
+		if (any(test)) {
 			message("duplicates found: ")
-			print(x[duplicated(x), ])
+			print(x[test, ])
 		}
 		#	explicit ordering!
 		x <- x[order(x$plot, x$layer, x$abbr), ]

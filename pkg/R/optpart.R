@@ -168,16 +168,11 @@
 
 	#	similarity of plots to clusters
 	simptc <- matrix(0, nrow = numplt, ncol = numclu)
-	for (i in seq_len(numplt)) {
-		for (j in seq_len(numclu)) {
-			s <- sum(x[i, clustering == j])
-			if (clustering[i] == j) {
-				simptc[i, j] <- if (card[j] > 1) (s - 1) / (card[j] - 1) else 1
-			}
-			else {
-				simptc[i, j] <- s / card[j]
-			}
-		}
+	for (j in seq_len(numclu)) {
+		i <- clustering == j
+		s <- rowSums(x[, i, drop = FALSE])
+		simptc[, j] <- s / card[j]
+		simptc[i, j] <- if (card[j] > 1) (s[i] - 1) / (card[j] - 1) else 1
 	}
 
 	#	similarity of clusters to clusters

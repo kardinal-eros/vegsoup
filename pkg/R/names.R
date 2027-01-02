@@ -68,6 +68,21 @@ setReplaceMethod("rownames",
 	.replace.rownames
 )
 
+#	columns of the species matrix, species in layers, ordered by layer and
+#	first occurrence
+#	returns names and the column each row of species data belongs to
+".columns" <- function (x) {
+	X <- species(x)
+	l <- layers(x)
+	a <- unique(X$abbr)
+	#	number of species and layer as a single number
+	j <- (match(X$layer, l) - 1) * length(a) + match(X$abbr, a)
+	u <- unique(j[!is.na(j)])
+	u <- u[order((u - 1) %/% length(a))]
+	list(j = match(j, u),
+		names = sprintf("%s@%s", a[(u - 1) %% length(a) + 1], l[(u - 1) %/% length(a) + 1]))
+}
+
 if (!isGeneric("colnames")) {
 setGeneric("colnames", function (x, do.NULL = TRUE, prefix = "col")
 	standardGeneric("colnames"))
@@ -76,12 +91,7 @@ setGeneric("colnames", function (x, do.NULL = TRUE, prefix = "col")
 setMethod("colnames",
 	signature(x = "Vegsoup"),
 	function (x) {
-		a <- species(x)$abbr
-		l <- species(x)$layer
-		al <- sprintf("%s@%s", a, l)
-		res <- unique(unlist(sapply(layers(x), function (x) al[l == x])))
-		if (!is.vector(res)) res <- as.vector(res) # to coerce if there is only one layer
-		res
+		.columns(x)$names
 	}
 )
 

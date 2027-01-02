@@ -160,11 +160,10 @@ setGeneric("partitioningMatrix",
 setMethod("partitioningMatrix",
 	signature(x = "VegsoupPartition"),
 	function (x) {
-		res <- t(sapply(partitioning(x),
-			function (y) {
-				as.numeric(y == levels(factor(partitioning(x))))
-			}))
-		dimnames(res)[2] <- list(levels(factor(partitioning(x))))
+		p <- partitioning(x)
+		k <- sort(unique(p))
+		res <- outer(p, k, "==") * 1
+		dimnames(res) <- list(names(p), k)
 	return(res)
 	}
 )

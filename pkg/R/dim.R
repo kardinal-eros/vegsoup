@@ -6,7 +6,7 @@ setGeneric("nrow", function (x)
 setMethod("nrow",
 	signature(x = "Vegsoup"),
 	function (x) {
-		nrow(sites(x))
+		length(.geometry(x)) # raises an error for old objects
 	}
 )
 
@@ -41,7 +41,7 @@ setMethod("ncol",
 	signature(x = "Vegsoup"),
 	function (x) {
 		if (length(layers(x)) > 1) {
-			nrow(unique(species(species(x))[, c("abbr", "layer")]))
+			max(.rowKey(list(species(x)$abbr, species(x)$layer)))
 		}
 		else {
 			nrow(taxonomy(x)) # !	

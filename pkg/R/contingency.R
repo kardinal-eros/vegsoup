@@ -32,9 +32,7 @@ setMethod("contingency",
 
 		if (any(names(cl) == "mode")) {
 			if (cl$mode == "R") {
-				r <- t(aggregate(as.logical(obj, ...),
-					by = list(factor(splitAbbr(obj)$layer, levels = layers(obj))),
-					FUN = sum)[, -1])
+				r <- t(rowsum(as.logical(obj, ...), match(splitAbbr(obj)$layer, layers(obj))))
 				colnames(r) <- layers(obj)
 			}
 			else {
@@ -42,10 +40,7 @@ setMethod("contingency",
 			}
 		}
 		else {
-			r <- aggregate(as.logical(obj), by = list(partitioning(obj)), FUN = sum)
-			k <- r[, 1]
-			r <- t(r[, -1])
-			colnames(r) <- k
+			r <- t(rowsum(as.logical(obj), partitioning(obj)))
 		}
 		return(r)
 	}
