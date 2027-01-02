@@ -14,25 +14,19 @@ setMethod("Phi",
 	cnst <- constancy(obj)
 	nc <- ncol(cnst)
 	N <- nrow(obj)
-	SP <- ncol(obj)
-	siz <- table(partitioning(obj))
+	siz <- rep(as.vector(table(partitioning(obj))), each = nrow(cnst))
 	S <- 1 / nc	# constant S (Tichy et al 2006)
 	cs <- S * N	# new cluster sizes
 	res <- cnst
 
-	for (i in seq_len(SP)) {	# loop over species
-		for (j in seq_len(ncol(cnst))) {	# loop over partitions
-			insd <- cnti[i, j]					# original n in cluster j
-			outs <- sum(cnti[i,-j])				# original n outside cluster j
-			oc <- cs * (insd / siz[j])				# new n in cluster j
-			on <- (N - cs) * (outs / (N - siz[j]))	# new n outside cluster j
-			total <- oc + on						# new total value
-			r1 <- nv <- (N * oc - total * cs) 
-			r2 <- sqrt(total * cs * (N - total) * (N - cs))
-			nv <- r1 / r2
-			res[i,j] <- nv
-		}
-	}
+	#	for all species and partitions at once
+	outs <- rowSums(cnti) - cnti			# original n outside cluster
+	oc <- cs * (cnti / siz)					# new n in cluster
+	on <- (N - cs) * (outs / (N - siz))		# new n outside cluster
+	total <- oc + on						# new total value
+	r1 <- N * oc - total * cs
+	r2 <- sqrt(total * cs * (N - total) * (N - cs))
+	res[] <- r1 / r2
 	
 	res[is.na (res)] <- 0
 

@@ -25,8 +25,9 @@ setMethod("murdoch",
 		dimnames(pval) <- list(colnames(x), 1:ks)
 		res.ls <- vector("list", length = ks)
 		names(res.ls) <- 1:ks
+		X <- as.logical(x)
 		for (i in seq_len(ks)) {
-			res.ls[[i]] <- .murdoch(as.logical(x),
+			res.ls[[i]] <- .murdoch(X,
 				part == i, minplt = minplt)
 			j <- names(res.ls[[i]]$nplots)
 			res[j, i] <- res.ls[[i]]$murdoch

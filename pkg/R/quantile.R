@@ -18,18 +18,20 @@ setGeneric("quantile",
 	}
 	xx <- .asNumericObserved(x)
 	xx[ xx == 0 ] <- NA
-	tmp <- aggregate(xx,
-		by = list(partitioning(x)),
-		FUN = function (x) stats::quantile(x, probs = probs, na.rm = TRUE, type = type), simplify = FALSE) # , ...
-	part <- tmp[ , 1 ]
-	tmp <- tmp[ , -1 ]
-	res <- array(0, dim = c(dim(tmp)[ 2 ], dim(tmp)[ 1 ], length(probs)),
-		dimnames = list(names(tmp), part, probs))
-	for (i in seq(along = probs)) {
-		for (j in seq_len(nrow(res))) {
-			#	j = 1; i = 1
-			res[ j, , i ] <- sapply(tmp[ , j ], function (x) x[ i ])
-		}
+	part <- sort(unique(partitioning(x)))
+	#	only species that are present in a partition have quantiles
+	ij <- which(!is.na(xx))
+	tmp <- split(xx[ ij ],
+		(match(partitioning(x), part)[ row(xx)[ ij ] ] - 1) * ncol(xx) + col(xx)[ ij ])
+	res <- array(NA_real_, dim = c(ncol(xx), length(part), length(probs)),
+		dimnames = list(colnames(xx), part, probs))
+	i <- as.integer(names(tmp))
+	tmp <- vapply(tmp, function (x) {
+		stats::quantile(x, probs = probs, type = type, names = FALSE)
+	}, numeric(length(probs)))
+	tmp <- matrix(tmp, nrow = length(probs))
+	for (j in seq(along = probs)) {
+		res[ i + (j - 1) * ncol(xx) * length(part) ] <- tmp[ j, ]
 	}
 	#	groome names
 	dimnames(res)[[3]] <- paste0("q", dimnames(res)[[3]])

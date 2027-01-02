@@ -21,8 +21,8 @@ setMethod("richness",
 		switch(choice, "dataset" = {
 			r <- length(unique(species(obj)$abbr))
 		}, "sample" = {
-			r <- unique(species(obj)[c("plot", "abbr")])
-			r <- rle(r$plot)
+			r <- species(obj)[c("plot", "abbr")]
+			r <- rle(r$plot[!duplicated(.rowKey(r))])
 			r <- structure(r$lengths, names = r$values)
 		})
 		return(r)					

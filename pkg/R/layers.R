@@ -164,34 +164,23 @@
 		}
 		
 		#	aggregate layers
-		X  <- switch(aggregate,
-		   mean = {
-			aggregate(cov ~ plot + abbr + layer, data = X,
-				FUN = mean)
-		}, min = {
-			aggregate(cov ~ plot + abbr + layer, data = X,
-				FUN = min)				
-		}, max = {
-			aggregate(cov ~ plot + abbr + layer, data = X,
-				FUN = max)
-		}, sum = {
-			aggregate(cov ~ plot + abbr + layer, data = X,
-				FUN = sum)
-		}, layer = {
-			if (is.ordinal(coverscale(obj))) {
-			aggregate(cov ~ plot + abbr + layer, data = X,
-					FUN = function (x) {
-						round((1 - prod(1 - x / max(Y@lims))) * max(Y@lims), dec)
-					})
-			}
-			#	dec has been increased if low cover values demand it
-			else {
-				aggregate(cov ~ plot + abbr + layer, data = X,
-					FUN = function (x) {
-						round((1 - prod(1 - x / 100)) * 100, dec)	
-						})
-			}		
-		})
+		X <- X[!is.na(X$cov), 1:4]
+		fun <- switch(aggregate,
+			mean = mean, min = min, max = max, sum = sum,
+			layer = {
+				#	dec has been increased if low cover values demand it
+				m <- if (is.ordinal(coverscale(obj))) max(Y@lims) else 100
+				function (x) round((1 - prod(1 - x / m)) * m, dec)
+			})
+		i <- .rowKey(X[c("plot", "abbr", "layer")])
+		x <- X$cov
+		X <- X[!duplicated(i), c("plot", "abbr", "layer", "cov")]
+		#	most species occur in a single layer
+		n <- tabulate(i)
+		j <- n[i] == 1
+		if (aggregate == "layer") x[j] <- round((1 - (1 - x[j] / m)) * m, dec)
+		X$cov[n == 1] <- x[j]
+		X$cov[n > 1] <- vapply(split(x[!j], i[!j]), fun, numeric(1))
 		
 		#	explicit ordering!
 		X <- X[order(X$plot, X$layer, X$abbr), ]

@@ -14,6 +14,14 @@ rename OptimStride to OptimClass and stop developing this approach
 we do better if ft.threshold is applied with summary or plot methods
 implement a more general method comparison frame work
 
+--- 2027-01-02, version 0.3-53
+
+conversion to a matrix is much faster, e.g. as.matrix(x) and as.logical(x), and so are all functions that use it, ncol() no longer searches for duplicates in a data frame
+contingency(), constancy(), average(), Phi(), Indval(), quantile(), spread(), shapeSpecies(), as.array(), layers(x, collapse), partana(), murdoch(), partitioningMatrix() and the initialisation of class Species are faster too, results do not change except for rounding errors of average() below 1e-15
+colnames(x) returned some species twice, and as.matrix(x) failed, if all layers had the same number of records
+partitioningMatrix(x) failed for a single partition
+partitioningMatrix(x), and contingency(x) and average(x) with mode = "R", keep the name of the plot if there is only one
+
 --- 2027-01-02, version 0.3-52
 
 subsetting objects with x[i, j] is much faster, about 20 times for windsfeld and 35 times for berchtesgaden, results do not change

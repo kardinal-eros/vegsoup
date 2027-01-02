@@ -15,7 +15,7 @@ setMethod("partana",
 
 		cpu.time <- system.time({
 			res <- .partana(c = partitioning(x), dist = Xd)
-		})
+		}, gcFirst = FALSE)
 		if (verbose) {
 			cat("\n time to permute species matrix of", ncell(x), "cells",
 				"and", getK(x), "partitions:",
@@ -41,7 +41,7 @@ setMethod("tabdev",
 		cpu.time <- system.time({
 			res <- .tabdev(as.matrix(x, ...),
 				partitioning(x), nitr = numitr, ...)
-		})
+		}, gcFirst = FALSE)
 		if (verbose) {
 			cat("\n time to permute species matrix of", ncell(x), "cells",
 				"and", getK(x), "partitions:",

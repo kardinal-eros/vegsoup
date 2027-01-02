@@ -57,7 +57,7 @@ cpu.time <- system.time({
 			}
 		}
 	}
-})	# end system.time
+}, gcFirst = FALSE)	# end system.time
 
 if (verbose) close(pb)
 	

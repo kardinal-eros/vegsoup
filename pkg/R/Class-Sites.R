@@ -14,7 +14,7 @@ setMethod("initialize",
 		data <- as.data.frame(as.matrix(data), stringsAsFactors = FALSE)
 		names(data)[1:3] <- c("plot", "variable", "value")
 		#	only one plot variable possible
-		data <- data[!duplicated(data[, 1:2]), ]
+		data <- data[!duplicated(.rowKey(data[1:2])), ]
 		#	ensure characters
 		data$plot <- as.character(data$plot)
 		#	order

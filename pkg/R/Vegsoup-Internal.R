@@ -31,6 +31,19 @@
 	res	
 }
 
+#	integer keys for rows of a data frame, or a list of vectors of the same length,
+#	equal rows get the same key, much faster than methods of unique() and
+#	duplicated() for class data.frame
+".rowKey" <- function (x) {
+	r <- rep(1L, length(x[[1]]))
+	for (i in x) {
+		i <- match(i, unique(i))
+		r <- (r - 1) * max(i, 1) + i
+		r <- match(r, unique(r))
+	}
+	return(r)
+}
+
 #	helper function for VegsoupPartition
 #	credits go to Dave Roberts
 .VegsoupPartitionOptpartBestopt <- function (dist, k, numitr, verbose = TRUE) {

@@ -6,21 +6,10 @@
 # vectorized internal function
 .cast <- function (x, typeof) {
 	ij <- indices(x, typeof)
-	nc <- ncol(x)
-	nr <- nrow(x)
-	cv <- numeric(length = nc * nr)
-
-	# plots must be ordered for rle()!
-	jj <- ij$j + rep(cumsum(rep(nc, nr)) - ncol(x), times = rle(ij$i)$length)
-	cv[jj] <- ij$x
-
-	return(matrix(
-		cv,
-		ncol = ncol(x),
-		nrow = nrow(x),
-		dimnames = ij$dimnames,
-		byrow = TRUE
-	))
+	nr <- length(ij$dimnames[[1]])
+	m <- matrix(0, nrow = nr, ncol = length(ij$dimnames[[2]]), dimnames = ij$dimnames)
+	m[(ij$j - 1) * nr + ij$i] <- ij$x
+	return(m)
 }
 
 # apply the methods of vegan::decostand, except for "cap"
@@ -196,12 +185,8 @@ setMethod("as.array",
 
 		# insert values, not needed for presence/absence ('logical')
 		if (typeof == "numeric" | typeof == "character") {
-			for (i in dimnames(res)$layer) {
-				vals <- xx[xx$layer == i, ]
-				for (j in seq_len(nrow(vals))) {
-					res[vals[j, 1], vals[j, 2], i] <- vals[j, 4]
-				}
-			}
+			n <- dimnames(res)
+			res[cbind(match(xx[[1]], n[[1]]), match(xx[[2]], n[[2]]), match(xx[[3]], n[[3]]))] <- xx[[4]]
 		}
 
 		# ensure layer order, keep dimension if there is only one layer
@@ -234,13 +219,13 @@ setMethod("indices",
 		typeof <- match.arg(typeof, TYPEOF)
 
 		cs <- coverscale(x)
-		al <- sprintf("%s@%s", species(x)$abbr, species(x)$layer)
-		ual <- colnames(x)
+		al <- .columns(x)
+		ual <- al$names
 		pl <- species(x)$plot
 		upl <- unique(pl)
 
-		j <- match(al, ual)
-		i <- as.integer(ordered(pl, levels = upl))
+		j <- al$j
+		i <- match(pl, upl)
 
 		if (typeof == "numeric" & !is.continuous(x)) {
 			return(list(

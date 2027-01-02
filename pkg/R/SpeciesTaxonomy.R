@@ -102,15 +102,16 @@ if (any(is.na(test1))) {
 	}
 }
 
-test2 <- dim(X)[1] - dim(unique(X[,c(1:4)]))[1]
+dups <- duplicated(.rowKey(X[1:4]))
+test2 <- sum(dups)
 
 if (test2 > 0) {
 	warning("\nspecies data not unique for ", test2, " sample(s)")
 	if (verbose) {
 		cat("\n")
-		print(X[duplicated(X[ ,c(1:4)]), ])
+		print(X[dups, ])
 	}
-	X <- X[!duplicated(X[, c(1:4)]), ]
+	X <- X[!dups, ]
 	warning("\nremoved duplicated species:\n\n")
 } else {
 	if (verbose) {
