@@ -2,63 +2,37 @@ setMethod("[",
 	signature(x = "Vegsoup",
 	i = "ANY", j = "ANY", drop = "missing"),
 	function (x, i, j, ..., drop = TRUE) {
+		#	names of plots and species
+		ij <- list(rownames(x), if (missing(j)) NULL else colnames(x))
+
 		#	check arguments
-		if (missing(i))
-			i <- !logical(nrow(x)) # ?faster than rep(TRUE, nrow(x))
-		else
-			if (is.null(i)) i <- !logical(nrow(x))
-			else
+		index <- function (i, names) {
 			if (any(is.na(i)))
 				stop("NAs not allowed in indices", call. = FALSE)
 			if (is.logical(i))
-				stopifnot(length(i) == nrow(x))
-	
-		if (missing(j))
-			j <- !logical(ncol(x))
-		else
-			if (is.null(j)) j <- !logical(ncol(x))
-			else
-			if (any(is.na(j)))
-				stop("NAs not allowed in indices", call. = FALSE)
-			if (is.logical(j))
-				stopifnot(length(j) == ncol(x))
-		
-		#	rely on dimnames method
-		ij <- dimnames(x)
-		
-		if (is.numeric(i) | is.logical(i))
-			i <- ij[[1]][i]
-		else
-			if (is.character(i))
-				i <- ij[[1]][ match(i, ij[[1]]) ]
-			else
-				stop("index must be one of numeric, logical or character")
-		
-		if (is.numeric(j) | is.logical(j))
-			j <- ij[[2]][j]
-		else
-			if (is.character(j))
-				j <- ij[[2]][ match(j, ij[[2]]) ]
-			else
-				stop("index must be one of numeric, logical or character")
+				stopifnot(length(i) == length(names))
+			if (is.numeric(i) | is.logical(i)) return(names[i])
+			if (is.character(i)) return(names[match(i, names)])
+			stop("index must be one of numeric, logical or character")
+		}
+		i <- if (missing(i) || is.null(i)) ij[[1]] else index(i, ij[[1]])
+		j <- if (missing(j) || is.null(j)) NULL else index(j, ij[[2]])
 
-		#	subsetted and/or permuted
-		ij <- list(i, j)
-		IJ <- dimnames(species(x))
+		#	rows of species data, in the order of plots requested,
+		#	the order of species is not changed
 		X <- species(x)
-		
-		#	subset but plots not permuted
-		X <- X[(IJ[[1]] %in% ij[[1]] * IJ[[2]] %in% ij[[2]]) > 0, ]
-		IJ <- dimnames(X)
-		
-		#	permute plots
-		ii <- unlist(lapply(ij[[1]], function (i) which(i == IJ[[1]])))
-		X <- X[ii, ]
-			
-		#!	don't permute species?
-			
-		if (nrow(X) < 1) stop("empty subset!", call. = FALSE)
-			
+		ii <- which(X$plot %in% i)
+		if (!is.null(j)) {
+			ii <- ii[sprintf("%s@%s", X$abbr[ii], X$layer[ii]) %in% j]
+		}
+		ii <- if (anyDuplicated(i)) {
+			unlist(lapply(i, function (i) ii[which(X$plot[ii] == i)]))
+		} else {
+			ii[order(match(X$plot[ii], i))]
+		}
+		if (length(ii) < 1) stop("empty subset!", call. = FALSE)
+		X <- .subsetSpecies(X, ii)
+
 		#	can not to be replaced with species<- because
 		#	of a recursive call to "[" !
 		x@species <- X
